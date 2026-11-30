@@ -18,7 +18,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "27/11/2026 14:38",
+            "text": "30/11/2026 08:22",
             "isSubtle": true,
             "spacing": "None"
           },
@@ -27,7 +27,7 @@
             "facts": [
               {
                 "title": "Nouveaux pertinents",
-                "value": "3"
+                "value": "0"
               },
               {
                 "title": "Promus pertinents",
@@ -43,11 +43,11 @@
               },
               {
                 "title": "Pertinents actuels",
-                "value": "1"
+                "value": "0"
               },
               {
                 "title": "À vérifier actuels",
-                "value": "71"
+                "value": "2"
               },
               {
                 "title": "Tâches terminées",
@@ -61,81 +61,9 @@
           },
           {
             "type": "TextBlock",
-            "text": "À regarder en priorité",
-            "weight": "Bolder",
+            "text": "Aucun nouveau signal suffisamment utile depuis la dernière veille.",
+            "wrap": true,
             "spacing": "Medium"
-          },
-          {
-            "type": "TextBlock",
-            "text": "Les Belleville. Job dating pour les saisonniers : 80 offres d’emplois estivaux en Charente-Maritime",
-            "weight": "Bolder",
-            "wrap": true,
-            "spacing": "Small"
-          },
-          {
-            "type": "TextBlock",
-            "text": "**NOUVEAU PERTINENT** · dép. 16 · score 36 · date non précisée · Le Dauphiné Libéré",
-            "wrap": true,
-            "spacing": "None"
-          },
-          {
-            "type": "ActionSet",
-            "actions": [
-              {
-                "type": "Action.OpenUrl",
-                "title": "Ouvrir la source",
-                "url": "https://www.ledauphine.com/societe/2026/01/31/job-dating-pour-les-saisonniers-80-offres-d-emplois-estivaux-en-charente-maritime"
-              }
-            ],
-            "spacing": "None"
-          },
-          {
-            "type": "TextBlock",
-            "text": "Rejoignez-nous pour l'Heure des Opportunités !",
-            "weight": "Bolder",
-            "wrap": true,
-            "spacing": "Small"
-          },
-          {
-            "type": "TextBlock",
-            "text": "**NOUVEAU PERTINENT** · dép. 17 · score 35 · date non précisée · OpenAgenda",
-            "wrap": true,
-            "spacing": "None"
-          },
-          {
-            "type": "ActionSet",
-            "actions": [
-              {
-                "type": "Action.OpenUrl",
-                "title": "Ouvrir la source",
-                "url": "https://openagenda.com/francetravail/events/rejoignez-nous-pour-lheure-des-opportunites-5765896"
-              }
-            ],
-            "spacing": "None"
-          },
-          {
-            "type": "TextBlock",
-            "text": "Loading...",
-            "weight": "Bolder",
-            "wrap": true,
-            "spacing": "Small"
-          },
-          {
-            "type": "TextBlock",
-            "text": "**NOUVEAU PERTINENT** · dép. 79 · score 12 · date non précisée · OpenAgenda",
-            "wrap": true,
-            "spacing": "None"
-          },
-          {
-            "type": "ActionSet",
-            "actions": [
-              {
-                "type": "Action.OpenUrl",
-                "title": "Ouvrir la source",
-                "url": "https://openagenda.com/fr/francetravail/events/prete-a-entreprendre-faire-le-point-avant-de-se-lancer-afipar"
-              }
-            ],
-            "spacing": "None"
           },
           {
             "type": "TextBlock",
@@ -145,28 +73,28 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Collecte RSS · 3.0s — 140 résultats, 0 erreurs",
+            "text": "✅ T01 — Collecte RSS · 4.0s — 138 résultats, 0 erreurs",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Collecte sources externes · 135.0s — 432 résultats externes",
+            "text": "✅ T01 — Collecte sources externes · 114.0s — 398 résultats externes",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Dédoublonnage · 1.0s — 141 résultats conservés après traitement",
+            "text": "✅ T01 — Dédoublonnage — 138 résultats conservés après traitement",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Scoring / qualification — 12 pertinents / 126 à vérifier / 3 non pertinents",
+            "text": "✅ T01 — Scoring / qualification — 10 pertinents / 125 à vérifier / 3 non pertinents",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -180,7 +108,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Analyse IA · 3283.0s — 98 candidats traités",
+            "text": "✅ T01 — Analyse IA · 191.0s — 94 candidats traités",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -235,31 +163,31 @@
           },
           {
             "type": "TextBlock",
-            "text": "source:openagenda — 176 uniques · 2 pertinents · 66 à vérifier",
+            "text": "source:openagenda — 172 uniques · 0 pertinents · 1 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "source:bing_news — 4 uniques · 2 pertinents · 1 à vérifier",
+            "text": "source:site_officiel — 21 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "forum emploi — 15 uniques · 0 pertinents · 1 à vérifier",
+            "text": "forum emploi — 15 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "source:site_officiel — 22 uniques · 0 pertinents · 1 à vérifier",
+            "text": "salon étudiant — 1 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "salon étudiant — 2 uniques · 0 pertinents · 0 à vérifier",
+            "text": "source:bing_news — 5 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
@@ -272,7 +200,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "IA : 72 appels · 0 mémoire · 0 non analysés · quota bloqué : NON · modèle : gemini-3.1-flash-lite → gemini-3.8-flash · seuil : 0 · max : 3.1 illimité / 3.8 max 5",
+            "text": "IA : 2 appels · 0 mémoire · 0 non analysés · quota bloqué : NON · modèle : gemini-3.1-flash-lite → gemini-3.8-flash · seuil : 0 · max : 3.1 illimité / 3.8 max 5",
             "isSubtle": true,
             "wrap": true,
             "spacing": "Medium"
