@@ -9,7 +9,7 @@ import time
 MODEL_31 = os.getenv("GEMINI_MODEL_31", "gemini-3.1-flash-lite")
 MODEL_38 = os.getenv("GEMINI_MODEL_38", "gemini-3.8-flash")
 MODEL = MODEL_31
-IA_PATCH_VERSION = "2026-11-30-timeout-3.1-3.8"
+IA_PATCH_VERSION = "2026-11-30-v48-timeout-geo-error-guard"
 
 # Sécurité réseau :
 # - aucune requête Gemini ne doit pouvoir bloquer indéfiniment le workflow ;
@@ -253,8 +253,26 @@ def _normaliser_decision(data):
     return decision, max(0, min(100, confiance))
 
 
+def _type_erreur_ia(message):
+    texte = str(message or "").upper()
+    if "429" in texte or "RESOURCE_EXHAUSTED" in texte or "QUOTA" in texte:
+        return "HTTP_429_QUOTA"
+    if "503" in texte or "UNAVAILABLE" in texte:
+        return "HTTP_503_UNAVAILABLE"
+    if "TIMEOUT" in texte or "DEADLINE" in texte:
+        return "TIMEOUT"
+    if "JSON" in texte:
+        return "JSON_INVALIDE"
+    return "AUTRE"
+
 def _base_indisponible(message, modele=MODEL_31):
-    return {"decision_ia":"IA_INDISPONIBLE","confiance_ia":0,"raison_ia":message,"modele_ia":modele}
+    return {
+        "decision_ia":"IA_INDISPONIBLE",
+        "confiance_ia":0,
+        "raison_ia":message,
+        "modele_ia":modele,
+        "erreur_ia_type":_type_erreur_ia(message),
+    }
 
 
 def _contexte(resultat):
@@ -415,7 +433,7 @@ Retourne UNIQUEMENT :
 def analyser_resultat_38(resultat, dossier):
     api_key=os.getenv("GEMINI_API_KEY")
     if not api_key:
-        return {"modele_ia_38":MODEL_38,"decision_ia_38":"IA_INDISPONIBLE","confiance_ia_38":0,"raison_ia_38":"Clé GEMINI_API_KEY absente.","arbitrage_38":"AUCUN"}
+        return {"modele_ia_38":MODEL_38,"decision_ia_38":"IA_INDISPONIBLE","confiance_ia_38":0,"raison_ia_38":"Clé GEMINI_API_KEY absente.","arbitrage_38":"AUCUN","erreur_ia_type":_type_erreur_ia("Clé GEMINI_API_KEY absente.")}
     try:
         client=genai.Client(api_key=api_key)
         data=_appel_modele(client, MODEL_38, _prompt_38(resultat, dossier))
@@ -424,7 +442,7 @@ def analyser_resultat_38(resultat, dossier):
         decision, confiance=_normaliser_decision({"decision":data.get("decision_ia_38"),"confiance":data.get("confiance_ia_38",0)})
         return {"modele_ia_38":MODEL_38,"arbitrage_38":arb,"decision_ia_38":decision,"confiance_ia_38":confiance,"raison_ia_38":data.get("raison_ia_38", ""),"analyse_humaine_38":data.get("analyse_humaine_38", ""),"action_recommandee_38":data.get("action_recommandee_38", ""),"preuve_38":data.get("preuve_38", "")}
     except genai_errors.APIError as e:
-        return {"modele_ia_38":MODEL_38,"decision_ia_38":"IA_INDISPONIBLE","confiance_ia_38":0,"raison_ia_38":f"Gemini 3.8 HTTP {getattr(e,'code','?')} : {str(getattr(e,'message',str(e)))[:500]}","arbitrage_38":"AUCUN"}
+        return {"modele_ia_38":MODEL_38,"decision_ia_38":"IA_INDISPONIBLE","confiance_ia_38":0,"raison_ia_38":f"Gemini 3.8 HTTP {getattr(e,'code','?')} : {str(getattr(e,'message',str(e)))[:500]}","arbitrage_38":"AUCUN","erreur_ia_type":_type_erreur_ia(str(getattr(e,"message",str(e))))}
     except Exception as e:
         return {
             "modele_ia_38": MODEL_38,
@@ -435,6 +453,7 @@ def analyser_resultat_38(resultat, dossier):
                 f"{str(e)[:700]}. Décision Gemini 3.1 T3 conservée."
             ),
             "arbitrage_38": "AUCUN",
+            "erreur_ia_type": _type_erreur_ia(str(e)),
         }
 
 
