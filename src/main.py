@@ -121,7 +121,7 @@ MAX_IA_38 = int(os.getenv("MAX_GEMINI_38_ANALYSES", "3"))
 IA_TEST_MODE = os.getenv("IA_TEST_MODE", "false").lower() == "true"
 IA_TEST_MAX_CANDIDATS = int(os.getenv("IA_TEST_MAX_CANDIDATS", "5"))
 IA_TEST_NO_PERSIST = os.getenv("IA_TEST_NO_PERSIST", "false").lower() == "true"
-IA_RULES_VERSION = "2026-11-27-v44-filtre-apec-strict-3x31-plus1x38"
+IA_RULES_VERSION = "2026-11-30-v46-rss-bdd-ia-corrige-3x31-plus1x38"
 GEMINI_SCORE_MIN = int(os.getenv("SEUIL_GEMINI", "0"))  # V36 : pas de seuil bloquant par défaut
 MAX_ERREURS_IA_CONSECUTIVES = 3  # disjoncteur : on stoppe après 3 échecs d'affilée
 DEPARTEMENTS_CIBLES = {"16", "17", "19", "23", "79", "86", "87"}
@@ -183,6 +183,7 @@ AUDIT_PIPELINE = {
     "pertinents_final": 0,
     "a_verifier_final": 0,
     "non_pertinents_final": 0,
+    "rejets_v44": 0,
     "preuves_verifiees": 0,
     "preuves_fortes": 0,
     "preuves_moyennes": 0,
@@ -324,11 +325,11 @@ def court(texte, n=70):
 # VERSION ET MÉMOIRE DES DÉCISIONS IA
 # ============================================================
 
-VERSION_PROGRAMME = "2026-11-30-v45-requetes-base-apec"
+VERSION_PROGRAMME = "2026-11-30-v46-rss-bdd-ia-corrige"
 
 # À changer quand le prompt de ia.py ou les règles de décision évoluent :
 # toutes les décisions mémorisées avec une autre version sont ignorées.
-REGLES_VERSION = "2026-11-30-v45-requetes-base-apec-3x31-plus1x38"
+REGLES_VERSION = "2026-11-30-v46-rss-bdd-ia-corrige-3x31-plus1x38"
 
 # Durée (jours) pendant laquelle une décision mémorisée est réutilisée.
 MEMOIRE_VALIDITE_JOURS = {
@@ -1227,11 +1228,36 @@ def rechercher_google_news(requete):
             "erreur": "Requête hors périmètre géographique",
         }
 
+    # V46 : compatibilité avec la structure V45 des pré-requêtes.
+    # V45 stocke le mot-clé dans "requete" et la famille dans "famille".
+    # Le collecteur historique attendait encore "mot_cle"/"categorie".
+    mot_cle = str(
+        requete.get("mot_cle")
+        or requete.get("requete")
+        or ""
+    ).strip()
+    categorie = str(
+        requete.get("categorie")
+        or requete.get("famille")
+        or ""
+    ).strip()
+    categorie_numero = requete.get("categorie_numero", "")
+    complement = str(requete.get("complement") or "").strip()
+
+    if not mot_cle:
+        erreur = "Mot-clé RSS absent dans la requête"
+        enregistrer_log_recherche(
+            requete, statut="ERREUR", nb_resultats=0,
+            duree_ms=0, url_recherche="", tentative=0,
+            erreur=erreur
+        )
+        return {"ok": False, "resultats": [], "erreur": erreur}
+
     bloc_geo = construire_bloc_geo_recherche(requete)
     texte = (
-        f'"{requete["mot_cle"]}" '
+        f'"{mot_cle}" '
         f'{bloc_geo} '
-        + (f'{requete["complement"]} ' if requete.get("complement") else "")
+        + (f'{complement} ' if complement else "")
         + f'{requete["annee"]}'
     )
 
@@ -1281,9 +1307,9 @@ def rechercher_google_news(requete):
                     "departement": requete["departement"],
                     "nom_departement": requete["nom_departement"],
                     "annee_recherchee": requete["annee"],
-                    "categorie_numero": requete["categorie_numero"],
-                    "categorie": requete["categorie"],
-                    "mot_cle": requete["mot_cle"],
+                    "categorie_numero": categorie_numero,
+                    "categorie": categorie,
+                    "mot_cle": mot_cle,
                     "lieu": requete.get("lieu", ""),
                     "geo_recherche": requete.get("geo_recherche") or construire_bloc_geo_recherche(requete),
                     "id_requete": requete.get("id_requete", ""),
@@ -2210,37 +2236,67 @@ APEC_MISSIONS_QUALIFIEES_V44 = [
 ]
 
 def filtrer_apec_strict_v44(candidat):
-    """Barrière anti-bruit avant Gemini."""
-    texte = normaliser(" ".join([
+    """Barrière anti-bruit V46 avant Gemini.
+
+    V44/V46 ne doit pas devenir un second Gemini :
+    - bruit manifeste => rejet ;
+    - signal Apec qualifié => Gemini ;
+    - signal ambigu mais cadré par V43/preuves => Gemini ;
+    - absence totale de signal + bruit généraliste => rejet.
+
+    La page complète n'est plus utilisée comme source principale de mots-clés :
+    cela évite les faux positifs dus aux menus, calendriers, pieds de page et
+    blocs de navigation.
+    """
+    texte_evenement = normaliser(" ".join([
         str(candidat.get("titre", "") or ""),
         str(candidat.get("description", "") or ""),
-        str(candidat.get("contenu_page", "") or "")[:18000],
+        str(candidat.get("titre_page", "") or ""),
+        str(candidat.get("description_page", "") or ""),
+        str(candidat.get("extrait_page", "") or "")[:9000],
         str(candidat.get("organisateur_page", "") or ""),
         str(candidat.get("lieu_page", "") or ""),
     ]))
 
-    cible = [x for x in APEC_CIBLES_QUALIFIEES_V44 if normaliser(x) in texte]
-    mission = [x for x in APEC_MISSIONS_QUALIFIEES_V44 if normaliser(x) in texte]
-    bruit = [x for x in APEC_BRUIT_FORT_V44 if normaliser(x) in texte]
+    cible = [x for x in APEC_CIBLES_QUALIFIEES_V44 if normaliser(x) in texte_evenement]
+    mission = [x for x in APEC_MISSIONS_QUALIFIEES_V44 if normaliser(x) in texte_evenement]
+    bruit = [x for x in APEC_BRUIT_FORT_V44 if normaliser(x) in texte_evenement]
 
-    saisonnier = any(x in texte for x in (
+    cadrage = str(candidat.get("cadrage_apec_v43", "") or "").strip()
+    niveau_preuve = str(candidat.get("preuve_cible", "") or "").upper()
+    niveau_evenement = str(candidat.get("preuve_evenement_v42", "") or "").upper()
+
+    saisonnier = any(x in texte_evenement for x in (
         "saisonnier", "saisonniers", "emploi saisonnier", "emplois saisonniers"
     ))
-    lycee = any(x in texte for x in (
+    lycee = any(x in texte_evenement for x in (
         "lycéen", "lycéens", "lycee", "lycée",
         "collégien", "collégiens", "college", "collège",
         "post-3e", "post 3e"
     ))
 
-    # Le mot recrutement seul ne suffit pas.
-    recrutement_generique = "recrutement" in texte and not mission and not cible
+    # Le mot "recrutement" seul ne suffit toujours pas.
+    recrutement_generique = (
+        "recrutement" in texte_evenement
+        and not mission
+        and not cible
+    )
 
-    if saisonnier and not cible:
+    # Signaux de sécurité : ces cas peuvent être envoyés à Gemini même si
+    # la formulation Apec exacte n'est pas présente dans le texte.
+    cadrage_potentiel = cadrage in {
+        "POTENTIEL_APEC_FORT",
+        "POTENTIEL_APEC_A_VERIFIER",
+    }
+    preuve_potentielle = niveau_preuve in {"FORTE", "MOYENNE"} or niveau_evenement in {"FORTE", "MOYENNE"}
+
+    # Les exclusions explicites dominent toujours.
+    if saisonnier and not cible and not mission:
         candidat["filtre_apec_v44"] = "REJETE_BRUIT"
         candidat["motif_filtre_apec_v44"] = "EMPLOI_SAISONNIER"
         return False
 
-    if lycee and not any(x in texte for x in (
+    if lycee and not any(x in texte_evenement for x in (
         "cadre", "cadres", "ingénieur", "ingenieur", "manager",
         "jeune diplômé", "jeunes diplômés", "bac+5", "master",
     )):
@@ -2248,40 +2304,45 @@ def filtrer_apec_strict_v44(candidat):
         candidat["motif_filtre_apec_v44"] = "PUBLIC_LYCEE"
         return False
 
-    if bruit and not cible:
+    # Bruit fort : on ne laisse passer que s'il existe une vraie cible,
+    # une mission qualifiée ou un cadrage V43 crédible.
+    if bruit and not cible and not mission and not cadrage_potentiel:
         candidat["filtre_apec_v44"] = "REJETE_BRUIT"
         candidat["motif_filtre_apec_v44"] = "BRUIT_GENERALISTE"
         return False
 
-    generique = any(x in texte for x in (
+    generique = any(x in texte_evenement for x in (
         "orientation", "formation", "emploi", "recherche d'emploi",
         "recherche emploi", "atelier", "information collective",
     ))
-    if generique and not cible and not mission:
+
+    if generique and not cible and not mission and not cadrage_potentiel and not preuve_potentielle:
         candidat["filtre_apec_v44"] = "REJETE_BRUIT"
         candidat["motif_filtre_apec_v44"] = "SIGNAL_APEC_INSUFFISANT"
         return False
 
-    if recrutement_generique:
+    if recrutement_generique and not cadrage_potentiel and not preuve_potentielle:
         candidat["filtre_apec_v44"] = "REJETE_BRUIT"
         candidat["motif_filtre_apec_v44"] = "RECRUTEMENT_TROP_GENERIQUE"
         return False
 
-    if not cible and not mission:
-        candidat["filtre_apec_v44"] = "REJETE_BRUIT"
-        candidat["motif_filtre_apec_v44"] = "AUCUN_SIGNAL_APEC_FORT"
-        return False
+    # Passage Gemini si un signal métier existe, même s'il est incomplet.
+    if cible or mission or cadrage_potentiel or preuve_potentielle:
+        candidat["filtre_apec_v44"] = "PASSE_IA"
+        candidat["motif_filtre_apec_v44"] = (
+            "Cible Apec : " + ", ".join(cible[:5])
+            + (" | Mission : " + ", ".join(mission[:5]) if mission else "")
+            + (f" | Cadrage V43 : {cadrage}" if cadrage_potentiel else "")
+            + (f" | Preuve : {niveau_preuve or niveau_evenement}" if preuve_potentielle else "")
+        )
+        candidat["signal_cible_apec_v44"] = "; ".join(cible[:20])
+        candidat["signal_mission_apec_v44"] = "; ".join(mission[:20])
+        candidat["signal_bruit_apec_v44"] = "; ".join(bruit[:20])
+        return True
 
-    candidat["filtre_apec_v44"] = "PASSE_IA"
-    candidat["motif_filtre_apec_v44"] = (
-        "Cible Apec : " + ", ".join(cible[:5])
-        + (" | Mission : " + ", ".join(mission[:5]) if mission else "")
-    )
-    candidat["signal_cible_apec_v44"] = "; ".join(cible[:20])
-    candidat["signal_mission_apec_v44"] = "; ".join(mission[:20])
-    candidat["signal_bruit_apec_v44"] = "; ".join(bruit[:20])
-    return True
-
+    candidat["filtre_apec_v44"] = "REJETE_BRUIT"
+    candidat["motif_filtre_apec_v44"] = "AUCUN_SIGNAL_APEC_FORT"
+    return False
 
 def appliquer_grille_decision_apec_v44(candidat):
     """Applique une grille déterministe après les tours Gemini.
@@ -3585,13 +3646,28 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
 
     # V44 : barrière anti-bruit AVANT toute consommation Gemini.
     candidats_avant_filtre_v44 = list(a_traiter)
-    a_traiter = [
-        candidat for candidat in a_traiter
-        if filtrer_apec_strict_v44(candidat)
+    candidats_rejetes_v44 = [
+        candidat for candidat in candidats_avant_filtre_v44
+        if not filtrer_apec_strict_v44(candidat)
     ]
+    a_traiter = [
+        candidat for candidat in candidats_avant_filtre_v44
+        if candidat not in candidats_rejetes_v44
+    ]
+
+    # Ces candidats ne sont pas "perdus" : V44 les a volontairement rejetés.
+    # On les conserve dans l'objet IA pour l'audit/BDD, mais ils seront
+    # explicitement masqués dans l'affichage du jour.
+    for candidat in candidats_rejetes_v44:
+        candidat["ia_analyse"] = "V44_REJET"
+        candidat["bdd_reutilise"] = False
+        candidat["memoire_ia"] = "NON"
+
+    AUDIT_PIPELINE["rejets_v44"] = len(candidats_rejetes_v44)
+
     print(
-        f"🛡️ V44 — filtre Apec strict : {len(a_traiter)} candidats IA / "
-        f"{len(candidats_avant_filtre_v44) - len(a_traiter)} rejets anti-bruit"
+        f"🛡️ V44/V46 — filtre Apec : {len(a_traiter)} candidats IA / "
+        f"{len(candidats_rejetes_v44)} rejets anti-bruit"
     )
 
     if IA_TEST_MODE and IA_TEST_MAX_CANDIDATS > 0:
@@ -5181,18 +5257,23 @@ def main():
     AUDIT_PIPELINE["ia_reutilises_memoire"] = LAST_IA_STATS.get("memoire_reutilisee", 0)
     AUDIT_PIPELINE["ia_a_traiter_reellement"] = LAST_IA_STATS.get("a_traiter_reellement", 0)
 
+    # V46 : les rejets V44 sont conservés pour l'audit et la BDD, mais
+    # explicitement masqués de l'affichage du jour.
+    ia_resultats.extend(candidats_rejetes_v44)
+
     # V40 — aucune disparition silencieuse entre entrée IA et destinations.
     entree_ia = AUDIT_PIPELINE.get("candidats_ia_entree", 0)
     bdd_r = LAST_IA_STATS.get("bdd_reutilises", 0)
     mem_r = LAST_IA_STATS.get("memoire_reutilisee", 0)
     gem_r = LAST_IA_STATS.get("a_traiter_reellement", 0)
     geo_r = LAST_IA_STATS.get("geo_bloques", 0)
-    total_reconcilie = bdd_r + mem_r + gem_r + geo_r
+    v44_r = AUDIT_PIPELINE.get("rejets_v44", 0)
+    total_reconcilie = bdd_r + mem_r + gem_r + geo_r + v44_r
     AUDIT_PIPELINE["candidats_perdus_reconciliation"] = max(0, entree_ia - total_reconcilie)
     if entree_ia == total_reconcilie:
         print(f"✅ V41 RÉCONCILIATION : {entree_ia} = {total_reconcilie}")
     else:
-        print(f"⚠️ V41 RÉCONCILIATION : entrée={entree_ia} | BDD={bdd_r} | mémoire IA={mem_r} | Gemini={gem_r} | geo={geo_r} | perdus={AUDIT_PIPELINE['candidats_perdus_reconciliation']}")
+        print(f"⚠️ V46 RÉCONCILIATION : entrée={entree_ia} | BDD={bdd_r} | mémoire IA={mem_r} | Gemini={gem_r} | geo={geo_r} | V44 rejets={v44_r} | perdus={AUDIT_PIPELINE['candidats_perdus_reconciliation']}")
 
     # ========================================================
     # DELTA D'AFFICHAGE — UNIQUEMENT NOUVEAUX / MODIFIÉS
@@ -5203,13 +5284,18 @@ def main():
     # jour, car son contenu/source a changé depuis sa dernière analyse.
     # Diagnostic V39 : si beaucoup de candidats entrent dans la couche IA mais
     # aucun ne passe réellement par Gemini, le rapport doit l'indiquer clairement.
-    if AUDIT_PIPELINE.get("candidats_ia_entree", 0) and AUDIT_PIPELINE.get("ia_a_traiter_reellement", 0) == 0:
-        print("ℹ️ V39 : aucun appel Gemini nécessaire sur ce run : candidats déjà connus/réutilisés.")
+    if (
+        AUDIT_PIPELINE.get("candidats_ia_entree", 0)
+        and AUDIT_PIPELINE.get("ia_a_traiter_reellement", 0) == 0
+        and AUDIT_PIPELINE.get("rejets_v44", 0) == 0
+        and AUDIT_PIPELINE.get("ia_reutilises_bdd", 0) == AUDIT_PIPELINE.get("candidats_ia_entree", 0)
+    ):
+        print("ℹ️ Aucun appel Gemini nécessaire : tous les candidats étaient déjà connus/réutilisés.")
 
     resultats_du_jour = [
         r for r in ia_resultats
         if r.get("bdd_reutilise") is not True
-        and r.get("ia_analyse") != "MEMOIRE"
+        and r.get("ia_analyse") not in {"MEMOIRE", "V44_REJET"}
     ]
     urls_du_jour = {str(r.get("url") or "").strip() for r in resultats_du_jour}
     urls_du_jour.discard("")
