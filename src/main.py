@@ -2219,9 +2219,9 @@ def filtrer_apec_strict_v44(candidat):
         str(candidat.get("lieu_page", "") or ""),
     ]))
 
-    cible = [x for x in APEC_CIBLES_QUALIFIEES_V44 if normalise(x) in texte]
-    mission = [x for x in APEC_MISSIONS_QUALIFIEES_V44 if normalise(x) in texte]
-    bruit = [x for x in APEC_BRUIT_FORT_V44 if normalise(x) in texte]
+    cible = [x for x in APEC_CIBLES_QUALIFIEES_V44 if normaliser(x) in texte]
+    mission = [x for x in APEC_MISSIONS_QUALIFIEES_V44 if normaliser(x) in texte]
+    bruit = [x for x in APEC_BRUIT_FORT_V44 if normaliser(x) in texte]
 
     saisonnier = any(x in texte for x in (
         "saisonnier", "saisonniers", "emploi saisonnier", "emplois saisonniers"
@@ -2318,17 +2318,17 @@ def appliquer_grille_decision_apec_v44(candidat):
     # Preuve explicite d'une mission Apec : pas seulement le mot "emploi".
     mission_directe = [
         x for x in APEC_MISSIONS_FORTES
-        if normalise(x) in texte
+        if normaliser(x) in texte
     ]
     public_direct = [
         x for x in APEC_PUBLICS_FORTS
-        if normalise(x) in texte
+        if normaliser(x) in texte
     ]
 
     # Exclusions fortes explicites.
     exclusion_directe = [
         x for x in APEC_EXCLUSIONS_FORTES
-        if normalise(x) in texte
+        if normaliser(x) in texte
     ]
 
     # Niveau de preuve de cible.
@@ -2347,14 +2347,14 @@ def appliquer_grille_decision_apec_v44(candidat):
         preuve_mission = "ABSENTE"
 
     # Public réellement qualifié.
-    if any(normalise(x) in texte for x in (
+    if any(normaliser(x) in texte for x in (
         "cadre", "cadres", "manager", "managers", "dirigeant", "dirigeants",
         "bac+5", "bac +5", "master", "mba", "doctorat", "doctorant",
         "jeune diplômé", "jeunes diplômés", "alumni", "expert", "ingénieur",
         "ingénieurs",
     )):
         niveau_qualification = "QUALIFIE_APEC"
-    elif any(normalise(x) in texte for x in (
+    elif any(normaliser(x) in texte for x in (
         "étudiant", "étudiants", "enseignement supérieur", "études supérieures",
         "université", "école d'ingénieurs", "école de commerce",
     )):
@@ -2365,7 +2365,7 @@ def appliquer_grille_decision_apec_v44(candidat):
         niveau_qualification = "INCONNU"
 
     # Dimension entreprise/recrutement.
-    if any(normalise(x) in texte for x in (
+    if any(normaliser(x) in texte for x in (
         "recruteur", "recruteurs", "recrutement", "employeur", "employeurs",
         "rencontre entreprises", "forum entreprises", "job dating",
         "relations entreprises", "career day", "emploi cadre",
@@ -2392,7 +2392,7 @@ def appliquer_grille_decision_apec_v44(candidat):
     # alumni ou relation entreprises est clairement établi.
     superieur_apec = (
         preuve_public == "FORTE"
-        and any(normalise(x) in texte for x in (
+        and any(normaliser(x) in texte for x in (
             "bac+3", "bac +3", "bac+5", "bac +5", "master", "alumni",
             "école d'ingénieurs", "école de commerce", "grande école",
             "enseignement supérieur",
