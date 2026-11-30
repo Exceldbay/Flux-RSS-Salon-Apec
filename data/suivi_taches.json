@@ -1,15 +1,15 @@
 {
-  "date_generation": "2026-11-30T13:28:39",
+  "date_generation": "2026-11-30T13:43:24",
   "taches": [
     {
       "id": "T01",
       "tache": "Collecte RSS",
       "description": "Interrogation des requêtes legacy + V2",
       "statut": "TERMINEE",
-      "debut": "2026-11-30T13:22:56",
-      "fin": "2026-11-30T13:23:05",
-      "duree_s": 9.0,
-      "details": "2592 résultats, 1 erreurs",
+      "debut": "2026-11-30T13:40:08",
+      "fin": "2026-11-30T13:40:18",
+      "duree_s": 10.0,
+      "details": "2618 résultats, 1 erreurs",
       "erreur": ""
     },
     {
@@ -17,10 +17,10 @@
       "tache": "Collecte sources externes",
       "description": "Sites institutionnels, OpenAgenda et autres sources",
       "statut": "TERMINEE",
-      "debut": "2026-11-30T13:23:05",
-      "fin": "2026-11-30T13:25:42",
-      "duree_s": 157.0,
-      "details": "410 résultats externes",
+      "debut": "2026-11-30T13:40:18",
+      "fin": "2026-11-30T13:42:16",
+      "duree_s": 118.0,
+      "details": "395 résultats externes",
       "erreur": ""
     },
     {
@@ -28,10 +28,10 @@
       "tache": "Dédoublonnage",
       "description": "Fusion des résultats identiques ou quasi identiques",
       "statut": "TERMINEE",
-      "debut": "2026-11-30T13:26:02",
-      "fin": "2026-11-30T13:26:03",
-      "duree_s": 1.0,
-      "details": "186 résultats conservés après traitement",
+      "debut": "2026-11-30T13:42:31",
+      "fin": "2026-11-30T13:42:33",
+      "duree_s": 2.0,
+      "details": "181 résultats conservés après traitement",
       "erreur": ""
     },
     {
@@ -39,10 +39,10 @@
       "tache": "Scoring / qualification",
       "description": "Détection événement, cible, géographie et période",
       "statut": "TERMINEE",
-      "debut": "2026-11-30T13:26:03",
-      "fin": "2026-11-30T13:26:03",
+      "debut": "2026-11-30T13:42:33",
+      "fin": "2026-11-30T13:42:33",
       "duree_s": 0.0,
-      "details": "11 pertinents / 171 à vérifier / 4 non pertinents",
+      "details": "11 pertinents / 166 à vérifier / 4 non pertinents",
       "erreur": ""
     },
     {
@@ -61,10 +61,10 @@
       "tache": "Analyse IA",
       "description": "Analyse Gemini des cas ambigus",
       "statut": "TERMINEE",
-      "debut": "2026-11-30T13:26:03",
-      "fin": "2026-11-30T13:28:38",
-      "duree_s": 155.0,
-      "details": "182 candidats traités",
+      "debut": "2026-11-30T13:42:33",
+      "fin": "2026-11-30T13:43:23",
+      "duree_s": 50.0,
+      "details": "175 candidats traités",
       "erreur": ""
     },
     {
@@ -72,8 +72,8 @@
       "tache": "Delta / historique",
       "description": "Comparaison avec la veille précédente",
       "statut": "TERMINEE",
-      "debut": "2026-11-30T13:28:38",
-      "fin": "2026-11-30T13:28:38",
+      "debut": "2026-11-30T13:43:23",
+      "fin": "2026-11-30T13:43:23",
       "duree_s": 0.0,
       "details": "0 évolutions détectées",
       "erreur": ""
@@ -83,8 +83,8 @@
       "tache": "Statistiques opérateurs",
       "description": "Mesure du rendement des requêtes",
       "statut": "TERMINEE",
-      "debut": "2026-11-30T13:28:38",
-      "fin": "2026-11-30T13:28:38",
+      "debut": "2026-11-30T13:43:23",
+      "fin": "2026-11-30T13:43:23",
       "duree_s": 0.0,
       "details": "13 opérateurs mesurés",
       "erreur": ""
@@ -94,8 +94,8 @@
       "tache": "Sauvegarde CSV",
       "description": "Écriture des résultats et audits",
       "statut": "TERMINEE",
-      "debut": "2026-11-30T13:28:38",
-      "fin": "2026-11-30T13:28:38",
+      "debut": "2026-11-30T13:43:23",
+      "fin": "2026-11-30T13:43:23",
       "duree_s": 0.0,
       "details": "CSV principaux + audits enregistrés",
       "erreur": ""
@@ -105,8 +105,8 @@
       "tache": "Synchronisation Excel",
       "description": "Mise à jour du classeur",
       "statut": "TERMINEE",
-      "debut": "2026-11-30T13:28:38",
-      "fin": "2026-11-30T13:28:39",
+      "debut": "2026-11-30T13:43:23",
+      "fin": "2026-11-30T13:43:24",
       "duree_s": 1.0,
       "details": "Classeur Excel mis à jour",
       "erreur": ""
@@ -116,8 +116,8 @@
       "tache": "Préparation Teams",
       "description": "Construction de la synthèse quotidienne",
       "statut": "TERMINEE",
-      "debut": "2026-11-30T13:28:39",
-      "fin": "2026-11-30T13:28:39",
+      "debut": "2026-11-30T13:43:24",
+      "fin": "2026-11-30T13:43:24",
       "duree_s": 0.0,
       "details": "Payload Teams préparé",
       "erreur": ""
@@ -128,7 +128,7 @@
       "description": "Notification Teams si configurée et autorisée",
       "statut": "TERMINEE",
       "debut": "",
-      "fin": "2026-11-30T13:28:39",
+      "fin": "2026-11-30T13:43:24",
       "duree_s": 0,
       "details": "secret TEAMS_PRIVATE_WEBHOOK_URL absent",
       "erreur": ""
