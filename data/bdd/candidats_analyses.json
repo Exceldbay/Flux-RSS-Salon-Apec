@@ -1,6 +1,6 @@
 {
   "version": "v1",
-  "updated_at": "2026-11-30T13:57:47",
+  "updated_at": "2026-11-30T14:26:02",
   "items": {
     "url:https://www.ensma.fr/formation-ingenieur-specialite-statut-apprenti/debouches-temoignages/": {
       "signature_source": "54d1570219c0294c893f418c6259d949973dcb8f35a8c7dd6e78296a2df986f0",
@@ -36670,12 +36670,12 @@
       }
     },
     "url:https://news.google.com/rss/articles/cbmijgfbvv95cuxpmnrcbfeys00tavczckxurzroem1zwex4stnmafdzuextzxl4nhbiogzyathsbzu4dtdrvxjkz1nsqxbnc3rjv096qwlpdulloxj6uldfrefmdumxvmxqcv93uxg2u2k0ctbvne1oc3y3axhxsgjwsgzptks1b0vrtwhscxjpn0viqlbvmjbb?oc=5": {
-      "signature_source": "455fc737a2162eff47a44806dd3645eccf4970fe49e3c9a84779dcfaf15487ca",
+      "signature_source": "de692389b5573788e63d936f9f2f2a364cf856bd15a3d4d41412f3b7196a1bae",
       "signature_contenu": "d52966bfc03d988805ba9094a1420120e1fce6a349aa27d1110f22284c7ba335",
       "first_seen": "2026-11-25T13:26:17",
-      "last_seen": "2026-11-30T13:57:47",
-      "last_analyzed": "2026-11-30T13:57:47",
-      "analysis_count": 7,
+      "last_seen": "2026-11-30T14:26:02",
+      "last_analyzed": "2026-11-30T14:26:02",
+      "analysis_count": 9,
       "status": "NON_PERTINENT",
       "source_historique": "recherches_20261125_130434.json",
       "resultat": {
@@ -36687,13 +36687,13 @@
         "date_publication": "Fri, 20 Nov 2026 07:30:00 GMT",
         "departement": "23",
         "nom_departement": "creuse",
-        "annee_recherchee": 2027,
+        "annee_recherchee": 2026,
         "categorie_numero": "",
         "categorie": "emploi",
         "mot_cle": "forum emploi",
         "lieu": "",
         "geo_recherche": "(\"creuse\" OR \"gueret\" OR \"aubusson\" OR \"la souterraine\" OR \"bourganeuf\" OR \"felletin\" OR \"gouzon\" OR \"argenton-sur-creuse\") -\"nantes\" -\"saint-nazaire\" -\"angers\" -\"tours\" -\"bordeaux\" -\"agen\" -\"nice\" -\"mulhouse\" -\"montpellier\" -\"lille\" -\"chambery\" -\"saint-malo\" -\"langon\" -\"colmar\" -\"condrieu\" -\"ales\" -\"ales\" -\"paris\" -\"toulouse\" -\"rennes\" -\"orleans\" -\"orleans\" -\"clermont-ferrand\" -\"dijon\" -\"grenoble\" -\"lyon\" -\"marseille\" -\"strasbourg\" -\"metz\" -\"nancy\" -\"rouen\" -\"caen\" -\"amiens\" -\"le mans\" -\"le havre\" -\"mont-de-marsan\" -\"pau\" -\"bayonne\" -\"perigueux\" -\"perigueux\" -\"bergerac\" -\"libourne\" -\"montauban\" -\"avignon\" -\"troyes\" -\"reims\" -\"pyrenees-atlantiques\" -\"gironde\" -\"alsace\"",
-        "id_requete": "23|2027|emploi|forum emploi",
+        "id_requete": "23|2026|emploi|forum emploi",
         "origine_collecte": "rss",
         "geographie_corrigee": "NON",
         "geographie_stricte": "INDIRECTE",
@@ -36748,7 +36748,7 @@
         "ia_preanalyse": "OUI",
         "ia_preexclusion_geo": "OUI",
         "bdd_cle": "url:https://news.google.com/rss/articles/cbmijgfbvv95cuxpmnrcbfeys00tavczckxurzroem1zwex4stnmafdzuextzxl4nhbiogzyathsbzu4dtdrvxjkz1nsqxbnc3rjv096qwlpdulloxj6uldfrefmdumxvmxqcv93uxg2u2k0ctbvne1oc3y3axhxsgjwsgzptks1b0vrtwhscxjpn0viqlbvmjbb?oc=5",
-        "bdd_signature_source": "455fc737a2162eff47a44806dd3645eccf4970fe49e3c9a84779dcfaf15487ca",
+        "bdd_signature_source": "de692389b5573788e63d936f9f2f2a364cf856bd15a3d4d41412f3b7196a1bae",
         "bdd_candidat_connu": true,
         "bdd_reutilise": false,
         "bdd_modifie": true,
