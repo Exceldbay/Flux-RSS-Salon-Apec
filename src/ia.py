@@ -385,11 +385,16 @@ def _appel31(prompt):
         data.update({"decision_ia":decision,"confiance_ia":confiance,"raison_ia":data.get("raison", ""),"modele_ia":MODEL_31})
         return data
     except genai_errors.APIError as e:
-        return _base_indisponible(f"Gemini 3.1 HTTP {getattr(e,'code','?')} : {str(getattr(e,'message',str(e)))[:500]}")
-    except Exception as e:
+        code = getattr(e, "code", "?")
+        message = str(getattr(e, "message", str(e)))
+        detail = message[:900]
         return _base_indisponible(
-            f"Gemini 3.1 indisponible : {type(e).__name__} : "
-            f"{str(e)[:700]}"
+            f"Gemini 3.1 HTTP {code} | {type(e).__name__} | {detail}"
+        )
+    except Exception as e:
+        detail = str(e)[:900]
+        return _base_indisponible(
+            f"Gemini 3.1 indisponible | {type(e).__name__} | {detail}"
         )
 
 
