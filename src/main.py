@@ -121,9 +121,14 @@ MAX_IA_38 = int(os.getenv("MAX_GEMINI_38_ANALYSES", "3"))
 IA_TEST_MODE = os.getenv("IA_TEST_MODE", "false").lower() == "true"
 IA_TEST_MAX_CANDIDATS = int(os.getenv("IA_TEST_MAX_CANDIDATS", "5"))
 IA_TEST_NO_PERSIST = os.getenv("IA_TEST_NO_PERSIST", "false").lower() == "true"
-IA_RULES_VERSION = "2026-11-30-v48-score-zero-gemini-guard-3x31-plus1x38"
+IA_RULES_VERSION = "2026-11-30-v49-gestion-quota-gemini-3x31-plus1x38"
 GEMINI_SCORE_MIN = int(os.getenv("SEUIL_GEMINI", "0"))  # V36 : pas de seuil bloquant par défaut
-MAX_ERREURS_IA_CONSECUTIVES = int(os.getenv("MAX_ERREURS_IA_CONSECUTIVES", "3"))  # disjoncteur quota/service
+MAX_ERREURS_IA_CONSECUTIVES = int(os.getenv("MAX_ERREURS_IA_CONSECUTIVES", "3"))  # disjoncteur service
+# V49 : budget local de sécurité inférieur au quota gratuit Gemini 3.1.
+# 450 appels/jour laisse une marge de 50 appels sur une limite annoncée de 500.
+GEMINI_31_BUDGET_JOUR = int(os.getenv("GEMINI_31_BUDGET_JOUR", "450"))
+GEMINI_QUOTA_FILE = DATA / "gemini_quota.json"
+GEMINI_QUOTA_USE_UTC = os.getenv("GEMINI_QUOTA_USE_UTC", "true").lower() == "true"
 DEPARTEMENTS_CIBLES = {"16", "17", "19", "23", "79", "86", "87"}
 
 # Gestion des années : 2027 est la priorité, 2025 et avant sont écartés.
@@ -390,11 +395,11 @@ def court(texte, n=70):
 # VERSION ET MÉMOIRE DES DÉCISIONS IA
 # ============================================================
 
-VERSION_PROGRAMME = "2026-11-30-v48-score-zero-gemini-guard"
+VERSION_PROGRAMME = "2026-11-30-v49-gestion-quota-gemini"
 
 # À changer quand le prompt de ia.py ou les règles de décision évoluent :
 # toutes les décisions mémorisées avec une autre version sont ignorées.
-REGLES_VERSION = "2026-11-30-v48-score-zero-gemini-guard-3x31-plus1x38"
+REGLES_VERSION = "2026-11-30-v49-gestion-quota-gemini-3x31-plus1x38"
 
 # Durée (jours) pendant laquelle une décision mémorisée est réutilisée.
 MEMOIRE_VALIDITE_JOURS = {
@@ -3587,6 +3592,109 @@ def verifier_preuves_multisources(candidats):
                 pass
     return candidats
 
+
+# ============================================================
+# V49 — GESTION PERSISTANTE DU QUOTA GEMINI 3.1
+# ============================================================
+
+def _date_quota_gemini():
+    """Jour de référence du budget local. UTC par défaut pour rester stable."""
+    from datetime import timezone
+    return datetime.now(timezone.utc).date().isoformat() if GEMINI_QUOTA_USE_UTC else datetime.now().date().isoformat()
+
+
+def _charger_quota_gemini():
+    """Charge le compteur local des appels Gemini 3.1 du jour."""
+    aujourd_hui = _date_quota_gemini()
+    try:
+        if GEMINI_QUOTA_FILE.exists():
+            data = json.loads(GEMINI_QUOTA_FILE.read_text(encoding="utf-8"))
+            if isinstance(data, dict) and data.get("date") == aujourd_hui:
+                return data
+    except Exception as exc:
+        print(f"⚠️ Quota local Gemini illisible : {type(exc).__name__} : {exc}")
+    return {
+        "date": aujourd_hui,
+        "appels_31": 0,
+        "quota_bloque": False,
+        "source_blocage": "",
+        "derniere_erreur": "",
+        "mis_a_jour": datetime.now().isoformat(timespec="seconds"),
+    }
+
+
+def _sauvegarder_quota_gemini(quota):
+    """Sauvegarde atomiquement le compteur local Gemini 3.1."""
+    try:
+        GEMINI_QUOTA_FILE.parent.mkdir(parents=True, exist_ok=True)
+        quota["mis_a_jour"] = datetime.now().isoformat(timespec="seconds")
+        tmp = GEMINI_QUOTA_FILE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(quota, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.replace(GEMINI_QUOTA_FILE)
+    except Exception as exc:
+        # Le quota réel Gemini reste la sécurité ultime ; une erreur de cache
+        # local ne doit pas faire tomber tout le workflow.
+        print(f"⚠️ Impossible de sauvegarder le compteur Gemini : {type(exc).__name__} : {exc}")
+
+
+def _quota_31_autorise(quota):
+    """Vrai si un appel Gemini 3.1 peut encore être tenté."""
+    if quota.get("quota_bloque"):
+        return False
+    return int(quota.get("appels_31", 0) or 0) < GEMINI_31_BUDGET_JOUR
+
+
+def _enregistrer_appel_31_quota(quota):
+    """Compte un appel Gemini 3.1, qu'il réussisse ou non."""
+    quota["appels_31"] = int(quota.get("appels_31", 0) or 0) + 1
+    _sauvegarder_quota_gemini(quota)
+
+
+def _bloquer_quota_31(quota, raison):
+    """Bloque immédiatement les nouveaux appels 3.1 après un vrai 429 ou budget atteint."""
+    quota["quota_bloque"] = True
+    quota["source_blocage"] = "HTTP_429_QUOTA" if "429" in str(raison).upper() or "QUOTA" in str(raison).upper() else "BUDGET_LOCAL"
+    quota["derniere_erreur"] = str(raison)[:1000]
+    _sauvegarder_quota_gemini(quota)
+
+
+def _erreur_ia_est_quota(resultat):
+    """Détecte un quota Gemini même si le champ erreur_ia_type n'est pas renseigné."""
+    texte = " ".join(
+        str(resultat.get(k, "") or "")
+        for k in ("erreur_ia_type", "raison_ia_1", "raison_ia", "raison_ia_31_t2", "raison_ia_31_t3")
+    ).upper()
+    return (
+        "HTTP_429_QUOTA" in texte
+        or "RESOURCE_EXHAUSTED" in texte
+        or "GENERATIVELANGUAGE.GOOGLEAPIS.COM/GENERATE_CONTENT_FREE_TIER_REQUESTS" in texte
+        or "QUOTA EXCEEDED" in texte
+        or re.search(r"\bHTTP\s*429\b", texte) is not None
+        or re.search(r"\b429\b", texte) is not None and "GEMINI" in texte
+    )
+
+
+def _erreur_ia_est_503(resultat):
+    texte = " ".join(
+        str(resultat.get(k, "") or "")
+        for k in ("erreur_ia_type", "raison_ia_1", "raison_ia", "raison_ia_31_t2", "raison_ia_31_t3")
+    ).upper()
+    return "HTTP_503_UNAVAILABLE" in texte or "UNAVAILABLE" in texte or re.search(r"\b503\b", texte) is not None
+
+
+def _marquer_cascade_indisponible(candidats, raison, erreur_type):
+    """Marque sans décision métier les candidats qui n'ont pas pu être analysés."""
+    for r in candidats:
+        r["ia_analyse"] = "IA_INDISPONIBLE"
+        r["decision_ia"] = "IA_INDISPONIBLE"
+        r["confiance_ia"] = 0
+        r["raison_ia"] = raison
+        r["erreur_ia_type"] = erreur_type
+        r["statut_final"] = "À vérifier"
+        r["memoire_ia"] = "NON"
+    return candidats
+
+
 def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     """Cascade conservatrice : 3 tours Gemini 3.1, puis TOP 3 en 3.8.
 
@@ -3751,22 +3859,36 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     AUDIT_PIPELINE["sources_secondaires_trouvees"] = sum(int(r.get("nombre_sources_secondaires_v42", 0) or 0) for r in preuves)
 
     ia_resultats = list(geo_preexclus) + list(geo_reutilises_bdd) + list(reutilises_bdd) + list(memorises)
-    quota_bloque = False
+    quota_local = _charger_quota_gemini()
+    quota_bloque = bool(quota_local.get("quota_bloque"))
     erreurs_consecutives = 0
     appels_31 = appels_38 = 0
     erreurs_429 = erreurs_503 = erreurs_ia_autres = 0
     candidats_non_analyses_quota = 0
 
+    if quota_bloque:
+        print(
+            f"🛑 V49 — Gemini 3.1 déjà bloqué pour le jour {_date_quota_gemini()} "
+            f"({quota_local.get('source_blocage', 'BUDGET_LOCAL')}). "
+            f"Aucun nouvel appel 3.1 ne sera tenté."
+        )
+    else:
+        print(
+            f"🧮 V49 — budget Gemini 3.1 : {quota_local.get('appels_31', 0)}/"
+            f"{GEMINI_31_BUDGET_JOUR} appels utilisés aujourd'hui."
+        )
+
     print("\n========================================")
     print("IA V31 — 3 TOURS 3.1 + TOP 3 EN 3.8")
     print("========================================")
     print(f"Règles : {IA_RULES_VERSION}")
-    print(f"Candidats filtrés : {len(candidats) + len(geo_preexclus)}")
+    print(f"Candidats dans le flux IA : {len(candidats) + len(geo_preexclus)}")
+    print(f"Candidats nouveaux/modifiés avant V44 : {len(a_traiter) + len(candidats_rejetes_v44)}")
     print(f"Pré-exclusions géographiques IA : {len(geo_preexclus)} nouvelles/modifiées | {len(geo_reutilises_bdd)} anciennes masquées")
     print(f"BDD : {len(reutilises_bdd)} réutilisés / {len(nouveaux_bdd)} nouveaux / {len(modifies_bdd)} modifiés")
     print(f"Mémoire IA : {len(memorises)} réutilisés")
     print(f"À analyser : {len(a_traiter)}" + (f" | MODE TEST, max {IA_TEST_MAX_CANDIDATS}" if IA_TEST_MODE else ""))
-    print(f"3.1 : 3 tours, cooldown {COOLDOWN_31_SECONDS}s | 3.8 : TOP {MAX_IA_38}, cooldown {COOLDOWN_38_SECONDS}s")
+    print(f"3.1 : 3 tours, cooldown {COOLDOWN_31_SECONDS}s | budget {GEMINI_31_BUDGET_JOUR}/jour | 3.8 : TOP {MAX_IA_38}, cooldown {COOLDOWN_38_SECONDS}s")
 
     def appel_avec_cooldown(fn, args, cooldown, dernier):
         if dernier:
@@ -3779,85 +3901,187 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     t1_ok = []
     dernier = 0.0
     for i, r in enumerate(a_traiter, 1):
+        if not _quota_31_autorise(quota_local):
+            quota_bloque = True
+            _bloquer_quota_31(quota_local, "Budget local Gemini 3.1 atteint avant nouvel appel.")
+            candidats_non_analyses_quota += max(0, len(a_traiter) - i + 1)
+            print(
+                f"🛑 V49 — budget local atteint ({quota_local.get('appels_31', 0)}/"
+                f"{GEMINI_31_BUDGET_JOUR}). {candidats_non_analyses_quota} candidat(s) non analysé(s)."
+            )
+            break
+
         print(f"[PHASE 1/4 — 3.1 T1] {i}/{len(a_traiter)} — {court(r.get('titre',''))}", flush=True)
+        _enregistrer_appel_31_quota(quota_local)
         analyse, dernier = appel_avec_cooldown(analyser_resultat_31, (r,), COOLDOWN_31_SECONDS, dernier)
         appels_31 += 1
         r.update(analyse)
         r["ia_analyse"] = "OUI"; r["memoire_ia"] = "NON"
         r["decision_ia_1"] = analyse.get("decision_ia_1", "IA_INDISPONIBLE")
         r["confiance_ia_1"] = analyse.get("confiance_ia_1", 0)
-        r["raison_ia_1"] = analyse.get("raison_ia_1", "")
+        r["raison_ia_1"] = analyse.get("raison_ia_1", analyse.get("raison_ia", ""))
         if r["decision_ia_1"] == "IA_INDISPONIBLE":
-            erreurs_consecutives += 1
-            raison = str(r.get("raison_ia_1", "") or "").upper()
-            if "429" in raison or "RESOURCE_EXHAUSTED" in raison or "QUOTA" in raison:
+            if _erreur_ia_est_quota(r):
                 erreurs_429 += 1
-            elif "503" in raison or "UNAVAILABLE" in raison:
+                quota_bloque = True
+                _bloquer_quota_31(quota_local, r.get("raison_ia_1") or r.get("raison_ia"))
+                print(
+                    f"🛑 V49 — HTTP 429/quota Gemini 3.1 détecté immédiatement : "
+                    f"{court(r.get('raison_ia_1', ''), 180)}"
+                )
+                candidats_non_analyses_quota += max(0, len(a_traiter) - i + 1)
+                break
+            elif _erreur_ia_est_503(r):
                 erreurs_503 += 1
             else:
                 erreurs_ia_autres += 1
+            erreurs_consecutives += 1
         else:
             erreurs_consecutives = 0
         if erreurs_consecutives >= MAX_ERREURS_IA_CONSECUTIVES:
             quota_bloque = True
-            candidats_non_analyses_quota = max(0, len(a_traiter) - len(t1_ok) - 1)
+            _bloquer_quota_31(quota_local, "Disjoncteur après échecs Gemini 3.1 consécutifs.")
+            candidats_non_analyses_quota += max(0, len(a_traiter) - i)
             print(
-                f"🛑 V48 — disjoncteur Gemini 3.1 après {erreurs_consecutives} échecs consécutifs. "
+                f"🛑 V49 — disjoncteur Gemini 3.1 après {erreurs_consecutives} échecs consécutifs. "
                 f"Candidats non analysés : {candidats_non_analyses_quota}"
             )
             break
         t1_ok.append(r)
 
+    # Le candidat ayant déclenché un 429 / budget ne doit pas être présenté
+    # comme analysé : il reste explicitement indisponible.
     if quota_bloque:
         deja_t1 = {id(x) for x in t1_ok}
-        for r in a_traiter:
-            if id(r) in deja_t1:
-                continue
-            r["ia_analyse"] = "IA_INDISPONIBLE"
-            r["decision_ia"] = "IA_INDISPONIBLE"
-            r["confiance_ia"] = 0
-            r["raison_ia"] = "Cascade interrompue par le disjoncteur Gemini 3.1 après échecs consécutifs."
-            r["erreur_ia_type"] = "DISJONCTEUR_QUOTA_SERVICE"
-            r["statut_final"] = str(r.get("statut", "À vérifier"))
-        ia_resultats.extend([r for r in a_traiter if id(r) not in deja_t1])
+        non_analyses = [r for r in a_traiter if id(r) not in deja_t1]
+        _marquer_cascade_indisponible(
+            non_analyses,
+            "Gemini 3.1 indisponible : quota/budget bloqué. Le candidat sera retenté lors d'un prochain run.",
+            "HTTP_429_QUOTA" if quota_local.get("source_blocage") == "HTTP_429_QUOTA" else "DISJONCTEUR_QUOTA_SERVICE"
+        )
+        ia_resultats.extend(non_analyses)
 
     # PHASE 2 — 3.1 TOUR 2 : contre-analyse
     t2_ok = []
     dernier = 0.0
-    for i, r in enumerate(t1_ok, 1):
-        print(f"[PHASE 2/4 — 3.1 T2] {i}/{len(t1_ok)} — {court(r.get('titre',''))}", flush=True)
-        t1 = {k:v for k,v in r.items() if k.endswith('_31') or k in {"decision_ia_1","confiance_ia_1","raison_ia_1","preuves_31","public_cible_31","type_evenement_31"}}
-        analyse, dernier = appel_avec_cooldown(analyser_resultat_31_tour2, (r, t1), COOLDOWN_31_SECONDS, dernier)
-        appels_31 += 1; r.update(analyse)
-        if analyse.get("decision_ia_31_t2") == "IA_INDISPONIBLE":
-            r["raison_ia_31_t2"] = "Tour 2 indisponible : Tour 1 conservé."
-        t2_ok.append(r)
+    if not quota_bloque:
+        for i, r in enumerate(t1_ok, 1):
+            if not _quota_31_autorise(quota_local):
+                quota_bloque = True
+                _bloquer_quota_31(quota_local, "Budget local Gemini 3.1 atteint avant le tour 2.")
+                _marquer_cascade_indisponible(
+                    t1_ok[i-1:],
+                    "Gemini 3.1 indisponible : budget quotidien atteint avant la contre-analyse.",
+                    "DISJONCTEUR_QUOTA_SERVICE"
+                )
+                ia_resultats.extend(t1_ok[i-1:])
+                break
+
+            print(f"[PHASE 2/4 — 3.1 T2] {i}/{len(t1_ok)} — {court(r.get('titre',''))}", flush=True)
+            t1 = {k:v for k,v in r.items() if k.endswith('_31') or k in {"decision_ia_1","confiance_ia_1","raison_ia_1","preuves_31","public_cible_31","type_evenement_31"}}
+            _enregistrer_appel_31_quota(quota_local)
+            analyse, dernier = appel_avec_cooldown(analyser_resultat_31_tour2, (r, t1), COOLDOWN_31_SECONDS, dernier)
+            appels_31 += 1; r.update(analyse)
+            if analyse.get("decision_ia_31_t2") == "IA_INDISPONIBLE":
+                r["raison_ia_31_t2"] = analyse.get("raison_ia", "") or "Tour 2 indisponible."
+                if _erreur_ia_est_quota(r):
+                    erreurs_429 += 1
+                    quota_bloque = True
+                    _bloquer_quota_31(quota_local, r.get("raison_ia_31_t2"))
+                    _marquer_cascade_indisponible(
+                        t1_ok[i-1:],
+                        "Gemini 3.1 indisponible : quota quotidien atteint pendant le tour 2.",
+                        "HTTP_429_QUOTA"
+                    )
+                    ia_resultats.extend(t1_ok[i-1:])
+                    print("🛑 V49 — quota 3.1 bloqué pendant T2 : arrêt immédiat de la cascade.")
+                    break
+                elif _erreur_ia_est_503(r):
+                    erreurs_503 += 1
+                else:
+                    erreurs_ia_autres += 1
+                erreurs_consecutives += 1
+            else:
+                erreurs_consecutives = 0
+            t2_ok.append(r)
+            if erreurs_consecutives >= MAX_ERREURS_IA_CONSECUTIVES:
+                quota_bloque = True
+                _bloquer_quota_31(quota_local, "Disjoncteur après échecs consécutifs pendant T2.")
+                _marquer_cascade_indisponible(
+                    t1_ok[i:],
+                    "Gemini 3.1 indisponible : disjoncteur déclenché pendant le tour 2.",
+                    "DISJONCTEUR_QUOTA_SERVICE"
+                )
+                ia_resultats.extend(t1_ok[i:])
+                break
 
     # PHASE 3 — 3.1 TOUR 3 : tranche
     t3_ok = []
     dernier = 0.0
-    for i, r in enumerate(t2_ok, 1):
-        print(f"[PHASE 3/4 — 3.1 T3] {i}/{len(t2_ok)} — {court(r.get('titre',''))}", flush=True)
-        t1 = {k:v for k,v in r.items() if k.endswith('_31') or k in {"decision_ia_1","confiance_ia_1","raison_ia_1","preuves_31","public_cible_31"}}
-        t2 = {k:v for k,v in r.items() if '31_t2' in k}
-        analyse, dernier = appel_avec_cooldown(analyser_resultat_31_tour3, (r, t1, t2), COOLDOWN_31_SECONDS, dernier)
-        appels_31 += 1; r.update(analyse)
-        decision = analyse.get("decision_ia_31_t3", "A_VERIFIER")
-        if decision == "IA_INDISPONIBLE":
-            decision = r.get("decision_ia_1", "A_VERIFIER")
-            r["raison_ia_31_t3"] = "Tour 3 indisponible : décision Tour 1 conservée."
-        r["decision_ia"] = decision
-        r["confiance_ia"] = analyse.get("confiance_ia_31_t3", r.get("confiance_ia_1", 0))
-        r["raison_ia"] = analyse.get("raison_ia_31_t3", r.get("raison_ia_1", ""))
-        r["modele_ia"] = MODEL_31 if 'MODEL_31' in globals() else "gemini-3.1-flash-lite"
-        r["analyse_humaine"] = r.get("raison_ia_31_t3", "")
-        decision_coherente, motif_coherence = arbitrer_coherence_decision(r, r["decision_ia"])
-        r["decision_ia_brute_31_t3"] = r["decision_ia"]
-        r["decision_ia"] = decision_coherente
-        r["arbitrage_coherence"] = motif_coherence
-        classer_statut_final(r, r["decision_ia"])
-        appliquer_grille_decision_apec_v44(r)
-        t3_ok.append(r)
+    if not quota_bloque:
+        for i, r in enumerate(t2_ok, 1):
+            if not _quota_31_autorise(quota_local):
+                quota_bloque = True
+                _bloquer_quota_31(quota_local, "Budget local Gemini 3.1 atteint avant le tour 3.")
+                _marquer_cascade_indisponible(
+                    t2_ok[i-1:],
+                    "Gemini 3.1 indisponible : budget quotidien atteint avant l'arbitrage T3.",
+                    "DISJONCTEUR_QUOTA_SERVICE"
+                )
+                ia_resultats.extend(t2_ok[i-1:])
+                break
+
+            print(f"[PHASE 3/4 — 3.1 T3] {i}/{len(t2_ok)} — {court(r.get('titre',''))}", flush=True)
+            t1 = {k:v for k,v in r.items() if k.endswith('_31') or k in {"decision_ia_1","confiance_ia_1","raison_ia_1","preuves_31","public_cible_31"}}
+            t2 = {k:v for k,v in r.items() if '31_t2' in k}
+            _enregistrer_appel_31_quota(quota_local)
+            analyse, dernier = appel_avec_cooldown(analyser_resultat_31_tour3, (r, t1, t2), COOLDOWN_31_SECONDS, dernier)
+            appels_31 += 1; r.update(analyse)
+            decision = analyse.get("decision_ia_31_t3", "A_VERIFIER")
+            if decision == "IA_INDISPONIBLE":
+                if _erreur_ia_est_quota(r):
+                    erreurs_429 += 1
+                    quota_bloque = True
+                    _bloquer_quota_31(quota_local, r.get("raison_ia", "Quota Gemini 3.1 atteint."))
+                    _marquer_cascade_indisponible(
+                        t2_ok[i-1:],
+                        "Gemini 3.1 indisponible : quota quotidien atteint pendant le tour 3.",
+                        "HTTP_429_QUOTA"
+                    )
+                    ia_resultats.extend(t2_ok[i-1:])
+                    print("🛑 V49 — quota 3.1 bloqué pendant T3 : arrêt immédiat de la cascade.")
+                    break
+                if _erreur_ia_est_503(r):
+                    erreurs_503 += 1
+                else:
+                    erreurs_ia_autres += 1
+                decision = r.get("decision_ia_1", "A_VERIFIER")
+                r["raison_ia_31_t3"] = r.get("raison_ia", "Tour 3 indisponible : décision Tour 1 conservée.")
+                erreurs_consecutives += 1
+            else:
+                erreurs_consecutives = 0
+            r["decision_ia"] = decision
+            r["confiance_ia"] = analyse.get("confiance_ia_31_t3", r.get("confiance_ia_1", 0))
+            r["raison_ia"] = analyse.get("raison_ia_31_t3", r.get("raison_ia_1", ""))
+            r["modele_ia"] = MODEL_31 if 'MODEL_31' in globals() else "gemini-3.1-flash-lite"
+            r["analyse_humaine"] = r.get("raison_ia_31_t3", "")
+            decision_coherente, motif_coherence = arbitrer_coherence_decision(r, r["decision_ia"])
+            r["decision_ia_brute_31_t3"] = r["decision_ia"]
+            r["decision_ia"] = decision_coherente
+            r["arbitrage_coherence"] = motif_coherence
+            classer_statut_final(r, r["decision_ia"])
+            appliquer_grille_decision_apec_v44(r)
+            t3_ok.append(r)
+            if erreurs_consecutives >= MAX_ERREURS_IA_CONSECUTIVES:
+                quota_bloque = True
+                _bloquer_quota_31(quota_local, "Disjoncteur après échecs consécutifs pendant T3.")
+                _marquer_cascade_indisponible(
+                    t2_ok[i:],
+                    "Gemini 3.1 indisponible : disjoncteur déclenché pendant le tour 3.",
+                    "DISJONCTEUR_QUOTA_SERVICE"
+                )
+                ia_resultats.extend(t2_ok[i:])
+                break
 
     # Sélection intelligente : pertinence + incertitude + désaccord, pas score Python seul.
     def priorite_38(r):
@@ -3958,6 +4182,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     print(f"Réutilisations BDD : {len(reutilises_bdd)} | mémoire IA : {len(memorises)}")
     print(f"Pré-exclusions géographiques : {len(geo_preexclus)}")
     print(f"Blocage 3.1 : {'OUI' if quota_bloque else 'NON'}")
+    print(f"Quota local 3.1 : {quota_local.get('appels_31', 0)}/{GEMINI_31_BUDGET_JOUR} | source blocage : {quota_local.get('source_blocage', '') or '-'}")
     print(f"Erreurs Gemini : 429={erreurs_429} | 503={erreurs_503} | autres={erreurs_ia_autres}")
     print(f"Candidats non analysés par disjoncteur : {candidats_non_analyses_quota}")
 
@@ -3975,6 +4200,10 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         "erreurs_429": erreurs_429,
         "erreurs_503": erreurs_503,
         "erreurs_ia_autres": erreurs_ia_autres,
+        "budget_31_jour": GEMINI_31_BUDGET_JOUR,
+        "quota_31_utilise": quota_local.get("appels_31", 0),
+        "quota_source_blocage": quota_local.get("source_blocage", ""),
+        "candidats_non_analyses_quota": candidats_non_analyses_quota,
         "candidats_non_analyses_quota": candidats_non_analyses_quota,
     }
 
