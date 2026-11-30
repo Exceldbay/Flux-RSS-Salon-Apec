@@ -388,13 +388,32 @@ def _appel31(prompt):
         code = getattr(e, "code", "?")
         message = str(getattr(e, "message", str(e)))
         detail = message[:900]
+        code_txt = str(code).upper()
+        msg_txt = message.upper()
+        if "429" in code_txt or "RESOURCE_EXHAUSTED" in msg_txt or "QUOTA" in msg_txt:
+            err_type = "HTTP_429_QUOTA"
+        elif "503" in code_txt or "UNAVAILABLE" in msg_txt:
+            err_type = "HTTP_503_UNAVAILABLE"
+        elif "504" in code_txt or "DEADLINE" in msg_txt:
+            err_type = "HTTP_504_DEADLINE"
+        else:
+            err_type = "API_ERROR"
         return _base_indisponible(
-            f"Gemini 3.1 HTTP {code} | {type(e).__name__} | {detail}"
+            f"Gemini 3.1 {err_type} | HTTP {code} | {type(e).__name__} | {detail}"
         )
     except Exception as e:
         detail = str(e)[:900]
+        txt = f"{type(e).__name__} {detail}".upper()
+        if "TIMEOUT" in txt or "TIMED OUT" in txt:
+            err_type = "TIMEOUT"
+        elif "503" in txt or "UNAVAILABLE" in txt:
+            err_type = "HTTP_503_UNAVAILABLE"
+        elif "504" in txt or "DEADLINE" in txt:
+            err_type = "HTTP_504_DEADLINE"
+        else:
+            err_type = "AUTRE"
         return _base_indisponible(
-            f"Gemini 3.1 indisponible | {type(e).__name__} | {detail}"
+            f"Gemini 3.1 {err_type} | {type(e).__name__} | {detail}"
         )
 
 
