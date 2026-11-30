@@ -121,7 +121,7 @@ MAX_IA_38 = int(os.getenv("MAX_GEMINI_38_ANALYSES", "3"))
 IA_TEST_MODE = os.getenv("IA_TEST_MODE", "false").lower() == "true"
 IA_TEST_MAX_CANDIDATS = int(os.getenv("IA_TEST_MAX_CANDIDATS", "5"))
 IA_TEST_NO_PERSIST = os.getenv("IA_TEST_NO_PERSIST", "false").lower() == "true"
-IA_RULES_VERSION = "2026-11-30-v46-rss-bdd-ia-corrige-3x31-plus1x38"
+IA_RULES_VERSION = "2026-11-30-v47-v44-reject-fix-3x31-plus1x38"
 GEMINI_SCORE_MIN = int(os.getenv("SEUIL_GEMINI", "0"))  # V36 : pas de seuil bloquant par défaut
 MAX_ERREURS_IA_CONSECUTIVES = 3  # disjoncteur : on stoppe après 3 échecs d'affilée
 DEPARTEMENTS_CIBLES = {"16", "17", "19", "23", "79", "86", "87"}
@@ -325,11 +325,11 @@ def court(texte, n=70):
 # VERSION ET MÉMOIRE DES DÉCISIONS IA
 # ============================================================
 
-VERSION_PROGRAMME = "2026-11-30-v46-rss-bdd-ia-corrige"
+VERSION_PROGRAMME = "2026-11-30-v47-v44-reject-fix"
 
 # À changer quand le prompt de ia.py ou les règles de décision évoluent :
 # toutes les décisions mémorisées avec une autre version sont ignorées.
-REGLES_VERSION = "2026-11-30-v46-rss-bdd-ia-corrige-3x31-plus1x38"
+REGLES_VERSION = "2026-11-30-v47-v44-reject-fix-3x31-plus1x38"
 
 # Durée (jours) pendant laquelle une décision mémorisée est réutilisée.
 MEMOIRE_VALIDITE_JOURS = {
@@ -3841,6 +3841,10 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         else:
             r["geo_controle_final"] = "OK"
 
+    # V47 : les rejets V44 sont conservés pour l'audit/BDD,
+    # mais ils ne doivent jamais être consommés par Gemini.
+    # Ils sont ajoutés ici, dans appliquer_ia(), où la variable existe.
+    ia_resultats.extend(candidats_rejetes_v44)
     ia_resultats.extend(t3_ok)
     ia_resultats.extend(non_eligibles)
     for r in ia_resultats:
@@ -5257,9 +5261,10 @@ def main():
     AUDIT_PIPELINE["ia_reutilises_memoire"] = LAST_IA_STATS.get("memoire_reutilisee", 0)
     AUDIT_PIPELINE["ia_a_traiter_reellement"] = LAST_IA_STATS.get("a_traiter_reellement", 0)
 
-    # V46 : les rejets V44 sont conservés pour l'audit et la BDD, mais
-    # explicitement masqués de l'affichage du jour.
-    ia_resultats.extend(candidats_rejetes_v44)
+    # V47 : les rejets V44 ont déjà été intégrés à ia_resultats
+    # dans appliquer_ia(). Ils restent disponibles pour l'audit/BDD
+    # et restent masqués des sorties quotidiennes selon les règles existantes.
+    # Ne pas les ré-ajouter ici : candidats_rejetes_v44 est local à appliquer_ia().
 
     # V40 — aucune disparition silencieuse entre entrée IA et destinations.
     entree_ia = AUDIT_PIPELINE.get("candidats_ia_entree", 0)
