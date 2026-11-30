@@ -324,11 +324,11 @@ def court(texte, n=70):
 # VERSION ET MÉMOIRE DES DÉCISIONS IA
 # ============================================================
 
-VERSION_PROGRAMME = "2026-11-27-v44-filtre-apec-strict"
+VERSION_PROGRAMME = "2026-11-30-v45-requetes-base-apec"
 
 # À changer quand le prompt de ia.py ou les règles de décision évoluent :
 # toutes les décisions mémorisées avec une autre version sont ignorées.
-REGLES_VERSION = "2026-11-27-v33-geo-prequeries-strictes"
+REGLES_VERSION = "2026-11-30-v45-requetes-base-apec-3x31-plus1x38"
 
 # Durée (jours) pendant laquelle une décision mémorisée est réutilisée.
 MEMOIRE_VALIDITE_JOURS = {
@@ -1130,162 +1130,88 @@ def charger_operateurs_web_v2():
 
 
 def construire_requetes(departements):
+    """
+    V45 — collecte volontairement limitée aux requêtes de base.
+
+    Principe :
+    - on conserve les listes historiques REQUETES_EMPLOI / REQUETES_SUPERIEUR ;
+    - on ne rajoute aucune variante 2027, ville par ville ou seconde passe ;
+    - la géographie reste portée par le département cible ;
+    - le filtrage Apec et l'IA font ensuite le travail de qualification.
+    """
     requetes = []
-    operateurs_web, domaines_institutionnels, exclusions_web = charger_operateurs_web_v2()
-
-    # Les années antérieures à ANNEE_MIN ne sont plus recherchées.
-    annees = sorted(
-        {int(a) for a in departements["annees"] if int(a) >= ANNEE_MIN}
-        | {ANNEE_PRIORITAIRE}
-    )
 
     for code, nom in departements["departements"].items():
-        for annee in annees:
-
-            for mot in REQUETES_EMPLOI:
-                requetes.append({
-                    "departement": code,
-                    "nom_departement": nom,
-                    "annee": annee,
-                    "categorie_numero": 2,
-                    "categorie": "Emploi / recrutement / formation",
-                    "mot_cle": mot,
-                    "lieu": nom,
-                })
-
-            for mot in REQUETES_SUPERIEUR:
-                requetes.append({
-                    "departement": code,
-                    "nom_departement": nom,
-                    "annee": annee,
-                    "categorie_numero": 1,
-                    "categorie": "Salon étudiant / enseignement supérieur",
-                    "mot_cle": mot,
-                    "lieu": nom,
-                })
-
-            if annee != ANNEE_PRIORITAIRE:
-                continue
-
-            # Recherche élargie pour 2027.
-            for mot, complement in REQUETES_2027_EMPLOI:
-                requetes.append({
-                    "departement": code,
-                    "nom_departement": nom,
-                    "annee": annee,
-                    "categorie_numero": 2,
-                    "categorie": "Emploi / recrutement / formation",
-                    "mot_cle": mot,
-                    "complement": complement,
-                    "lieu": nom,
-                })
-
-            for mot, complement in REQUETES_2027_SUPERIEUR:
-                requetes.append({
-                    "departement": code,
-                    "nom_departement": nom,
-                    "annee": annee,
-                    "categorie_numero": 1,
-                    "categorie": "Salon étudiant / enseignement supérieur",
-                    "mot_cle": mot,
-                    "complement": complement,
-                    "lieu": nom,
-                })
-
-            for ville in VILLES_DEPARTEMENTS.get(code, []):
-                for mot in REQUETES_2027_VILLES:
-                    requetes.append({
-                        "departement": code,
-                        "nom_departement": nom,
-                        "annee": annee,
-                        "categorie_numero": 1 if "étudiant" in mot else 2,
-                        "categorie": (
-                            "Salon étudiant / enseignement supérieur"
-                            if "étudiant" in mot
-                            else "Emploi / recrutement / formation"
-                        ),
-                        "mot_cle": mot,
-                        "lieu": ville,
-                    })
-
-    # Seconde passe opérateurs Web : quelques combinaisons à fort rendement.
-    # On garde une requête par département/année/opérateur et on mélange
-    # ensuite les sources institutionnelles dans un sous-ensemble limité.
-    for code, nom in departements["departements"].items():
-        for annee in annees:
-            for operateur in operateurs_web:
-                requetes.append({
-                    "departement": code,
-                    "nom_departement": nom,
-                    "annee": annee,
-                    "categorie_numero": 2,
-                    "categorie": "Recherche Web V2 / opérateurs",
-                    "mot_cle": operateur,
-                    "complement": exclusions_web,
-                    "lieu": nom,
-                    "operateur_web": "V2",
-                    "famille_operateur": "combinaison",
-                })
-
-            # Passe institutionnelle très ciblée : 4 domaines prioritaires.
-            for domaine in domaines_institutionnels:
-                requetes.append({
-                    "departement": code,
-                    "nom_departement": nom,
-                    "annee": annee,
-                    "categorie_numero": 2,
-                    "categorie": "Source institutionnelle / opérateur",
-                    "mot_cle": f'"forum entreprises" {domaine}',
-                    "complement": str(annee),
-                    "lieu": nom,
-                    "operateur_web": "INSTITUTIONNEL",
-                    "famille_operateur": "source_institutionnelle",
-                })
-
-    # ------------------------------------------------------------
-    # NORMALISATION + DEDOUBLONNAGE DES PRE-REQUETES
-    # ------------------------------------------------------------
-    # Une même recherche pouvait être générée plusieurs fois par les
-    # différentes familles d'opérateurs. On déduplique avant tout appel
-    # réseau, tout en conservant la première occurrence (ordre prioritaire).
-    requetes_valides = []
-    signatures_vues = set()
-
-    for requete in requetes:
-        if not valider_requete_geographique(requete):
+        code = str(code).strip()
+        if code not in DEPARTEMENTS_CIBLES:
             continue
 
-        requete["geo_recherche"] = construire_bloc_geo_recherche(requete)
+        nom_dept = NOMS_DEPARTEMENTS.get(code, nom)
 
-        signature = (
-            str(requete.get("departement", "")).strip(),
-            str(requete.get("annee", "")).strip(),
-            normaliser(requete.get("mot_cle", "")),
-            normaliser(requete.get("complement", "")),
-            normaliser(requete.get("lieu", "")),
-            normaliser(requete.get("geo_recherche", "")),
-            str(requete.get("operateur_web", "")).strip(),
-            str(requete.get("famille_operateur", "")).strip(),
+        # Années demandées par la configuration, sans créer de nouvelles
+        # familles de requêtes.
+        annees = sorted(
+            {
+                int(a)
+                for a in departements.get("annees", [])
+                if str(a).isdigit() and int(a) >= ANNEE_MIN
+            }
+            | {ANNEE_PRIORITAIRE}
         )
 
-        if signature in signatures_vues:
+        for annee in annees:
+            for famille, liste_requetes in (
+                ("emploi", REQUETES_EMPLOI),
+                ("superieur", REQUETES_SUPERIEUR),
+            ):
+                for requete_base in liste_requetes:
+                    requetes.append(
+                        {
+                            "requete": str(requete_base).strip(),
+                            "departement": code,
+                            "nom_departement": nom_dept,
+                            "lieu": "",
+                            "annee": int(annee),
+                            "famille": famille,
+                            "geo_recherche": construire_bloc_geo_recherche(
+                                {
+                                    "departement": code,
+                                    "lieu": "",
+                                }
+                            ),
+                            "id_requete": (
+                                f"{code}|{annee}|{famille}|"
+                                f"{normaliser(str(requete_base))}"
+                            ),
+                        }
+                    )
+
+    # Dédoublonnage final sans modifier l'ordre de génération.
+    uniques = []
+    vus = set()
+
+    for requete in requetes:
+        cle = str(requete.get("id_requete", "")).strip()
+        if not cle or cle in vus:
+            continue
+        vus.add(cle)
+        uniques.append(requete)
+
+    # Validation géographique finale : une requête invalide ne doit jamais
+    # partir vers le moteur RSS.
+    valides = []
+    for requete in uniques:
+        try:
+            if valider_requete_geographique(requete):
+                valides.append(requete)
+        except Exception:
             continue
 
-        signatures_vues.add(signature)
-        requete["id_requete"] = f"Q{len(requetes_valides) + 1:05d}"
-        requetes_valides.append(requete)
-
     print(
-        f"Pré-requêtes : {len(requetes)} générées -> "
-        f"{len(requetes_valides)} uniques et géographiquement valides"
+        f"Pré-requêtes V45 : {len(requetes)} générées -> "
+        f"{len(valides)} uniques et géographiquement valides"
     )
-
-    return requetes_valides
-
-
-# ============================================================
-# GOOGLE NEWS RSS
-# ============================================================
+    return valides
 
 def rechercher_google_news(requete):
 
@@ -2293,9 +2219,9 @@ def filtrer_apec_strict_v44(candidat):
         str(candidat.get("lieu_page", "") or ""),
     ]))
 
-    cible = [x for x in APEC_CIBLES_QUALIFIEES_V44 if normaliser(x) in texte]
-    mission = [x for x in APEC_MISSIONS_QUALIFIEES_V44 if normaliser(x) in texte]
-    bruit = [x for x in APEC_BRUIT_FORT_V44 if normaliser(x) in texte]
+    cible = [x for x in APEC_CIBLES_QUALIFIEES_V44 if normalise(x) in texte]
+    mission = [x for x in APEC_MISSIONS_QUALIFIEES_V44 if normalise(x) in texte]
+    bruit = [x for x in APEC_BRUIT_FORT_V44 if normalise(x) in texte]
 
     saisonnier = any(x in texte for x in (
         "saisonnier", "saisonniers", "emploi saisonnier", "emplois saisonniers"
@@ -2392,17 +2318,17 @@ def appliquer_grille_decision_apec_v44(candidat):
     # Preuve explicite d'une mission Apec : pas seulement le mot "emploi".
     mission_directe = [
         x for x in APEC_MISSIONS_FORTES
-        if normaliser(x) in texte
+        if normalise(x) in texte
     ]
     public_direct = [
         x for x in APEC_PUBLICS_FORTS
-        if normaliser(x) in texte
+        if normalise(x) in texte
     ]
 
     # Exclusions fortes explicites.
     exclusion_directe = [
         x for x in APEC_EXCLUSIONS_FORTES
-        if normaliser(x) in texte
+        if normalise(x) in texte
     ]
 
     # Niveau de preuve de cible.
@@ -2421,14 +2347,14 @@ def appliquer_grille_decision_apec_v44(candidat):
         preuve_mission = "ABSENTE"
 
     # Public réellement qualifié.
-    if any(normaliser(x) in texte for x in (
+    if any(normalise(x) in texte for x in (
         "cadre", "cadres", "manager", "managers", "dirigeant", "dirigeants",
         "bac+5", "bac +5", "master", "mba", "doctorat", "doctorant",
         "jeune diplômé", "jeunes diplômés", "alumni", "expert", "ingénieur",
         "ingénieurs",
     )):
         niveau_qualification = "QUALIFIE_APEC"
-    elif any(normaliser(x) in texte for x in (
+    elif any(normalise(x) in texte for x in (
         "étudiant", "étudiants", "enseignement supérieur", "études supérieures",
         "université", "école d'ingénieurs", "école de commerce",
     )):
@@ -2439,7 +2365,7 @@ def appliquer_grille_decision_apec_v44(candidat):
         niveau_qualification = "INCONNU"
 
     # Dimension entreprise/recrutement.
-    if any(normaliser(x) in texte for x in (
+    if any(normalise(x) in texte for x in (
         "recruteur", "recruteurs", "recrutement", "employeur", "employeurs",
         "rencontre entreprises", "forum entreprises", "job dating",
         "relations entreprises", "career day", "emploi cadre",
@@ -2466,7 +2392,7 @@ def appliquer_grille_decision_apec_v44(candidat):
     # alumni ou relation entreprises est clairement établi.
     superieur_apec = (
         preuve_public == "FORTE"
-        and any(normaliser(x) in texte for x in (
+        and any(normalise(x) in texte for x in (
             "bac+3", "bac +3", "bac+5", "bac +5", "master", "alumni",
             "école d'ingénieurs", "école de commerce", "grande école",
             "enseignement supérieur",
