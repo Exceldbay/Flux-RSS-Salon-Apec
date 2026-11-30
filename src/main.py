@@ -121,9 +121,9 @@ MAX_IA_38 = int(os.getenv("MAX_GEMINI_38_ANALYSES", "3"))
 IA_TEST_MODE = os.getenv("IA_TEST_MODE", "false").lower() == "true"
 IA_TEST_MAX_CANDIDATS = int(os.getenv("IA_TEST_MAX_CANDIDATS", "5"))
 IA_TEST_NO_PERSIST = os.getenv("IA_TEST_NO_PERSIST", "false").lower() == "true"
-IA_RULES_VERSION = "2026-11-30-v47-v44-reject-fix-3x31-plus1x38"
+IA_RULES_VERSION = "2026-11-30-v48-score-zero-gemini-guard-3x31-plus1x38"
 GEMINI_SCORE_MIN = int(os.getenv("SEUIL_GEMINI", "0"))  # V36 : pas de seuil bloquant par défaut
-MAX_ERREURS_IA_CONSECUTIVES = 3  # disjoncteur : on stoppe après 3 échecs d'affilée
+MAX_ERREURS_IA_CONSECUTIVES = int(os.getenv("MAX_ERREURS_IA_CONSECUTIVES", "3"))  # disjoncteur quota/service
 DEPARTEMENTS_CIBLES = {"16", "17", "19", "23", "79", "86", "87"}
 
 # Gestion des années : 2027 est la priorité, 2025 et avant sont écartés.
@@ -147,6 +147,67 @@ SIMILARITE_TITRE_DEDOUBLONNAGE = 0.94
 # décembre 2025 restent candidats : ils peuvent annoncer un événement 2026.
 DATE_PUBLICATION_MIN = datetime(2025, 12, 1)
 
+
+# ============================================================
+# V48 — GARDE-FOU ABSOLU : AUCUN SCORE NÉGATIF
+# ============================================================
+
+CHAMPS_SCORE = {
+    "score", "score_emploi", "score_formation", "score_superieur",
+    "score_apec", "score_cible_apec", "score_entreprise", "score_qualifie",
+    "score_geographie", "score_date", "score_bruit", "score_complementaire",
+    "bonus_titre",
+}
+
+def _score_non_negatif(valeur):
+    try:
+        if valeur in ("", None):
+            return 0
+        return max(0, int(float(valeur)))
+    except (TypeError, ValueError):
+        return 0
+
+def _sanitiser_scores_non_negatifs(obj):
+    corrections = 0
+    if isinstance(obj, dict):
+        for cle, valeur in list(obj.items()):
+            cn = str(cle).strip().lower()
+            if cn in CHAMPS_SCORE or cn.startswith("score_"):
+                try:
+                    ancien = float(valeur) if valeur not in ("", None) else 0
+                except (TypeError, ValueError):
+                    ancien = 0
+                nouveau = _score_non_negatif(valeur)
+                if ancien < 0:
+                    corrections += 1
+                obj[cle] = nouveau
+            else:
+                corrections += _sanitiser_scores_non_negatifs(valeur)
+    elif isinstance(obj, list):
+        for valeur in obj:
+            corrections += _sanitiser_scores_non_negatifs(valeur)
+    return corrections
+
+def _controle_scores_non_negatifs(obj):
+    anomalies = []
+    def walk(valeur, chemin=""):
+        if isinstance(valeur, dict):
+            for cle, sous in valeur.items():
+                c = f"{chemin}.{cle}" if chemin else str(cle)
+                cn = str(cle).strip().lower()
+                if cn in CHAMPS_SCORE or cn.startswith("score_"):
+                    try:
+                        if float(sous) < 0:
+                            anomalies.append(c)
+                    except (TypeError, ValueError):
+                        pass
+                walk(sous, c)
+        elif isinstance(valeur, list):
+            for i, sous in enumerate(valeur):
+                walk(sous, f"{chemin}[{i}]")
+    walk(obj)
+    return anomalies
+
 thread_local = threading.local()
 
 # Statistiques IA du dernier traitement, exposées au rapport PDF.
@@ -161,6 +222,10 @@ LAST_IA_STATS = {
     "candidats_perdus_reconciliation": 0,
     "geo_bloques": 0,
     "quota_bloque": False,
+    "erreurs_429": 0,
+    "erreurs_503": 0,
+    "erreurs_ia_autres": 0,
+    "candidats_non_analyses_quota": 0,
 }
 
 # Audit complet du pipeline du run courant. Les compteurs sont séparés afin
@@ -325,11 +390,11 @@ def court(texte, n=70):
 # VERSION ET MÉMOIRE DES DÉCISIONS IA
 # ============================================================
 
-VERSION_PROGRAMME = "2026-11-30-v47-v44-reject-fix"
+VERSION_PROGRAMME = "2026-11-30-v48-score-zero-gemini-guard"
 
 # À changer quand le prompt de ia.py ou les règles de décision évoluent :
 # toutes les décisions mémorisées avec une autre version sont ignorées.
-REGLES_VERSION = "2026-11-30-v47-v44-reject-fix-3x31-plus1x38"
+REGLES_VERSION = "2026-11-30-v48-score-zero-gemini-guard-3x31-plus1x38"
 
 # Durée (jours) pendant laquelle une décision mémorisée est réutilisée.
 MEMOIRE_VALIDITE_JOURS = {
@@ -1601,6 +1666,10 @@ def sauvegarder_memoire_globale(resultats, ancienne_memoire=None):
             "champs": {k: r.get(k, "") for k in champs if k in r},
         }
     GLOBAL_MEMORY_FILE.parent.mkdir(exist_ok=True)
+    _sanitiser_scores_non_negatifs(memoire)
+    anomalies = _controle_scores_non_negatifs(memoire)
+    if anomalies:
+        raise ValueError(f"V48 : score négatif détecté dans la mémoire globale : {anomalies[:5]}")
     GLOBAL_MEMORY_FILE.write_text(
         json.dumps({"version": "v1", "updated_at": datetime.now().isoformat(timespec="seconds"), "items": memoire}, ensure_ascii=False, indent=2),
         encoding="utf-8",
@@ -3685,6 +3754,8 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     quota_bloque = False
     erreurs_consecutives = 0
     appels_31 = appels_38 = 0
+    erreurs_429 = erreurs_503 = erreurs_ia_autres = 0
+    candidats_non_analyses_quota = 0
 
     print("\n========================================")
     print("IA V31 — 3 TOURS 3.1 + TOP 3 EN 3.8")
@@ -3718,11 +3789,37 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         r["raison_ia_1"] = analyse.get("raison_ia_1", "")
         if r["decision_ia_1"] == "IA_INDISPONIBLE":
             erreurs_consecutives += 1
+            raison = str(r.get("raison_ia_1", "") or "").upper()
+            if "429" in raison or "RESOURCE_EXHAUSTED" in raison or "QUOTA" in raison:
+                erreurs_429 += 1
+            elif "503" in raison or "UNAVAILABLE" in raison:
+                erreurs_503 += 1
+            else:
+                erreurs_ia_autres += 1
         else:
             erreurs_consecutives = 0
         if erreurs_consecutives >= MAX_ERREURS_IA_CONSECUTIVES:
-            quota_bloque = True; break
+            quota_bloque = True
+            candidats_non_analyses_quota = max(0, len(a_traiter) - len(t1_ok) - 1)
+            print(
+                f"🛑 V48 — disjoncteur Gemini 3.1 après {erreurs_consecutives} échecs consécutifs. "
+                f"Candidats non analysés : {candidats_non_analyses_quota}"
+            )
+            break
         t1_ok.append(r)
+
+    if quota_bloque:
+        deja_t1 = {id(x) for x in t1_ok}
+        for r in a_traiter:
+            if id(r) in deja_t1:
+                continue
+            r["ia_analyse"] = "IA_INDISPONIBLE"
+            r["decision_ia"] = "IA_INDISPONIBLE"
+            r["confiance_ia"] = 0
+            r["raison_ia"] = "Cascade interrompue par le disjoncteur Gemini 3.1 après échecs consécutifs."
+            r["erreur_ia_type"] = "DISJONCTEUR_QUOTA_SERVICE"
+            r["statut_final"] = str(r.get("statut", "À vérifier"))
+        ia_resultats.extend([r for r in a_traiter if id(r) not in deja_t1])
 
     # PHASE 2 — 3.1 TOUR 2 : contre-analyse
     t2_ok = []
@@ -3773,7 +3870,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         p2027 = 15 if "FORTE" in str(r.get("priorite_2027", "")).upper() else 0
         return (conflit + incert + fort + p2027, py, c3)
 
-    top_38 = sorted([r for r in t3_ok if r.get("ia_analyse") == "OUI"], key=priorite_38, reverse=True)[:MAX_IA_38]
+    top_38 = [] if quota_bloque else sorted([r for r in t3_ok if r.get("ia_analyse") == "OUI"], key=priorite_38, reverse=True)[:MAX_IA_38]
 
     # PHASE 4 — 3.8 : expertise senior sur TOP 3
     dernier = 0.0
@@ -3861,6 +3958,8 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     print(f"Réutilisations BDD : {len(reutilises_bdd)} | mémoire IA : {len(memorises)}")
     print(f"Pré-exclusions géographiques : {len(geo_preexclus)}")
     print(f"Blocage 3.1 : {'OUI' if quota_bloque else 'NON'}")
+    print(f"Erreurs Gemini : 429={erreurs_429} | 503={erreurs_503} | autres={erreurs_ia_autres}")
+    print(f"Candidats non analysés par disjoncteur : {candidats_non_analyses_quota}")
 
     global LAST_IA_STATS
     LAST_IA_STATS = {
@@ -3873,6 +3972,10 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         "memoire_globale_bypass_ia": 0,
         "geo_bloques": len(geo_preexclus),
         "quota_bloque": quota_bloque,
+        "erreurs_429": erreurs_429,
+        "erreurs_503": erreurs_503,
+        "erreurs_ia_autres": erreurs_ia_autres,
+        "candidats_non_analyses_quota": candidats_non_analyses_quota,
     }
 
     if not (IA_TEST_MODE and IA_TEST_NO_PERSIST):
@@ -4462,6 +4565,9 @@ def _charger_bdd_candidats():
         data.setdefault("version", CANDIDATS_BDD_VERSION)
         data.setdefault("updated_at", "")
         data.setdefault("items", {})
+        corrections = _sanitiser_scores_non_negatifs(data)
+        if corrections:
+            print(f"🧹 V48 — BDD : {corrections} score(s) négatif(s) normalisé(s) à 0")
         return data
     except Exception as exc:
         print(f"⚠️ BDD candidats illisible : {exc} — nouvelle BDD utilisée")
@@ -4469,6 +4575,10 @@ def _charger_bdd_candidats():
 
 def _sauvegarder_bdd_candidats(bdd):
     CANDIDATS_BDD_DIR.mkdir(parents=True, exist_ok=True)
+    _sanitiser_scores_non_negatifs(bdd)
+    anomalies = _controle_scores_non_negatifs(bdd)
+    if anomalies:
+        raise ValueError(f"V48 : score négatif détecté avant sauvegarde BDD : {anomalies[:5]}")
     bdd["version"] = CANDIDATS_BDD_VERSION
     bdd["updated_at"] = datetime.now().isoformat(timespec="seconds")
     tmp = CANDIDATS_BDD_FILE.with_suffix(".tmp")
@@ -5319,6 +5429,9 @@ def main():
     # run, tandis que les candidats inchangés seront réutilisés sans nouvel
     # appel HTTP/Gemini.
     try:
+        _sanitiser_scores_non_negatifs(ia_resultats)
+        if _controle_scores_non_negatifs(ia_resultats):
+            raise ValueError("V48 : scores négatifs persistants dans les résultats IA")
         enregistrer_candidats_bdd(ia_resultats, bdd_candidats)
         stats_bdd_candidats["taille_apres_run"] = len(bdd_candidats.get("items", {}))
         stats_bdd_candidats["analyses_enregistrees"] = sum(
