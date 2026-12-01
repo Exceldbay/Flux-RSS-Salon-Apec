@@ -124,11 +124,11 @@ IA_TEST_NO_PERSIST = os.getenv("IA_TEST_NO_PERSIST", "false").lower() == "true"
 IA_RULES_VERSION = "2026-11-30-v50-disjoncteur-quota-separe-3x31-plus1x38"
 GEMINI_SCORE_MIN = int(os.getenv("SEUIL_GEMINI", "0"))  # V36 : pas de seuil bloquant par défaut
 MAX_ERREURS_IA_CONSECUTIVES = int(os.getenv("MAX_ERREURS_IA_CONSECUTIVES", "3"))  # disjoncteur service
-# V49 : budget local de sécurité inférieur au  gratuit Gemini 3.1.
+# V49 : budget local de sécurité inférieur au quota gratuit Gemini 3.1.
 # 450 appels/jour laisse une marge de 50 appels sur une limite annoncée de 500.
 GEMINI_31_BUDGET_JOUR = int(os.getenv("GEMINI_31_BUDGET_JOUR", "450"))
-GEMINI__FILE = DATA / "gemini_.json"
-GEMINI__USE_UTC = os.getenv("GEMINI__USE_UTC", "true").lower() == "true"
+GEMINI_QUOTA_FILE = DATA / "gemini_quota.json"
+GEMINI_QUOTA_USE_UTC = os.getenv("GEMINI_QUOTA_USE_UTC", "true").lower() == "true"
 DEPARTEMENTS_CIBLES = {"16", "17", "19", "23", "79", "86", "87"}
 
 # Gestion des années : 2027 est la priorité, 2025 et avant sont écartés.
@@ -226,11 +226,11 @@ LAST_IA_STATS = {
     "candidats_decouverts": 0,
     "candidats_perdus_reconciliation": 0,
     "geo_bloques": 0,
-    "_bloque": False,
+    "quota_bloque": False,
     "erreurs_429": 0,
     "erreurs_503": 0,
     "erreurs_ia_autres": 0,
-    "candidats_non_analyses_": 0,
+    "candidats_non_analyses_quota": 0,
 }
 
 # Audit complet du pipeline du run courant. Les compteurs sont séparés afin
@@ -395,11 +395,11 @@ def court(texte, n=70):
 # VERSION ET MÉMOIRE DES DÉCISIONS IA
 # ============================================================
 
-VERSION_PROGRAMME = "2026-11-30-v50-disjoncteur--separe"
+VERSION_PROGRAMME = "2026-11-30-v50-disjoncteur-quota-separe"
 
 # À changer quand le prompt de ia.py ou les règles de décision évoluent :
 # toutes les décisions mémorisées avec une autre version sont ignorées.
-REGLES_VERSION = "2026-11-30-v50-disjoncteur--separe-3x31-plus1x38"
+REGLES_VERSION = "2026-11-30-v50-disjoncteur-quota-separe-3x31-plus1x38"
 
 # Durée (jours) pendant laquelle une décision mémorisée est réutilisée.
 MEMOIRE_VALIDITE_JOURS = {
@@ -3391,7 +3391,7 @@ def classer_statut_final(resultat, decision):
     elif decision == "NON_PERTINENT":
         resultat["statut_final"] = "Non pertinent"
     else:
-        # IA indisponible, , conflit ou information insuffisante :
+        # IA indisponible, quota, conflit ou information insuffisante :
         # on conserve la décision Python déjà obtenue.
         resultat["statut_final"] = statut_python
 
@@ -3594,70 +3594,18 @@ def verifier_preuves_multisources(candidats):
 
 
 # ============================================================
-# V49 — GESTION PERSISTANTE DU  GEMINI 3.1
+# V49 — GESTION PERSISTANTE DU QUOTA GEMINI 3.1
 # ============================================================
 
-def _date__gemini():
+def _date_quota_gemini():
     """Jour de référence du budget local. UTC par défaut pour rester stable."""
     from datetime import timezone
     return datetime.now(timezone.utc).date().isoformat() if GEMINI_QUOTA_USE_UTC else datetime.now().date().isoformat()
 
 
 def _charger_quota_gemini():
-    aujourd_hui = datetime.now().strftime("%Y-%m-%d")
-
-    quota = {
-        "date": aujourd_hui,
-        "appels_31": 0,
-        "quota_bloque": False,
-        "source_blocage": "",
-        "derniere_erreur": "",
-    }
-
-    try:
-        if os.path.exists(GEMINI_QUOTA_FILE):
-            with open(GEMINI_QUOTA_FILE, "r", encoding="utf-8") as f:
-                ancien = json.load(f)
-
-            if ancien.get("date") == aujourd_hui:
-                quota.update(ancien)
-
-                # V51 :
-                # un ancien verrou BUDGET_LOCAL ne doit jamais empêcher
-                # de retester réellement l'API si le budget local n'est
-                # pas atteint.
-                if (
-                    quota.get("quota_bloque") is True
-                    and quota.get("source_blocage") == "BUDGET_LOCAL"
-                    and int(quota.get("appels_31", 0)) < GEMINI_31_BUDGET_JOUR
-                ):
-                    print(
-                        f"♻️ V51 — ancien verrou BUDGET_LOCAL détecté "
-                        f"({quota.get('appels_31', 0)}/{GEMINI_31_BUDGET_JOUR}). "
-                        "Verrou local réinitialisé : l'API Gemini sera retestée."
-                    )
-
-                    quota["quota_bloque"] = False
-                    quota["source_blocage"] = ""
-                    quota["derniere_erreur"] = ""
-
-                    with open(
-                        GEMINI_QUOTA_FILE,
-                        "w",
-                        encoding="utf-8"
-                    ) as f:
-                        json.dump(
-                            quota,
-                            f,
-                            ensure_ascii=False,
-                            indent=2
-                        )
-
-        return quota
-
-    except Exception as e:
-        print(f"⚠️ Impossible de charger le quota Gemini : {e}")
-        return quota
+    """Charge le compteur local des appels Gemini 3.1 du jour."""
+    aujourd_hui = _date_quota_gemini()
     try:
         if GEMINI_QUOTA_FILE.exists():
             data = json.loads(GEMINI_QUOTA_FILE.read_text(encoding="utf-8"))
