@@ -121,7 +121,7 @@ MAX_IA_38 = int(os.getenv("MAX_GEMINI_38_ANALYSES", "3"))
 IA_TEST_MODE = os.getenv("IA_TEST_MODE", "false").lower() == "true"
 IA_TEST_MAX_CANDIDATS = int(os.getenv("IA_TEST_MAX_CANDIDATS", "5"))
 IA_TEST_NO_PERSIST = os.getenv("IA_TEST_NO_PERSIST", "false").lower() == "true"
-IA_RULES_VERSION = "2026-12-01-v52-sans-disjoncteur-complet-3x31-plus1x38"
+IA_RULES_VERSION = "2026-12-01-v53-disjoncteur-totalement-supprime-3x31-plus1x38"
 GEMINI_SCORE_MIN = int(os.getenv("SEUIL_GEMINI", "0"))  # V36 : pas de seuil bloquant par défaut
 MAX_ERREURS_IA_CONSECUTIVES = int(os.getenv("MAX_ERREURS_IA_CONSECUTIVES", "3"))  # disjoncteur service
 # V49 : budget local de sécurité inférieur au quota gratuit Gemini 3.1.
@@ -395,11 +395,11 @@ def court(texte, n=70):
 # VERSION ET MÉMOIRE DES DÉCISIONS IA
 # ============================================================
 
-VERSION_PROGRAMME = "2026-12-01-v52-sans-disjoncteur-complet"
+VERSION_PROGRAMME = "2026-12-01-v53-disjoncteur-totalement-supprime-3x31-plus1x38"
 
 # À changer quand le prompt de ia.py ou les règles de décision évoluent :
 # toutes les décisions mémorisées avec une autre version sont ignorées.
-REGLES_VERSION = "2026-12-01-v52-sans-disjoncteur-complet-3x31-plus1x38"
+REGLES_VERSION = "2026-12-01-v53-disjoncteur-totalement-supprime-3x31-plus1x38"
 
 # Durée (jours) pendant laquelle une décision mémorisée est réutilisée.
 MEMOIRE_VALIDITE_JOURS = {
@@ -3663,7 +3663,7 @@ def _bloquer_quota_31(quota, raison):
     _sauvegarder_quota_gemini(quota)
 
 
-def _bloquer_disjoncteur_31(quota, raison):
+# V53 : ancien disjoncteur de run supprimé.
     """Arrêt temporaire du run courant sans bloquer le quota journalier."""
     # Important : un 503/timeout/autre ne doit jamais être enregistré comme
     # quota journalier bloqué. Le compteur d'appels reste néanmoins conservé.
@@ -3952,7 +3952,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
             erreurs_consecutives = 0
         if erreurs_consecutives >= MAX_ERREURS_IA_CONSECUTIVES:
             # Disjoncteur de service : arrêt du run, mais pas de blocage du quota journalier.
-            _bloquer_disjoncteur_31(quota_local, "Disjoncteur après échecs Gemini 3.1 consécutifs.")
+            # V53 : ancien disjoncteur de run supprimé.
             quota_bloque = True
             candidats_non_analyses_quota += max(0, len(a_traiter) - i)
             print(
@@ -4019,7 +4019,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
             t2_ok.append(r)
             if erreurs_consecutives >= MAX_ERREURS_IA_CONSECUTIVES:
                 # Disjoncteur de service : arrêt du run, sans bloquer le quota du jour.
-                _bloquer_disjoncteur_31(quota_local, "Disjoncteur après échecs consécutifs pendant T2.")
+                # V53 : ancien disjoncteur de run supprimé.
                 quota_bloque = True
                 _marquer_cascade_indisponible(
                     t1_ok[i:],
@@ -4088,7 +4088,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
             t3_ok.append(r)
             if erreurs_consecutives >= MAX_ERREURS_IA_CONSECUTIVES:
                 # Disjoncteur de service : arrêt du run, sans bloquer le quota du jour.
-                _bloquer_disjoncteur_31(quota_local, "Disjoncteur après échecs consécutifs pendant T3.")
+                # V53 : ancien disjoncteur de run supprimé.
                 quota_bloque = True
                 _marquer_cascade_indisponible(
                     t2_ok[i:],
@@ -4196,7 +4196,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     print(f"Top 3 sélectionné : {len(top_38)}")
     print(f"Réutilisations BDD : {len(reutilises_bdd)} | mémoire IA : {len(memorises)}")
     print(f"Pré-exclusions géographiques : {len(geo_preexclus)}")
-    print(f"Blocage run 3.1 : {'OUI' if quota_bloque else 'NON'}")
+    # V53 : ancien disjoncteur de run supprimé.
     print(f"Quota journalier bloqué : {'OUI' if quota_local.get('quota_bloque') else 'NON'}")
     print(f"Quota local 3.1 : {quota_local.get('appels_31', 0)}/{GEMINI_31_BUDGET_JOUR} | source blocage : {quota_local.get('source_blocage', '') or '-'}")
     print(f"Erreurs Gemini : 429={erreurs_429} | 503={erreurs_503} | autres={erreurs_ia_autres}")
