@@ -9,7 +9,7 @@ import time
 MODEL_31 = os.getenv("GEMINI_MODEL_31", "gemini-3.1-flash-lite")
 MODEL_38 = os.getenv("GEMINI_MODEL_38", "gemini-3.8-flash")
 MODEL = MODEL_31
-IA_PATCH_VERSION = "2026-11-30-v48-timeout-geo-error-guard"
+IA_PATCH_VERSION = "2026-12-01-v50-geographie-villes-cibles-corrigee"
 
 # Sécurité réseau :
 # - aucune requête Gemini ne doit pouvoir bloquer indéfiniment le workflow ;
@@ -52,7 +52,11 @@ DEPARTEMENTS_NOMS = {
 # est présent sans département/code postal. Cette liste ne sert jamais à
 # exclure une ville mentionnée uniquement comme origine du public.
 VILLES_HORS_CIBLE = {
-    "bordeaux","tours","paris","limoges","nice","agen","poitiers","la rochelle",
+    # Hors des départements 16, 17, 19, 23, 79, 86, 87.
+    # IMPORTANT : ne pas mettre ici Poitiers, Châtellerault, Limoges,
+    # La Rochelle, Angoulême, Niort, Brive, Guéret, etc. : elles sont
+    # précisément dans le périmètre de veille.
+    "bordeaux","tours","paris","nice","agen",
     "nantes","angers","toulouse","montpellier","lille","rennes","nîmes","nimes",
     "orléans","orleans","clermont-ferrand","clermont ferrand","dijon","grenoble",
     "lyon","marseille","strasbourg","mulhouse","metz","nancy","rouen","caen",
