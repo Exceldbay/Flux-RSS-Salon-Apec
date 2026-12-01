@@ -214,6 +214,12 @@ def _appel_modele(client, modele, prompt):
             http_options=types.HttpOptions(timeout=timeout_ms),
         )
 
+    print(
+        f"   ▶ Gemini {modele} — envoi ({len(str(prompt))} caractères, "
+        f"délai max {timeout_ms // 1000} s)",
+        flush=True,
+    )
+
     try:
         response = client.models.generate_content(
             model=modele,
@@ -222,12 +228,18 @@ def _appel_modele(client, modele, prompt):
         )
     except Exception as exc:
         duree = round(time.time() - debut, 1)
+        print(f"   ✗ Gemini {modele} — échec après {duree} s : {type(exc).__name__}", flush=True)
         raise RuntimeError(
             f"{type(exc).__name__} après {duree}s "
             f"(timeout configuré={timeout_ms} ms) : {str(exc)[:700]}"
         ) from exc
 
     texte = (response.text or "").strip()
+    print(
+        f"   ◀ Gemini {modele} — réponse en {round(time.time() - debut, 1)} s "
+        f"({len(texte)} caractères)",
+        flush=True,
+    )
     if not texte:
         raise RuntimeError(
             f"Réponse Gemini vide après {round(time.time() - debut, 1)}s "
