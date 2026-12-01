@@ -1,12 +1,12 @@
 feedparser
+pandas
+pyyaml
 requests
 beautifulsoup4
 lxml
-pandas
 openpyxl
-PyYAML
-python-dateutil
-google-genai
-googlenewsdecoder
 python-docx
 reportlab
+google-genai
+googlenewsdecoder
+tzdata
