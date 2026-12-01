@@ -1,8 +1,8 @@
 {
-  "date": "2026-11-30",
+  "date": "2026-12-01",
   "appels_31": 3,
-  "quota_bloque": true,
-  "source_blocage": "BUDGET_LOCAL",
-  "derniere_erreur": "Budget local Gemini 3.1 atteint avant nouvel appel.",
-  "mis_a_jour": "2026-11-30T13:57:47"
+  "quota_bloque": false,
+  "source_blocage": "",
+  "derniere_erreur": "",
+  "mis_a_jour": "2026-12-01T08:34:35"
 }

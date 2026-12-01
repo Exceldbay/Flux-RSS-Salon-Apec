@@ -1,6 +1,6 @@
 {
   "version": "v2-global",
-  "updated_at": "2026-11-30T18:26:24.667196",
+  "updated_at": "2026-12-01T08:34:47.011029",
   "items": {
     "url:https://www.unilim.fr/formation/jpo": {
       "signature": "ded29228bf794dbd6df4b0919a4cdf96dc7e52412e6919f0fe1356d93b9cfb1a",
@@ -40,7 +40,7 @@
     },
     "url:https://www.3il-ingenieurs.fr/agenda/journee-portes-ouvertes-campus-rodez": {
       "signature": "245f63a80fb968f92e7cb173a4a972fe2e6fc450e235e357a039fd00a2fd8fa9",
-      "date_memorisation": "2026-11-30T18:26:24.663006",
+      "date_memorisation": "2026-12-01T08:34:47.005826",
       "titre": "Journée Portes Ouvertes - Campus Rodez | 3iL Ingénieurs",
       "url": "https://www.3il-ingenieurs.fr/agenda/journee-portes-ouvertes-campus-rodez/",
       "departement": "19",
@@ -76,7 +76,7 @@
     },
     "url:https://www.3il-ingenieurs.fr/agenda/journee-portes-ouvertes-2": {
       "signature": "2cfa074fa08d742e323e3ce3fd0f539e322fe4bb9300c86416e933645475c88b",
-      "date_memorisation": "2026-11-30T18:26:24.663098",
+      "date_memorisation": "2026-12-01T08:34:47.005935",
       "titre": "Journée Portes Ouvertes - campus Limoges | 3iL Ingénieurs",
       "url": "https://www.3il-ingenieurs.fr/agenda/journee-portes-ouvertes-2/",
       "departement": "87",
@@ -112,7 +112,7 @@
     },
     "url:https://www.univ-poitiers.fr/portes-ouvertes-de-luniversite-de-poitiers": {
       "signature": "f8bec7fb86a81dcda3e4a2afdd8568397f606ba289b2aa3fbde7cb73d4102364",
-      "date_memorisation": "2026-11-30T18:26:24.663160",
+      "date_memorisation": "2026-12-01T08:34:47.006019",
       "titre": "Portes ouvertes de l’université de Poitiers – le samedi 6 février 2027",
       "url": "https://www.univ-poitiers.fr/portes-ouvertes-de-luniversite-de-poitiers/",
       "departement": "86",
@@ -253,7 +253,7 @@
     },
     "url:https://www.3il-ingenieurs.fr/actualites/formations-pedagogie/portes-ouvertes-viens-coder-ton-avenir-le-30-mai-2026": {
       "signature": "073ff87437c5c2aae2976cd75be672eeb24efb72cccafe084feb6126ce52f9e6",
-      "date_memorisation": "2026-11-30T18:26:24.663391",
+      "date_memorisation": "2026-12-01T08:34:47.006342",
       "titre": "Portes Ouvertes : viens coder ton avenir le 30 mai 2026 !",
       "url": "https://www.3il-ingenieurs.fr/actualites/formations-pedagogie/portes-ouvertes-viens-coder-ton-avenir-le-30-mai-2026/",
       "departement": "87",
@@ -428,7 +428,7 @@
     },
     "url:https://www.excelia-group.fr/journees-portes-ouvertes-2026": {
       "signature": "86a23cf518cf49438fed431c567c4cc99a3408329132578fbf32cde549402628",
-      "date_memorisation": "2026-11-30T18:26:24.664841",
+      "date_memorisation": "2026-12-01T08:34:47.008166",
       "titre": "portes ouvertes",
       "url": "https://www.excelia-group.fr/journees-portes-ouvertes-2026",
       "departement": "17",
@@ -466,7 +466,7 @@
     },
     "url:https://openagenda.com/orientation/events/journee-portes-ouvertes-groupe-alternance-niort": {
       "signature": "48592337224aa620efbd9e2f71be215fbb654f43ca6dfd3b4d09273341d8a266",
-      "date_memorisation": "2026-11-30T18:26:24.663546",
+      "date_memorisation": "2026-12-01T08:34:47.006520",
       "titre": "Journée Portes Ouvertes - Groupe Alternance NIORT",
       "url": "https://openagenda.com/orientation/events/journee-portes-ouvertes-groupe-alternance-niort",
       "departement": "79",
@@ -540,7 +540,7 @@
     },
     "url:https://openagenda.com/francetravail/events/presentation-dune-structure-dinsertion-par-lactivite-economique-job-dating-saint-fiacre-1899726": {
       "signature": "dca2d0b0f6fe5184c6f7147ad8a3e93f1b72ea53dac144048d3d8f07115d0285",
-      "date_memorisation": "2026-11-30T18:26:24.663594",
+      "date_memorisation": "2026-12-01T08:34:47.006615",
       "titre": "Présentation d'une structure d'insertion par l'activité économique Job dating : \"Saint Fiacre\"",
       "url": "https://openagenda.com/francetravail/events/presentation-dune-structure-dinsertion-par-lactivite-economique-job-dating-saint-fiacre-1899726",
       "departement": "17",
@@ -572,7 +572,7 @@
     },
     "url:https://openagenda.com/francetravail/events/job-dating-interim-16-9187931": {
       "signature": "f0a61390308fc1535485cb19dc8293d2683e203502e580480be8300dd118d7e2",
-      "date_memorisation": "2026-11-30T18:26:24.663629",
+      "date_memorisation": "2026-12-01T08:34:47.006669",
       "titre": "Job Dating INTERIM 16",
       "url": "https://openagenda.com/francetravail/events/job-dating-interim-16-9187931",
       "departement": "16",
@@ -678,7 +678,7 @@
     },
     "url:https://www.ouest-france.fr/economie/emploi/capter-des-locaux-les-entreprises-valorisent-la-proximite-lors-de-ce-job-dating-sur-lalternance-en-deux-sevres-3cba33d4-3998-11f1-84b8-e1d91f8f7aaa": {
       "signature": "8388afd7b44ee5d9926cc53312ccac20a40007c92c64b50675a26f2f2452884d",
-      "date_memorisation": "2026-11-30T18:26:24.664242",
+      "date_memorisation": "2026-12-01T08:34:47.007531",
       "titre": "« Capter des locaux » : les entreprises valorisent la proximité lors de ce job dating sur l’alternance en Deux-Sèvres",
       "url": "https://www.ouest-france.fr/economie/emploi/capter-des-locaux-les-entreprises-valorisent-la-proximite-lors-de-ce-job-dating-sur-lalternance-en-deux-sevres-3cba33d4-3998-11f1-84b8-e1d91f8f7aaa",
       "departement": "79",
@@ -848,7 +848,7 @@
     },
     "url:https://www.jds.fr/limoges/foires-et-salons/marches/job-dating-1614210_a": {
       "signature": "182e1c2c39b809ea786adac3ab2148cc8eb418e85cc2f64dd94a18438f8d2ac5",
-      "date_memorisation": "2026-11-30T18:26:24.663839",
+      "date_memorisation": "2026-12-01T08:34:47.006969",
       "titre": "Job Dating",
       "url": "https://www.jds.fr/limoges/foires-et-salons/marches/job-dating-1614210_A",
       "departement": "87",
@@ -886,7 +886,7 @@
     },
     "url:https://openagenda.com/orientation/events/journee-portes-ouvertes-solidaire-5488154": {
       "signature": "2a8be8d7c704f92594a2409fb8d118de10afce44621d86c73a4b151f8189c251",
-      "date_memorisation": "2026-11-30T18:26:24.663982",
+      "date_memorisation": "2026-12-01T08:34:47.007170",
       "titre": "Journée Portes Ouvertes Solidaire",
       "url": "https://openagenda.com/orientation/events/journee-portes-ouvertes-solidaire-5488154",
       "departement": "86",
@@ -918,7 +918,7 @@
     },
     "url:https://openagenda.com/orientation/events/journee-portes-ouvertes-solidaire-7581758": {
       "signature": "e1fe6965f62cf8fe6f5a3e824aa03edca3b892ee5df6fd9bdd2c7b2eebd86214",
-      "date_memorisation": "2026-11-30T18:26:24.664021",
+      "date_memorisation": "2026-12-01T08:34:47.007224",
       "titre": "Journée Portes Ouvertes Solidaire",
       "url": "https://openagenda.com/orientation/events/journee-portes-ouvertes-solidaire-7581758",
       "departement": "79",
@@ -954,7 +954,7 @@
     },
     "url:https://openagenda.com/orientation/events/journee-portes-ouvertes-solidaire-2249796": {
       "signature": "7b5241b53d3c04a5cdfee5df39011050819ef164f2bc6db7c0e40258315d0084",
-      "date_memorisation": "2026-11-30T18:26:24.664059",
+      "date_memorisation": "2026-12-01T08:34:47.007275",
       "titre": "Journée Portes Ouvertes Solidaire",
       "url": "https://openagenda.com/orientation/events/journee-portes-ouvertes-solidaire-2249796",
       "departement": "87",
@@ -990,7 +990,7 @@
     },
     "url:https://openagenda.com/orientation/events/journee-portes-ouvertes-solidaire-6731539": {
       "signature": "5b62151c384e8c932adeb8c0d570c4d0f4f2195bcde3f0af4c45a0e81c683e07",
-      "date_memorisation": "2026-11-30T18:26:24.664096",
+      "date_memorisation": "2026-12-01T08:34:47.007326",
       "titre": "Journée Portes Ouvertes Solidaire",
       "url": "https://openagenda.com/orientation/events/journee-portes-ouvertes-solidaire-6731539",
       "departement": "17",
@@ -1022,7 +1022,7 @@
     },
     "url:https://openagenda.com/orientation/events/journee-portes-ouvertes-solidaire-3969952": {
       "signature": "357d9adbb6bedc96f3015111c65163e1355ab3b0ab4c5e95b46f0697fb29571f",
-      "date_memorisation": "2026-11-30T18:26:24.664130",
+      "date_memorisation": "2026-12-01T08:34:47.007375",
       "titre": "Journée Portes Ouvertes Solidaire",
       "url": "https://openagenda.com/orientation/events/journee-portes-ouvertes-solidaire-3969952",
       "departement": "16",
@@ -1058,7 +1058,7 @@
     },
     "url:https://openagenda.com/orientation/events/journee-portes-ouvertes-solidaire-7104172": {
       "signature": "f0e5095548b1030cbbf72924f763f60328486736cde19c2a46e93f4f92462726",
-      "date_memorisation": "2026-11-30T18:26:24.664167",
+      "date_memorisation": "2026-12-01T08:34:47.007426",
       "titre": "Journée Portes Ouvertes Solidaire",
       "url": "https://openagenda.com/orientation/events/journee-portes-ouvertes-solidaire-7104172",
       "departement": "23",
@@ -1094,7 +1094,7 @@
     },
     "url:https://openagenda.com/orientation/events/journee-portes-ouvertes-solidaire-6551900": {
       "signature": "36930481f55781aa95f69a0fbc14f5c8e51e9204ab7bb7bf1680578661b32eb7",
-      "date_memorisation": "2026-11-30T18:26:24.664203",
+      "date_memorisation": "2026-12-01T08:34:47.007476",
       "titre": "Journée Portes Ouvertes Solidaire",
       "url": "https://openagenda.com/orientation/events/journee-portes-ouvertes-solidaire-6551900",
       "departement": "19",
@@ -1978,7 +1978,7 @@
     },
     "url:https://openagenda.com/francetravail/events/les-permanences-de-l-iae-rencontre-avec-la-structure-adef-4601257": {
       "signature": "b527b29fa1b9da0e83456dff0fc95de6c8aaaed33d084e9aef08e3208a5260c9",
-      "date_memorisation": "2026-11-30T18:26:24.664639",
+      "date_memorisation": "2026-12-01T08:34:47.008005",
       "titre": "Les permanences de L' IAE rencontre avec la structure ADEF",
       "url": "https://openagenda.com/francetravail/events/les-permanences-de-l-iae-rencontre-avec-la-structure-adef-4601257",
       "departement": "17",
@@ -2270,7 +2270,7 @@
     },
     "url:https://www.3il-ingenieurs.fr/journees-portes-ouvertes": {
       "signature": "54560d54ae879b8c25e16ecde9968f5ed8f1cb2ccfbc459260ee807c61783bb6",
-      "date_memorisation": "2026-11-30T18:26:24.663495",
+      "date_memorisation": "2026-12-01T08:34:47.006449",
       "titre": "journées portes ouvertes",
       "url": "https://www.3il-ingenieurs.fr/journees-portes-ouvertes/",
       "departement": "19",
@@ -2308,7 +2308,7 @@
     },
     "url:https://iris.univ-poitiers.fr/jcms/pl1_2903265/agenda-orientation-insertion-et-entrepreneuriat": {
       "signature": "461a9bb0ce683dc5da6a47be866c710efe2614dcc317f2bc4e41c73886f2ef3e",
-      "date_memorisation": "2026-11-30T18:26:24.663756",
+      "date_memorisation": "2026-12-01T08:34:47.006849",
       "titre": "programme et inscription sur iris.",
       "url": "https://iris.univ-poitiers.fr/jcms/pl1_2903265/agenda-orientation-insertion-et-entrepreneuriat",
       "departement": "86",
@@ -2346,7 +2346,7 @@
     },
     "url:https://www.univ-larochelle.fr/actualites/forum-des-metiers-de-leducation": {
       "signature": "45cc3216d5c5002fb79a1941e7ebdf61443328dd30e6d6dc71f91d3326c1e220",
-      "date_memorisation": "2026-11-30T18:26:24.664278",
+      "date_memorisation": "2026-12-01T08:34:47.007608",
       "titre": "forum des métiers de l’éducation",
       "url": "https://www.univ-larochelle.fr/actualites/forum-des-metiers-de-leducation/",
       "departement": "17",
@@ -2414,7 +2414,7 @@
     },
     "url:https://openagenda.com/bicentenaire-photographie-fr/events/exposition-projet-114": {
       "signature": "a5f20410172e749c909d989080057b98ed08b495f0d77bfc30cb72fa5eecf9e2",
-      "date_memorisation": "2026-11-30T18:26:24.663212",
+      "date_memorisation": "2026-12-01T08:34:47.006095",
       "titre": "Exposition Projet 114",
       "url": "https://openagenda.com/bicentenaire-photographie-fr/events/exposition-projet-114",
       "departement": "79",
@@ -2446,7 +2446,7 @@
     },
     "url:https://openagenda.com/francetravail/events/optineris": {
       "signature": "b3cd08be9d22136c400be65dc469044ef5885c12cc1509584a898e204e3a7a34",
-      "date_memorisation": "2026-11-30T18:26:24.663241",
+      "date_memorisation": "2026-12-01T08:34:47.006136",
       "titre": "OPTINERIS",
       "url": "https://openagenda.com/francetravail/events/optineris",
       "departement": "16",
@@ -2482,7 +2482,7 @@
     },
     "url:https://openagenda.com/francetravail/events/optineris-8865515": {
       "signature": "2ee5eebe05aae8415153527314dd20c755d779b08591c162829cfd0962f7284a",
-      "date_memorisation": "2026-11-30T18:26:24.663267",
+      "date_memorisation": "2026-12-01T08:34:47.006174",
       "titre": "OPTINERIS",
       "url": "https://openagenda.com/francetravail/events/optineris-8865515",
       "departement": "16",
@@ -2518,7 +2518,7 @@
     },
     "url:https://openagenda.com/francetravail/events/atelier-emploi-retraite-carsat-en-visio-2543503": {
       "signature": "b658d3bb87060dcd5ccf5714ca7327bcc76e99e4b39b2715508ca7b0df0fccd3",
-      "date_memorisation": "2026-11-30T18:26:24.663304",
+      "date_memorisation": "2026-12-01T08:34:47.006226",
       "titre": "Atelier Emploi Retraite / CARSAT en VISIO",
       "url": "https://openagenda.com/francetravail/events/atelier-emploi-retraite-carsat-en-visio-2543503",
       "departement": "86",
@@ -2554,7 +2554,7 @@
     },
     "url:https://openagenda.com/francetravail/events/forum-emploi-and-solutions-locales-3501593": {
       "signature": "1f9f7568a2ce4ddccdd225604f9d46c53b1ff9f268c1d5f74e4c95c61bb1cd4c",
-      "date_memorisation": "2026-11-30T18:26:24.663660",
+      "date_memorisation": "2026-12-01T08:34:47.006715",
       "titre": "Forum Emploi & Solutions locales",
       "url": "https://openagenda.com/francetravail/events/forum-emploi-and-solutions-locales-3501593",
       "departement": "87",
@@ -2596,7 +2596,7 @@
     },
     "url:https://openagenda.com/francetravail/events/rejoignez-nous-pour-lheure-des-opportunites-5765896": {
       "signature": "472ad344c7903e0f9bf7b8ccd944380bc8b898a2319dd6b7dcce6350c323c7eb",
-      "date_memorisation": "2026-11-30T18:26:24.663696",
+      "date_memorisation": "2026-12-01T08:34:47.006765",
       "titre": "Rejoignez-nous pour l'Heure des Opportunités !",
       "url": "https://openagenda.com/francetravail/events/rejoignez-nous-pour-lheure-des-opportunites-5765896",
       "departement": "17",
@@ -2632,7 +2632,7 @@
     },
     "url:https://openagenda.com/faculte-droit-sciences-economiques-universite-de-limoges/events/journee-detude-sur-lindependance-de-la-justice-penale": {
       "signature": "3bce7df9e2d57db6ca52d6b49a973d44709e864ec321f55f26ac5bef3bca9154",
-      "date_memorisation": "2026-11-30T18:26:24.663795",
+      "date_memorisation": "2026-12-01T08:34:47.006907",
       "titre": "Journée d'étude sur l'indépendance de la justice pénale",
       "url": "https://openagenda.com/faculte-droit-sciences-economiques-universite-de-limoges/events/journee-detude-sur-lindependance-de-la-justice-penale",
       "departement": "87",
@@ -2668,7 +2668,7 @@
     },
     "url:https://www.ledauphine.com/societe/2026/01/31/job-dating-pour-les-saisonniers-80-offres-d-emplois-estivaux-en-charente-maritime": {
       "signature": "bb9b41048316f17e7914a0637f20b35a4b7b26186f2d84e5536863625dc1c748",
-      "date_memorisation": "2026-11-30T18:26:24.663887",
+      "date_memorisation": "2026-12-01T08:34:47.007035",
       "titre": "Les Belleville Job dating pour les saisonniers : 80 offres d’emplois estivaux en Charente-Maritime",
       "url": "https://www.ledauphine.com/societe/2026/01/31/job-dating-pour-les-saisonniers-80-offres-d-emplois-estivaux-en-charente-maritime",
       "departement": "16",
@@ -2710,7 +2710,7 @@
     },
     "url:https://openagenda.com/orientation/events/changer-de-metier-comment-financer-son-projet-professionnel-8018340": {
       "signature": "60fc6461990a2779a87582da1a379152fbbb4b2b99b3932f4f808dba48b56681",
-      "date_memorisation": "2026-11-30T18:26:24.664362",
+      "date_memorisation": "2026-12-01T08:34:47.007735",
       "titre": "Changer de métier : comment financer son projet professionnel ?",
       "url": "https://openagenda.com/orientation/events/changer-de-metier-comment-financer-son-projet-professionnel-8018340",
       "departement": "86",
@@ -2746,7 +2746,7 @@
     },
     "url:https://openagenda.com/francetravail/events/et-si-votre-projet-de-reconversion-passait-par-la-route-5269527": {
       "signature": "aa4c80d6339009789daef2221f7a392291f32687f8ff09e42d7453c74ae4cf7f",
-      "date_memorisation": "2026-11-30T18:26:24.664406",
+      "date_memorisation": "2026-12-01T08:34:47.007797",
       "titre": "Et si votre projet de reconversion passait par la route ?",
       "url": "https://openagenda.com/francetravail/events/et-si-votre-projet-de-reconversion-passait-par-la-route-5269527",
       "departement": "79",
@@ -2782,7 +2782,7 @@
     },
     "url:https://openagenda.com/orientation/events/decouvrez-l-erip-sud-haute-vienne-6277823": {
       "signature": "7d3dae56e3b0715dd1a9a371340fd2b1fddffee6a9caeb2e873f3cedcfe504f3",
-      "date_memorisation": "2026-11-30T18:26:24.664441",
+      "date_memorisation": "2026-12-01T08:34:47.007847",
       "titre": "Découvrez l'Erip Sud Haute Vienne",
       "url": "https://openagenda.com/orientation/events/decouvrez-l-erip-sud-haute-vienne-6277823",
       "departement": "86",
@@ -2814,7 +2814,7 @@
     },
     "url:https://openagenda.com/francetravail/events/atelier-sorienter-pourquoi-comment-6433849": {
       "signature": "0273d527e762b6142387fe15f7ad64cfa8227f3327b253120ed63079e639fffc",
-      "date_memorisation": "2026-11-30T18:26:24.664531",
+      "date_memorisation": "2026-12-01T08:34:47.007894",
       "titre": "Atelier s'orienter pourquoi comment?",
       "url": "https://openagenda.com/francetravail/events/atelier-sorienter-pourquoi-comment-6433849",
       "departement": "87",
@@ -2850,7 +2850,7 @@
     },
     "url:https://openagenda.com/francetravail/events/permanence-iae-rencontre-avec-la-structure-riqochets-277493": {
       "signature": "ddb06a591e812924119cc6d4f746e5d8c252dca43ed490605ce848c80b8561fa",
-      "date_memorisation": "2026-11-30T18:26:24.664588",
+      "date_memorisation": "2026-12-01T08:34:47.007949",
       "titre": "Permanence IAE rencontre avec la structure RIQ'OCHETS",
       "url": "https://openagenda.com/francetravail/events/permanence-iae-rencontre-avec-la-structure-riqochets-277493",
       "departement": "17",
@@ -2886,7 +2886,7 @@
     },
     "url:https://openagenda.com/francetravail/events/permanence-de-l-iae-rencontre-avec-la-structure-ai-17-8330186": {
       "signature": "c5499fb43f2785f6d1d60ce355b0a0afa2571a0244f21cf1d2c8f2542eb7affc",
-      "date_memorisation": "2026-11-30T18:26:24.664691",
+      "date_memorisation": "2026-12-01T08:34:47.008061",
       "titre": "Permanence de L' IAE rencontre avec la structure AI 17",
       "url": "https://openagenda.com/francetravail/events/permanence-de-l-iae-rencontre-avec-la-structure-ai-17-8330186",
       "departement": "17",
@@ -2922,7 +2922,7 @@
     },
     "url:https://openagenda.com/francetravail/events/permanence-iae-rencontre-avec-la-structure-vivractif-1326016": {
       "signature": "15587e5bdcd122a2104e54c4713a6a24658280159380ccef6c90037f4249ef7d",
-      "date_memorisation": "2026-11-30T18:26:24.664736",
+      "date_memorisation": "2026-12-01T08:34:47.008110",
       "titre": "Permanence IAE rencontre avec la structure VIVRACTIF",
       "url": "https://openagenda.com/francetravail/events/permanence-iae-rencontre-avec-la-structure-vivractif-1326016",
       "departement": "17",
@@ -3030,7 +3030,7 @@
     },
     "url:https://www.grand-cognac.fr/les-actualites/forum-de-la-creation-reprise-et-transmission-dentreprise-le-16-novembre-cognac": {
       "signature": "fa2941d32debb7366a9e0fe30a5170b18cd2186780eadcd5c87b1052fe6b2205",
-      "date_memorisation": "2026-11-30T18:26:24.664949",
+      "date_memorisation": "2026-12-01T08:34:47.008279",
       "titre": "Forum de la création, reprise et transmission d’entreprise le 16 novembre à Cognac | Grand Cognac agglomération",
       "url": "https://www.grand-cognac.fr/les-actualites/forum-de-la-creation-reprise-et-transmission-dentreprise-le-16-novembre-cognac",
       "departement": "16",
@@ -3066,7 +3066,7 @@
     },
     "url:https://openagenda.com/francetravail/events/atelier-cesu-aide-a-domicile-pourquoi-pas-vous-information-collective-avec-lassociation-cif-sp-8812815": {
       "signature": "8a95d99989cab8ad970b2318a2f8a85ca9c64c6f24fbffaa7527d1c40eb575ae",
-      "date_memorisation": "2026-11-30T18:26:24.665001",
+      "date_memorisation": "2026-12-01T08:34:47.008338",
       "titre": "Atelier CESU: Aide à domicile, pourquoi pas vous? Information collective avec l'association CIF SP",
       "url": "https://openagenda.com/francetravail/events/atelier-cesu-aide-a-domicile-pourquoi-pas-vous-information-collective-avec-lassociation-cif-sp-8812815",
       "departement": "79",
@@ -3102,7 +3102,7 @@
     },
     "url:https://openagenda.com/francetravail/events/demain-votre-recherche-demploi-avec-lintelligence-artificielle-niveau-debutant-4067344": {
       "signature": "2a57b9adb32fe8c4de3a38b8cb91e8713f568f6f0318b66d6674ad0b2529b0a6",
-      "date_memorisation": "2026-11-30T18:26:24.665064",
+      "date_memorisation": "2026-12-01T08:34:47.008400",
       "titre": "Demain, votre recherche d'emploi avec l'intelligence artificielle. Niveau débutant.",
       "url": "https://openagenda.com/francetravail/events/demain-votre-recherche-demploi-avec-lintelligence-artificielle-niveau-debutant-4067344",
       "departement": "17",
@@ -3138,7 +3138,7 @@
     },
     "url:https://openagenda.com/francetravail/events/participez-a-la-matinale-de-lemploi-6692949": {
       "signature": "ebb179d1a0977f4bc728c2b39a7d556ebda549a82452b5b957ba8a171eb8dce1",
-      "date_memorisation": "2026-11-30T18:26:24.665186",
+      "date_memorisation": "2026-12-01T08:34:47.008455",
       "titre": "Participez à la Matinale de l'emploi !",
       "url": "https://openagenda.com/francetravail/events/participez-a-la-matinale-de-lemploi-6692949",
       "departement": "86",
@@ -3174,7 +3174,7 @@
     },
     "url:https://openagenda.com/francetravail/events/matinale-interaction-723823": {
       "signature": "fede1e23a02acb1c417b8779c80eb7790761bb70204baaa1491eafce8105da13",
-      "date_memorisation": "2026-11-30T18:26:24.665232",
+      "date_memorisation": "2026-12-01T08:34:47.008506",
       "titre": "Matinale INTERACTION",
       "url": "https://openagenda.com/francetravail/events/matinale-interaction-723823",
       "departement": "79",
@@ -3210,7 +3210,7 @@
     },
     "url:https://openagenda.com/francetravail/events/matinale-start-people-3483056": {
       "signature": "fa8caeb9be9f34cd8f3af299bb7894a4a358199724357bca0c6b2ca634fb7667",
-      "date_memorisation": "2026-11-30T18:26:24.665269",
+      "date_memorisation": "2026-12-01T08:34:47.008586",
       "titre": "Matinale START PEOPLE",
       "url": "https://openagenda.com/francetravail/events/matinale-start-people-3483056",
       "departement": "79",
@@ -3246,7 +3246,7 @@
     },
     "url:https://openagenda.com/francetravail/events/atelier-valoriser-ses-competences-et-attirer-le-recruteur-3624107": {
       "signature": "f3e38cc0a595796769638a5664f3799248e68846e2d2497c8ed9a15380539a06",
-      "date_memorisation": "2026-11-30T18:26:24.665308",
+      "date_memorisation": "2026-12-01T08:34:47.008646",
       "titre": "Atelier Valoriser ses compétences et attirer le recruteur",
       "url": "https://openagenda.com/francetravail/events/atelier-valoriser-ses-competences-et-attirer-le-recruteur-3624107",
       "departement": "87",
@@ -3282,7 +3282,7 @@
     },
     "url:https://openagenda.com/francetravail/events/permanence-interim-1450721": {
       "signature": "da2060ae43b863f586af44bc06088ff14ba58945b467e282dd5061ddd6b62d76",
-      "date_memorisation": "2026-11-30T18:26:24.665348",
+      "date_memorisation": "2026-12-01T08:34:47.008704",
       "titre": "PERMANENCE INTERIM",
       "url": "https://openagenda.com/francetravail/events/permanence-interim-1450721",
       "departement": "86",
@@ -3354,7 +3354,7 @@
     },
     "url:https://openagenda.com/francetravail/events/le-mag-de-lemploi-les-opportunites-du-mois-saintes-17-1722607": {
       "signature": "431fdba7b5e38eae54c396459a6b09902d7a20e4ad6d819d5b276fe14469cacc",
-      "date_memorisation": "2026-11-30T18:26:24.665436",
+      "date_memorisation": "2026-12-01T08:34:47.008766",
       "titre": "Le Mag de l'Emploi : Les Opportunités du mois (SAINTES 17)",
       "url": "https://openagenda.com/francetravail/events/le-mag-de-lemploi-les-opportunites-du-mois-saintes-17-1722607",
       "departement": "17",
@@ -3390,7 +3390,7 @@
     },
     "url:https://openagenda.com/francetravail/events/atelier-france-travail-et-vous-4989696": {
       "signature": "093792588f0d0096fc1e35e2b98eb37a8d959d8a19a08df80f92df2a41e77796",
-      "date_memorisation": "2026-11-30T18:26:24.665499",
+      "date_memorisation": "2026-12-01T08:34:47.008823",
       "titre": "Atelier France travail et vous",
       "url": "https://openagenda.com/francetravail/events/atelier-france-travail-et-vous-4989696",
       "departement": "17",
@@ -3426,7 +3426,7 @@
     },
     "url:https://openagenda.com/francetravail/events/recrutement-association-aide-a-lemploi-806100": {
       "signature": "6e6ce8f5f064284a0b0a3f082aaac449b602a8dba4088fc86c112956b5cefaa5",
-      "date_memorisation": "2026-11-30T18:26:24.665543",
+      "date_memorisation": "2026-12-01T08:34:47.008884",
       "titre": "Recrutement Association aide à l'emploi",
       "url": "https://openagenda.com/francetravail/events/recrutement-association-aide-a-lemploi-806100",
       "departement": "17",
@@ -3462,7 +3462,7 @@
     },
     "url:https://openagenda.com/francetravail/events/permanences-admr-venez-rencontrer-lemployeur-1817701": {
       "signature": "51bbcdfc33551131a962d889d990cde9cc14d086de344aad80c75db424ce208c",
-      "date_memorisation": "2026-11-30T18:26:24.665586",
+      "date_memorisation": "2026-12-01T08:34:47.008942",
       "titre": "Permanences ADMR - Venez rencontrer l'employeur !",
       "url": "https://openagenda.com/francetravail/events/permanences-admr-venez-rencontrer-lemployeur-1817701",
       "departement": "16",
@@ -3498,7 +3498,7 @@
     },
     "url:https://openagenda.com/semaine-industrie-2026/events/forum-de-lindustrie-3009340": {
       "signature": "22af954788aaa2feabc06bcf66c8d81f89fed05601de1fe5fb38dbeac9541ed9",
-      "date_memorisation": "2026-11-30T18:26:24.665629",
+      "date_memorisation": "2026-12-01T08:34:47.009002",
       "titre": "Forum de l'industrie",
       "url": "https://openagenda.com/semaine-industrie-2026/events/forum-de-lindustrie-3009340",
       "departement": "23",
@@ -3534,7 +3534,7 @@
     },
     "url:https://openagenda.com/francetravail/events/valorisez-vos-competences-autrement-participez-au-stade-vers-lemploi-handisport": {
       "signature": "d686ccbff20264743a5433ac48c9090f85ce75f852c35e9c49af2842d9332bbe",
-      "date_memorisation": "2026-11-30T18:26:24.665667",
+      "date_memorisation": "2026-12-01T08:34:47.009055",
       "titre": "Valorisez vos compétences autrement ! Participez au stade vers l'emploi Handisport",
       "url": "https://openagenda.com/francetravail/events/valorisez-vos-competences-autrement-participez-au-stade-vers-lemploi-handisport",
       "departement": "19",
@@ -3570,7 +3570,7 @@
     },
     "url:https://openagenda.com/francetravail/events/rencontre-start-people-opportunites-demploi-industrie-agro-alimentaire-9533878": {
       "signature": "17c4c3bfcbd14563bae16a9314f389a7df8283e878bd3012fbc6725ea61339b0",
-      "date_memorisation": "2026-11-30T18:26:24.665711",
+      "date_memorisation": "2026-12-01T08:34:47.009115",
       "titre": "Rencontre Start People : opportunités d'emploi industrie agro-alimentaire",
       "url": "https://openagenda.com/francetravail/events/rencontre-start-people-opportunites-demploi-industrie-agro-alimentaire-9533878",
       "departement": "19",
@@ -3606,7 +3606,7 @@
     },
     "url:https://openagenda.com/francetravail/events/formez-vous-en-alternance-et-accedez-a-un-emploi-en-agriculture-et-espaces-verts-avec-le-geiq-agri-19-7980280": {
       "signature": "d0e71153ec39e779e920bd3b03a5b1fa84ee9ece90b13848ce292e5af2da0e19",
-      "date_memorisation": "2026-11-30T18:26:24.665752",
+      "date_memorisation": "2026-12-01T08:34:47.009174",
       "titre": "Formez-vous en alternance et accédez à un emploi en Agriculture et Espaces Verts avec le GEIQ AGRI 19 !",
       "url": "https://openagenda.com/francetravail/events/formez-vous-en-alternance-et-accedez-a-un-emploi-en-agriculture-et-espaces-verts-avec-le-geiq-agri-19-7980280",
       "departement": "19",
@@ -3642,7 +3642,7 @@
     },
     "url:https://openagenda.com/francetravail/events/matinee-cafe-des-opportunites-rencontrez-les-talents-de-demain-et-les-entreprises-localement-vendeuvre-du-poitou-cheneche": {
       "signature": "e626572c36e12e74eae96f44cb7f1f303ff79e0dadc945bd0fdac0c7b4ceacfa",
-      "date_memorisation": "2026-11-30T18:26:24.665794",
+      "date_memorisation": "2026-12-01T08:34:47.009234",
       "titre": "Matinée Café des Opportunités : Rencontrez les Talents de Demain et les Entreprises Localement Vendeuvre du poitou / Cheneché!",
       "url": "https://openagenda.com/francetravail/events/matinee-cafe-des-opportunites-rencontrez-les-talents-de-demain-et-les-entreprises-localement-vendeuvre-du-poitou-cheneche",
       "departement": "86",
@@ -3674,7 +3674,7 @@
     },
     "url:https://openagenda.com/francetravail/events/aborder-mon-handicap-en-entretien-dembauche-352964": {
       "signature": "ecfcf2ab650e5f18af4900f05e139035262fa2cc5d57f10bacca562a50107893",
-      "date_memorisation": "2026-11-30T18:26:24.665835",
+      "date_memorisation": "2026-12-01T08:34:47.009292",
       "titre": "ABORDER MON HANDICAP EN ENTRETIEN D'EMBAUCHE",
       "url": "https://openagenda.com/francetravail/events/aborder-mon-handicap-en-entretien-dembauche-352964",
       "departement": "86",
@@ -3818,7 +3818,7 @@
     },
     "url:https://openagenda.com/francetravail/events/atelier-emploi-retraite-carsat-824036": {
       "signature": "8d351ce79492df8b2a4d13ed6d642d68f5c261f057f6d0103f3d8785cfb78cbb",
-      "date_memorisation": "2026-11-30T18:26:24.665913",
+      "date_memorisation": "2026-12-01T08:34:47.009340",
       "titre": "Atelier Emploi Retraite / CARSAT",
       "url": "https://openagenda.com/francetravail/events/atelier-emploi-retraite-carsat-824036",
       "departement": "86",
@@ -3854,7 +3854,7 @@
     },
     "url:https://openagenda.com/orientation/events/nuit-de-lorientation-4322457": {
       "signature": "53b82697dc411bcdcc9a0884b098c010bad81a47cb3d7c7df4d6b09da4fabaf0",
-      "date_memorisation": "2026-11-30T18:26:24.665953",
+      "date_memorisation": "2026-12-01T08:34:47.009398",
       "titre": "Nuit de l'Orientation",
       "url": "https://openagenda.com/orientation/events/nuit-de-lorientation-4322457",
       "departement": "86",
@@ -3890,7 +3890,7 @@
     },
     "url:https://openagenda.com/francetravail/events/etes-vous-pret-a-entreprendre-5506188": {
       "signature": "3500dac086e0d157c9adb7fe6600d277cc97ecc4b12d24b52a101e8a1d47488b",
-      "date_memorisation": "2026-11-30T18:26:24.665988",
+      "date_memorisation": "2026-12-01T08:34:47.009450",
       "titre": "Êtes-vous prêt à entreprendre ?",
       "url": "https://openagenda.com/francetravail/events/etes-vous-pret-a-entreprendre-5506188",
       "departement": "86",
@@ -3926,7 +3926,7 @@
     },
     "url:https://openagenda.com/francetravail/events/information-collective-mission-locale-france-travail-9918163": {
       "signature": "754ea2e8fb05debf264c1c10cbd1b5c1393f09babd49f03f6a65eabf115fb0a4",
-      "date_memorisation": "2026-11-30T18:26:24.666034",
+      "date_memorisation": "2026-12-01T08:34:47.009512",
       "titre": "Information collective Mission Locale / France Travail",
       "url": "https://openagenda.com/francetravail/events/information-collective-mission-locale-france-travail-9918163",
       "departement": "86",
@@ -3962,7 +3962,7 @@
     },
     "url:https://openagenda.com/francetravail/events/decouvrez-my-job-glasses-la-plateforme-numerique-dediee-aux-rencontres-professionnelles-thematique-ressources-humaines": {
       "signature": "222983e6bf6e2044a317b5d18613d98828b96b322ae0c9b587fc6ea452482c09",
-      "date_memorisation": "2026-11-30T18:26:24.666081",
+      "date_memorisation": "2026-12-01T08:34:47.009616",
       "titre": "Découvrez My Job Glasses : La plateforme numérique dédiée aux rencontres professionnelles - Thématique Ressources Humaines",
       "url": "https://openagenda.com/francetravail/events/decouvrez-my-job-glasses-la-plateforme-numerique-dediee-aux-rencontres-professionnelles-thematique-ressources-humaines",
       "departement": "86",
@@ -3998,7 +3998,7 @@
     },
     "url:https://openagenda.com/francetravail/events/travailler-votre-mobilite-geographique-avec-mobivienne-7907052": {
       "signature": "996cd4ce1758e01110789fb58f83dfd161397ecc070c13473523116571641de4",
-      "date_memorisation": "2026-11-30T18:26:24.666125",
+      "date_memorisation": "2026-12-01T08:34:47.009685",
       "titre": "Travailler votre mobilité géographique avec MOBI'VIENNE",
       "url": "https://openagenda.com/francetravail/events/travailler-votre-mobilite-geographique-avec-mobivienne-7907052",
       "departement": "86",
@@ -4034,7 +4034,7 @@
     },
     "url:https://openagenda.com/francetravail/events/cafe-coup-de-pouce-des-trois-cites-8280857": {
       "signature": "472220cdc4c41722740b7b890fdaf73007d0c8448699c21ee66e82b0a991a3f0",
-      "date_memorisation": "2026-11-30T18:26:24.666164",
+      "date_memorisation": "2026-12-01T08:34:47.009742",
       "titre": "CAFE COUP DE POUCE DES TROIS CITES",
       "url": "https://openagenda.com/francetravail/events/cafe-coup-de-pouce-des-trois-cites-8280857",
       "departement": "86",
@@ -4070,7 +4070,7 @@
     },
     "url:https://openagenda.com/francetravail/events/cafe-coup-de-pouce-beaulieu-7442349": {
       "signature": "b6bcbe384d4547580cb52c5a3d74837bb434d455da3780c2ffb0d369bcf6a689",
-      "date_memorisation": "2026-11-30T18:26:24.666201",
+      "date_memorisation": "2026-12-01T08:34:47.009796",
       "titre": "Café Coup de Pouce Beaulieu",
       "url": "https://openagenda.com/francetravail/events/cafe-coup-de-pouce-beaulieu-7442349",
       "departement": "86",
@@ -4106,7 +4106,7 @@
     },
     "url:https://openagenda.com/francetravail/events/lurssaf-vous-repond-lacre-les-formalites-inpi-le-site-de-lurssaf": {
       "signature": "911f23c3911eb1b7007caa82100467ca9eac505dcf62c6afc134649df66b8fd5",
-      "date_memorisation": "2026-11-30T18:26:24.666240",
+      "date_memorisation": "2026-12-01T08:34:47.009851",
       "titre": "L'URSSAF vous répond: L'ACRE, les formalités INPI, le site de l'URSSAF",
       "url": "https://openagenda.com/francetravail/events/lurssaf-vous-repond-lacre-les-formalites-inpi-le-site-de-lurssaf",
       "departement": "86",
@@ -4142,7 +4142,7 @@
     },
     "url:https://openagenda.com/francetravail/events/forum-de-la-creation-dentreprises-2259448": {
       "signature": "a577ca342dad5e6f7de25ae31de249a09d164745843c4bdf033557c34f3a0bbc",
-      "date_memorisation": "2026-11-30T18:26:24.666276",
+      "date_memorisation": "2026-12-01T08:34:47.009903",
       "titre": "FORUM de la Création d'Entreprises",
       "url": "https://openagenda.com/francetravail/events/forum-de-la-creation-dentreprises-2259448",
       "departement": "86",
@@ -4178,7 +4178,7 @@
     },
     "url:https://openagenda.com/francetravail/events/atelier-decider-de-se-former-6549210": {
       "signature": "b33bef966d408fc80d1527e2746cec52d7f781c65c98be02f01498661a2b7b96",
-      "date_memorisation": "2026-11-30T18:26:24.666317",
+      "date_memorisation": "2026-12-01T08:34:47.009961",
       "titre": "ATELIER DECIDER DE SE FORMER",
       "url": "https://openagenda.com/francetravail/events/atelier-decider-de-se-former-6549210",
       "departement": "86",
@@ -4214,7 +4214,7 @@
     },
     "url:https://openagenda.com/francetravail/events/simulation-dentretien-4652132": {
       "signature": "69084a1bf5a98c2ceed58b5133b9cd53d07b22b5bb7b93e1d3167b30c829aba9",
-      "date_memorisation": "2026-11-30T18:26:24.666352",
+      "date_memorisation": "2026-12-01T08:34:47.010011",
       "titre": "Simulation d'entretien",
       "url": "https://openagenda.com/francetravail/events/simulation-dentretien-4652132",
       "departement": "86",
@@ -4250,7 +4250,7 @@
     },
     "url:https://openagenda.com/francetravail/events/rencontre-avec-le-plie-grand-poitiers-plan-local-pour-linsertion-et-lemploi-6569556": {
       "signature": "c2c576af2f84365c1fd5b4693f5b403fcefe86a97aae39c7ae906791179e9bbf",
-      "date_memorisation": "2026-11-30T18:26:24.666398",
+      "date_memorisation": "2026-12-01T08:34:47.010077",
       "titre": "Rencontre avec le PLIE GRAND POITIERS \"PLAN LOCAL POUR L'INSERTION ET L'EMPLOI\"",
       "url": "https://openagenda.com/francetravail/events/rencontre-avec-le-plie-grand-poitiers-plan-local-pour-linsertion-et-lemploi-6569556",
       "departement": "86",
@@ -4286,7 +4286,7 @@
     },
     "url:https://openagenda.com/francetravail/events/comment-aborder-mon-handicap-en-situation-dentretien-8265001": {
       "signature": "f97ce4b10adc8b0c6c2fa64a6bfd23793be250d5b95384238acd7af6550d75cd",
-      "date_memorisation": "2026-11-30T18:26:24.666435",
+      "date_memorisation": "2026-12-01T08:34:47.010129",
       "titre": "comment aborder mon handicap en situation d'entretien ?",
       "url": "https://openagenda.com/francetravail/events/comment-aborder-mon-handicap-en-situation-dentretien-8265001",
       "departement": "86",
@@ -4430,7 +4430,7 @@
     },
     "url:https://openagenda.com/francetravail/events/le-greta-vous-presente-ses-formations-dans-votre-agence-france-travail-3086774": {
       "signature": "216b0ac2adbedcedf0309b56b17b305e1a0ef7445bd786af6a216d2865c9cd5f",
-      "date_memorisation": "2026-11-30T18:26:24.666573",
+      "date_memorisation": "2026-12-01T08:34:47.010184",
       "titre": "Le GRETA vous présente ses formations dans votre agence France Travail",
       "url": "https://openagenda.com/francetravail/events/le-greta-vous-presente-ses-formations-dans-votre-agence-france-travail-3086774",
       "departement": "79",
@@ -4466,7 +4466,7 @@
     },
     "url:https://openagenda.com/francetravail/events/le-comptoir-des-offres-3588321": {
       "signature": "c8fe6020be1e376c9cec6b214cd471009e2b257477d0c80709c2eea214ef1169",
-      "date_memorisation": "2026-11-30T18:26:24.666613",
+      "date_memorisation": "2026-12-01T08:34:47.010240",
       "titre": "Le Comptoir des offres",
       "url": "https://openagenda.com/francetravail/events/le-comptoir-des-offres-3588321",
       "departement": "79",
@@ -4502,7 +4502,7 @@
     },
     "url:https://openagenda.com/francetravail/events/permanence-maison-des-mobilites-6000896": {
       "signature": "112526a49aa90e66c634455edc97fe24b61c8562a273b67db6df1bb2851b5a4f",
-      "date_memorisation": "2026-11-30T18:26:24.666652",
+      "date_memorisation": "2026-12-01T08:34:47.010296",
       "titre": "Permanence Maison des Mobilités",
       "url": "https://openagenda.com/francetravail/events/permanence-maison-des-mobilites-6000896",
       "departement": "79",
@@ -4538,7 +4538,7 @@
     },
     "url:https://openagenda.com/francetravail/events/le-comptoir-des-offres-4728899": {
       "signature": "90cbc26e90922538c44113648e2d02447f667bebe76c2869fe3c4e1c32b6c0d1",
-      "date_memorisation": "2026-11-30T18:26:24.666690",
+      "date_memorisation": "2026-12-01T08:34:47.010349",
       "titre": "Le Comptoir des offres",
       "url": "https://openagenda.com/francetravail/events/le-comptoir-des-offres-4728899",
       "departement": "79",
@@ -4574,7 +4574,7 @@
     },
     "url:https://openagenda.com/francetravail/events/prete-a-entreprendre-faire-le-point-avant-de-se-lancer-afipar": {
       "signature": "feec97320dead7e8a1776933af25b8a9b84d8ec2b0e0f155fe48b19943f655ef",
-      "date_memorisation": "2026-11-30T18:26:24.666729",
+      "date_memorisation": "2026-12-01T08:34:47.010408",
       "titre": "Prêt.e à entreprendre ? Faire le point avant de se lancer. AFIPAR.",
       "url": "https://openagenda.com/francetravail/events/prete-a-entreprendre-faire-le-point-avant-de-se-lancer-afipar",
       "departement": "79",
@@ -4616,7 +4616,7 @@
     },
     "url:https://openagenda.com/francetravail/events/restart-projet-de-creation-participez-a-latelier-des-outils-pour-entreprendre-anime-par-ladie-2282971": {
       "signature": "5c793c0ea594e3bec26391c0bc3901c7c0a8746ea53259699103e0c818487072",
-      "date_memorisation": "2026-11-30T18:26:24.666765",
+      "date_memorisation": "2026-12-01T08:34:47.010462",
       "titre": "RESTART - PROJET DE CREATION, PARTICIPEZ A L'ATELIER \"Des outils pour entreprendre\" animé par l'ADIE",
       "url": "https://openagenda.com/francetravail/events/restart-projet-de-creation-participez-a-latelier-des-outils-pour-entreprendre-anime-par-ladie-2282971",
       "departement": "79",
@@ -4652,7 +4652,7 @@
     },
     "url:https://openagenda.com/francetravail/events/vous-avez-des-difficultes-en-langue-francaise-des-solutions-existent-venez-rencontrer-coraplis-3255304": {
       "signature": "36b80b8afb84b24d4d1f6d930b084aea9eec21d4e2a1b1b002f3c94df0418857",
-      "date_memorisation": "2026-11-30T18:26:24.666808",
+      "date_memorisation": "2026-12-01T08:34:47.010525",
       "titre": "Vous avez des difficultés en langue française : Des solutions existent. Venez rencontrer CORAPLIS",
       "url": "https://openagenda.com/francetravail/events/vous-avez-des-difficultes-en-langue-francaise-des-solutions-existent-venez-rencontrer-coraplis-3255304",
       "departement": "79",
@@ -4688,7 +4688,7 @@
     },
     "url:https://openagenda.com/francetravail/events/ifria-ateliers-viens-fabriquer-des-aliments-visite-marie-surgeles": {
       "signature": "512a4b04ecf0a9c8fac05f5a9c1ddfe05429c28b2d0f87785c2395dccaf1e3a9",
-      "date_memorisation": "2026-11-30T18:26:24.666844",
+      "date_memorisation": "2026-12-01T08:34:47.010607",
       "titre": "IFRIA - ateliers Viens fabriquer des aliments - Visite Marie Surgelés",
       "url": "https://openagenda.com/francetravail/events/ifria-ateliers-viens-fabriquer-des-aliments-visite-marie-surgeles",
       "departement": "79",
@@ -4724,7 +4724,7 @@
     },
     "url:https://openagenda.com/francetravail/events/mes-droits-a-la-retraite-venez-rencontrer-la-carsat": {
       "signature": "b1e4f87a87139e792a630c41e683e96cb51e83c0c55bb4ca1da0250a7320688a",
-      "date_memorisation": "2026-11-30T18:26:24.666878",
+      "date_memorisation": "2026-12-01T08:34:47.010658",
       "titre": "MES DROITS A LA RETRAITE : VENEZ RENCONTRER LA CARSAT",
       "url": "https://openagenda.com/francetravail/events/mes-droits-a-la-retraite-venez-rencontrer-la-carsat",
       "departement": "79",
@@ -4760,7 +4760,7 @@
     },
     "url:https://openagenda.com/francetravail/events/rencontre-afpa-4266716": {
       "signature": "3f34ecef7e712c9157144599f140d23eb315d1915bde01d451ba1955abf11fa3",
-      "date_memorisation": "2026-11-30T18:26:24.666904",
+      "date_memorisation": "2026-12-01T08:34:47.010697",
       "titre": "RENCONTRE AFPA",
       "url": "https://openagenda.com/francetravail/events/rencontre-afpa-4266716",
       "departement": "87",
@@ -4796,7 +4796,7 @@
     },
     "url:https://openagenda.com/francetravail/events/rencontre-afpa-9495083": {
       "signature": "3198b0776b96b85fdca17aad8e45ee3b17374f6f879e9288c5e1c1209adad09f",
-      "date_memorisation": "2026-11-30T18:26:24.666931",
+      "date_memorisation": "2026-12-01T08:34:47.010735",
       "titre": "RENCONTRE AFPA",
       "url": "https://openagenda.com/francetravail/events/rencontre-afpa-9495083",
       "departement": "87",
@@ -4832,7 +4832,7 @@
     },
     "url:https://openagenda.com/francetravail/events/rencontre-afpa-3468768": {
       "signature": "a53bd98e77fb7929cd2d9690a320fac4764460dffeb4019def3884248782777a",
-      "date_memorisation": "2026-11-30T18:26:24.666954",
+      "date_memorisation": "2026-12-01T08:34:47.010772",
       "titre": "RENCONTRE AFPA",
       "url": "https://openagenda.com/francetravail/events/rencontre-afpa-3468768",
       "departement": "87",
@@ -4868,7 +4868,7 @@
     },
     "url:https://openagenda.com/francetravail/events/rencontre-afpa-1875732": {
       "signature": "dc420b073ef41a938efa88052883b67e3f93947bd7dff245f3880845432c243c",
-      "date_memorisation": "2026-11-30T18:26:24.666979",
+      "date_memorisation": "2026-12-01T08:34:47.010807",
       "titre": "RENCONTRE AFPA",
       "url": "https://openagenda.com/francetravail/events/rencontre-afpa-1875732",
       "departement": "87",
@@ -4904,7 +4904,7 @@
     },
     "url:https://openagenda.com/francetravail/events/rencontre-afpa-2430306": {
       "signature": "410357aa04283ae9bf3edd20090b56b243dac643b9b13e5f2ecbf8b0c81ac5b7",
-      "date_memorisation": "2026-11-30T18:26:24.667003",
+      "date_memorisation": "2026-12-01T08:34:47.010844",
       "titre": "RENCONTRE AFPA",
       "url": "https://openagenda.com/francetravail/events/rencontre-afpa-2430306",
       "departement": "87",
@@ -4940,7 +4940,7 @@
     },
     "url:https://openagenda.com/francetravail/events/rencontre-avec-la-chambre-des-metiers-et-de-lartisanat-et-ladie-2280572": {
       "signature": "d31cd4526fbfc4574247534fb76d493e7472e8ca281544af85378edc1841baac",
-      "date_memorisation": "2026-11-30T18:26:24.667053",
+      "date_memorisation": "2026-12-01T08:34:47.010901",
       "titre": "Rencontre avec la Chambre des Métiers et de l'Artisanat et l'ADIE",
       "url": "https://openagenda.com/francetravail/events/rencontre-avec-la-chambre-des-metiers-et-de-lartisanat-et-ladie-2280572",
       "departement": "87",
@@ -5014,7 +5014,7 @@
     },
     "url:https://openagenda.com/francetravail/events/un-projet-de-creation-dentreprise-venez-rencontrer-france-activ": {
       "signature": "2cbc467e31fc2f2b5c2c0c4ddaaee28626cd7999de9ac2026c800468d7e6a0e6",
-      "date_memorisation": "2026-11-30T18:26:24.667094",
+      "date_memorisation": "2026-12-01T08:34:47.010952",
       "titre": "Un projet de création d'entreprise: venez rencontrer FRANCE ACTIV",
       "url": "https://openagenda.com/francetravail/events/un-projet-de-creation-dentreprise-venez-rencontrer-france-activ",
       "departement": "16",
@@ -5089,7 +5089,7 @@
     },
     "url:https://www.excelia-group.fr/evenements/portes-ouvertes-campus-de-la-rochelle-5-decembre-2026": {
       "signature": "17a49e4aa7466d5e064fca0d2a77195a4d606381100da3d0904600ca2ecbb3f9",
-      "date_memorisation": "2026-11-30T18:26:24.663941",
+      "date_memorisation": "2026-12-01T08:34:47.007112",
       "titre": "Portes Ouvertes - Campus de La Rochelle - 5 décembre 2026 | EXCELIA",
       "url": "https://www.excelia-group.fr/evenements/portes-ouvertes-campus-de-la-rochelle-5-decembre-2026",
       "departement": "17",
@@ -5126,7 +5126,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmi4afbvv95cuxnafgxwhh2bjbhtgh2y21pr3vwuhdqshbrwunfutzyowzgbu5srmtevlhwenuwejd2vndrumronezhuxj6vjy2b2dyetf4de1usfbxvuq0uudhvkptuudpq1rrx0hfn19jmzddb1u3mnd6utr3dujvv3bfzurwaei2nve4x2vkzurutfvbd2dsczbicurwn3fym2cyekhwagr5swvzbeytrvhkug5fywhunuzsdtffaunod0zmbenuxznzsur1yudqugt2dhhyoevyy0dta0q3qjhmbejsls00aa": {
       "signature": "03a81563d518cb1901a5200eceaceeeaad9334096c0f9a595bb9a8942f7483dd",
-      "date_memorisation": "2026-11-30T18:26:24.664325",
+      "date_memorisation": "2026-12-01T08:34:47.007680",
       "titre": "Job dating à Felletin : 20 entreprises et 30 offres d'emploi pour plus de 100 candidats - La Montagne",
       "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxNaFgxWHh2bjBhTGh2Y21PR3VWUHdQSHBrWUNFUTZyOWZGbU5sRmtEVlhwenUwejd2VndRUmRoNEZhUXJ6VjY2b2dyeTF4dE1USFBxVUQ0UUdhVkpTUUdpQ1RrX0hfN19JMzdDb1U3Mnd6UTR3dUJvV3BfZURWaEI2NVE4X2VkZURUTFVBd2dsczBIcURwN3FYM2cyekhwaGR5SWVZbEYtRVhkUG5fYWhUNUZsdTFfaUNod0ZmbENUXzNzSUR1YUdqUGt2dHhYOEVYY0dta0Q3QjhMbEJsLS00aA?oc=5",
       "departement": "23",
