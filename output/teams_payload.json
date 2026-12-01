@@ -18,7 +18,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "01/12/2026 13:58",
+            "text": "01/12/2026 14:36",
             "isSubtle": true,
             "spacing": "None"
           },
@@ -27,7 +27,7 @@
             "facts": [
               {
                 "title": "Nouveaux pertinents",
-                "value": "0"
+                "value": "1"
               },
               {
                 "title": "Promus pertinents",
@@ -35,7 +35,7 @@
               },
               {
                 "title": "Nouveaux 2027 à vérifier",
-                "value": "1"
+                "value": "0"
               },
               {
                 "title": "Évolutions utiles",
@@ -47,7 +47,7 @@
               },
               {
                 "title": "À vérifier actuels",
-                "value": "14"
+                "value": "7"
               },
               {
                 "title": "Tâches terminées",
@@ -67,14 +67,14 @@
           },
           {
             "type": "TextBlock",
-            "text": "Limoges I Salons & forums 26/27 I Rencontrez l’Université de Limoges, Parc des Expo, Limoges - Unidivers",
+            "text": "Tennis de table et job dating : quand le sport se met au service de l’emploi",
             "weight": "Bolder",
             "wrap": true,
             "spacing": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "**2027 À VÉRIFIER** · dép. 87 · score 47 · 2027 MOYENNE · date non précisée · Unidivers",
+            "text": "**NOUVEAU PERTINENT** · dép. 86 · score 40 · date non précisée · lanouvellerepublique.fr",
             "wrap": true,
             "spacing": "None"
           },
@@ -84,7 +84,7 @@
               {
                 "type": "Action.OpenUrl",
                 "title": "Ouvrir la source",
-                "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNSjJSbUZGRXdvUEpKMUZPYmxVTE9QLVVOYXlyU2MyNlFRVGxPT1BIUlE4R0JlTmE5SGZSZzRfc015aVhCd2JNRFg5WW9RTXd2OXcxZXBXV0pWc1RFRE5haExlUk9kUUstMnhqUlR3UTFRSGFsVE50dUhRSEp4YVREVkM2eElLTTBpQlBkSVFveTZ5MmllVWZYNjktYXMwNW1ScENQWE9KQy12OHNvR0JsaWYtcDVSTDFoVHFqVVV4aURReGVNZ0RtcHlLSnZUNE50OFF3?oc=5"
+                "url": "https://www.lanouvellerepublique.fr/chatellerault/tennis-de-table-et-job-dating-quand-le-sport-se-met-au-service-de-l-emploi-1773412543"
               }
             ],
             "spacing": "None"
@@ -97,28 +97,28 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Collecte RSS · 11.0s — 2583 résultats, 0 erreurs",
+            "text": "✅ T01 — Collecte RSS · 8.0s — 2846 résultats, 0 erreurs",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Collecte sources externes · 198.0s — 387 résultats externes",
+            "text": "✅ T01 — Collecte sources externes · 161.0s — 376 résultats externes",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Dédoublonnage — 183 résultats conservés après traitement",
+            "text": "✅ T01 — Dédoublonnage · 1.0s — 179 résultats conservés après traitement",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Scoring / qualification — 11 pertinents / 168 à vérifier / 4 non pertinents",
+            "text": "✅ T01 — Scoring / qualification — 10 pertinents / 165 à vérifier / 4 non pertinents",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -132,7 +132,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Analyse IA · 1576.0s — 179 candidats traités",
+            "text": "✅ T01 — Analyse IA · 416.0s — 175 candidats traités",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -160,7 +160,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Synchronisation Excel — Classeur Excel mis à jour",
+            "text": "✅ T01 — Synchronisation Excel · 1.0s — Classeur Excel mis à jour",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -187,31 +187,31 @@
           },
           {
             "type": "TextBlock",
-            "text": "job dating — 158 uniques · 0 pertinents · 13 à vérifier",
+            "text": "job dating — 155 uniques · 1 pertinents · 4 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "enseignement supérieur — 7 uniques · 0 pertinents · 3 à vérifier",
+            "text": "forum emploi — 35 uniques · 0 pertinents · 1 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "forum emploi — 32 uniques · 0 pertinents · 1 à vérifier",
+            "text": "source:site_officiel — 21 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "source:site_officiel — 23 uniques · 0 pertinents · 0 à vérifier",
+            "text": "salon formation — 6 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "forum recrutement — 2 uniques · 0 pertinents · 0 à vérifier",
+            "text": "alumni — 1 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
@@ -224,7 +224,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "IA : 14 appels · 0 mémoire · 0 non analysés · quota bloqué : NON · modèle : gemini-3.1-flash-lite → gemini-3.8-flash · seuil : 0 · max : 3.1 illimité / 3.8 max 5",
+            "text": "IA : 7 appels · 0 mémoire · 0 non analysés · quota bloqué : NON · modèle : gemini-3.1-flash-lite → gemini-3.8-flash · seuil : 0 · max : 3.1 illimité / 3.8 max 5",
             "isSubtle": true,
             "wrap": true,
             "spacing": "Medium"
