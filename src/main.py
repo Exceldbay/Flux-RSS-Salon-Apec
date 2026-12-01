@@ -41,6 +41,12 @@ from ia import (analyser_resultat_31, analyser_resultat_31_tour2, analyser_resul
 from sources_externes import collecter_sources_externes
 from teams import construire_resume_teams, envoyer_teams, sauvegarder_payload
 
+# Horodatage temps réel : chaque ligne du journal commence par l'heure, et
+# chaque requête HTTP (pages, OpenAgenda, Bing, décodeur…) est journalisée.
+import journal
+journal.installer_horodatage()
+journal.installer_journal_http()
+
 # Teams : envoi privé uniquement via TEAMS_PRIVATE_WEBHOOK_URL.
 # Le webhook est fourni par un workflow Microsoft Teams/Power Automate
 # configuré pour publier dans la conversation privée de son propriétaire.
@@ -121,9 +127,8 @@ MAX_IA_38 = int(os.getenv("MAX_GEMINI_38_ANALYSES", "3"))
 IA_TEST_MODE = os.getenv("IA_TEST_MODE", "false").lower() == "true"
 IA_TEST_MAX_CANDIDATS = int(os.getenv("IA_TEST_MAX_CANDIDATS", "5"))
 IA_TEST_NO_PERSIST = os.getenv("IA_TEST_NO_PERSIST", "false").lower() == "true"
-IA_RULES_VERSION = "2026-12-01-v53-disjoncteur-totalement-supprime-3x31-plus1x38"
+IA_RULES_VERSION = "2026-12-01-v54-horodatage-sans-arret-sur-erreurs-3x31-plus1x38"
 GEMINI_SCORE_MIN = int(os.getenv("SEUIL_GEMINI", "0"))  # V36 : pas de seuil bloquant par défaut
-MAX_ERREURS_IA_CONSECUTIVES = int(os.getenv("MAX_ERREURS_IA_CONSECUTIVES", "3"))  # disjoncteur service
 # V49 : budget local de sécurité inférieur au quota gratuit Gemini 3.1.
 # 450 appels/jour laisse une marge de 50 appels sur une limite annoncée de 500.
 GEMINI_31_BUDGET_JOUR = int(os.getenv("GEMINI_31_BUDGET_JOUR", "450"))
@@ -395,11 +400,11 @@ def court(texte, n=70):
 # VERSION ET MÉMOIRE DES DÉCISIONS IA
 # ============================================================
 
-VERSION_PROGRAMME = "2026-12-01-v53-disjoncteur-totalement-supprime-3x31-plus1x38"
+VERSION_PROGRAMME = "2026-12-01-v54-horodatage-sans-arret-sur-erreurs-3x31-plus1x38"
 
 # À changer quand le prompt de ia.py ou les règles de décision évoluent :
 # toutes les décisions mémorisées avec une autre version sont ignorées.
-REGLES_VERSION = "2026-12-01-v53-disjoncteur-totalement-supprime-3x31-plus1x38"
+REGLES_VERSION = "2026-12-01-v54-horodatage-sans-arret-sur-erreurs-3x31-plus1x38"
 
 # Durée (jours) pendant laquelle une décision mémorisée est réutilisée.
 MEMOIRE_VALIDITE_JOURS = {
@@ -448,7 +453,9 @@ def memoire_valide(entree):
     """Vrai si la décision mémorisée peut être réutilisée sans appeler l'IA."""
     if not entree:
         return False
-    if entree.get("version_regles") != REGLES_VERSION:
+    # Les décisions mémorisées en V53 restent valides en V54 (prompts IA
+    # inchangés) : sinon tout serait ré-analysé et le quota serait consommé.
+    if not str(entree.get("version_regles", "")).startswith(("2026-12-01-v53", "2026-12-01-v54")):
         return False
 
     decision = entree.get("decision_ia", "")
@@ -1417,6 +1424,24 @@ def rechercher_google_news(requete):
 # COLLECTE PARALLÈLE
 # ============================================================
 
+def _rechercher_chronometre(requete):
+    """Exécute une requête RSS et mesure sa durée."""
+    debut = time.time()
+    resultat = rechercher_google_news(requete)
+    return resultat, time.time() - debut
+
+
+def _libelle_requete(requete):
+    lieu = requete.get("lieu") or ""
+    complement = requete.get("complement") or ""
+    return (
+        f"dép {requete.get('departement', '?')} | {requete.get('annee', '?')} | "
+        f"\"{requete.get('mot_cle', '')}\""
+        + (f" {lieu}" if lieu else "")
+        + (f" +{complement}" if complement else "")
+    )
+
+
 def collecter(requetes):
     resultats = []
     erreurs = 0
@@ -1435,25 +1460,36 @@ def collecter(requetes):
 
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
         futures = {
-            executor.submit(rechercher_google_news, requete): requete
+            executor.submit(_rechercher_chronometre, requete): requete
             for requete in requetes
         }
 
         for future in as_completed(futures):
             termine += 1
 
+            requete_en_cours = futures[future]
+            libelle = _libelle_requete(requete_en_cours)
+
             try:
-                resultat = future.result()
+                resultat, duree_requete = future.result()
 
                 if resultat["ok"]:
                     if resultat["resultats"]:
                         requetes_avec_resultats += 1
                     resultats.extend(resultat["resultats"])
+                    if os.getenv("LOG_REQUETES_RSS", "1") != "0":
+                        print(
+                            f"RSS {termine}/{total} | {libelle} | "
+                            f"{len(resultat['resultats'])} résultat(s) | "
+                            f"{duree_requete:.1f} s"
+                        )
                 else:
                     erreurs += 1
+                    print(f"RSS {termine}/{total} | {libelle} | ✗ échec | {duree_requete:.1f} s")
 
-            except Exception:
+            except Exception as exc:
                 erreurs += 1
+                print(f"RSS {termine}/{total} | {libelle} | ✗ erreur {type(exc).__name__}")
 
             if termine % 20 == 0 or termine == total:
                 print(
@@ -3663,13 +3699,6 @@ def _bloquer_quota_31(quota, raison):
     _sauvegarder_quota_gemini(quota)
 
 
-# V53 : ancien disjoncteur de run supprimé.
-    """Arrêt temporaire du run courant sans bloquer le quota journalier."""
-    # Important : un 503/timeout/autre ne doit jamais être enregistré comme
-    # quota journalier bloqué. Le compteur d'appels reste néanmoins conservé.
-    return
-
-
 def _erreur_ia_est_quota(resultat):
     """Détecte un quota Gemini même si le champ erreur_ia_type n'est pas renseigné."""
     texte = " ".join(
@@ -3873,7 +3902,6 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     ia_resultats = list(geo_preexclus) + list(geo_reutilises_bdd) + list(reutilises_bdd) + list(memorises)
     quota_local = _charger_quota_gemini()
     quota_bloque = bool(quota_local.get("quota_bloque"))
-    erreurs_consecutives = 0
     appels_31 = appels_38 = 0
     erreurs_429 = erreurs_503 = erreurs_ia_autres = 0
     candidats_non_analyses_quota = 0
@@ -3905,8 +3933,24 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     def appel_avec_cooldown(fn, args, cooldown, dernier):
         if dernier:
             attente = cooldown - (time.time() - dernier)
-            if attente > 0: time.sleep(attente)
+            if attente > 0:
+                print(f"⏳ Cooldown {attente:.0f} s — prochaine requête Gemini à {journal.heure_plus(attente)}", flush=True)
+                time.sleep(attente)
+        debut_appel = time.time()
+        print(f"▶ Requête Gemini envoyée ({fn.__name__})", flush=True)
         resultat = fn(*args)
+        decision = ""
+        if isinstance(resultat, dict):
+            decision = next(
+                (str(v) for k, v in resultat.items()
+                 if k.startswith("decision_ia") and v),
+                "",
+            )
+        print(
+            f"◀ Réponse Gemini reçue en {journal.duree(time.time() - debut_appel)}"
+            + (f" → {decision}" if decision else ""),
+            flush=True,
+        )
         return resultat, time.time()
 
     # PHASE 1 — 3.1 TOUR 1
@@ -3947,19 +3991,6 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
                 erreurs_503 += 1
             else:
                 erreurs_ia_autres += 1
-            erreurs_consecutives += 1
-        else:
-            erreurs_consecutives = 0
-        if erreurs_consecutives >= MAX_ERREURS_IA_CONSECUTIVES:
-            # Disjoncteur de service : arrêt du run, mais pas de blocage du quota journalier.
-            # V53 : ancien disjoncteur de run supprimé.
-            quota_bloque = True
-            candidats_non_analyses_quota += max(0, len(a_traiter) - i)
-            print(
-                f"🛑 V49 — disjoncteur Gemini 3.1 après {erreurs_consecutives} échecs consécutifs. "
-                f"Candidats non analysés : {candidats_non_analyses_quota}"
-            )
-            break
         t1_ok.append(r)
 
     # Le candidat ayant déclenché un 429 / budget ne doit pas être présenté
@@ -3970,7 +4001,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         _marquer_cascade_indisponible(
             non_analyses,
             "Gemini 3.1 indisponible : quota/budget bloqué. Le candidat sera retenté lors d'un prochain run.",
-            "HTTP_429_QUOTA" if quota_local.get("source_blocage") == "HTTP_429_QUOTA" else "DISJONCTEUR_QUOTA_SERVICE"
+            "HTTP_429_QUOTA" if quota_local.get("source_blocage") == "HTTP_429_QUOTA" else "BUDGET_LOCAL_QUOTA"
         )
         ia_resultats.extend(non_analyses)
 
@@ -3985,7 +4016,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
                 _marquer_cascade_indisponible(
                     t1_ok[i-1:],
                     "Gemini 3.1 indisponible : budget quotidien atteint avant la contre-analyse.",
-                    "DISJONCTEUR_QUOTA_SERVICE"
+                    "BUDGET_LOCAL_QUOTA"
                 )
                 ia_resultats.extend(t1_ok[i-1:])
                 break
@@ -4013,21 +4044,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
                     erreurs_503 += 1
                 else:
                     erreurs_ia_autres += 1
-                erreurs_consecutives += 1
-            else:
-                erreurs_consecutives = 0
             t2_ok.append(r)
-            if erreurs_consecutives >= MAX_ERREURS_IA_CONSECUTIVES:
-                # Disjoncteur de service : arrêt du run, sans bloquer le quota du jour.
-                # V53 : ancien disjoncteur de run supprimé.
-                quota_bloque = True
-                _marquer_cascade_indisponible(
-                    t1_ok[i:],
-                    "Gemini 3.1 indisponible : disjoncteur déclenché pendant le tour 2.",
-                    "DISJONCTEUR_QUOTA_SERVICE"
-                )
-                ia_resultats.extend(t1_ok[i:])
-                break
 
     # PHASE 3 — 3.1 TOUR 3 : tranche
     t3_ok = []
@@ -4040,7 +4057,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
                 _marquer_cascade_indisponible(
                     t2_ok[i-1:],
                     "Gemini 3.1 indisponible : budget quotidien atteint avant l'arbitrage T3.",
-                    "DISJONCTEUR_QUOTA_SERVICE"
+                    "BUDGET_LOCAL_QUOTA"
                 )
                 ia_resultats.extend(t2_ok[i-1:])
                 break
@@ -4071,9 +4088,6 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
                     erreurs_ia_autres += 1
                 decision = r.get("decision_ia_1", "A_VERIFIER")
                 r["raison_ia_31_t3"] = r.get("raison_ia", "Tour 3 indisponible : décision Tour 1 conservée.")
-                erreurs_consecutives += 1
-            else:
-                erreurs_consecutives = 0
             r["decision_ia"] = decision
             r["confiance_ia"] = analyse.get("confiance_ia_31_t3", r.get("confiance_ia_1", 0))
             r["raison_ia"] = analyse.get("raison_ia_31_t3", r.get("raison_ia_1", ""))
@@ -4086,17 +4100,6 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
             classer_statut_final(r, r["decision_ia"])
             appliquer_grille_decision_apec_v44(r)
             t3_ok.append(r)
-            if erreurs_consecutives >= MAX_ERREURS_IA_CONSECUTIVES:
-                # Disjoncteur de service : arrêt du run, sans bloquer le quota du jour.
-                # V53 : ancien disjoncteur de run supprimé.
-                quota_bloque = True
-                _marquer_cascade_indisponible(
-                    t2_ok[i:],
-                    "Gemini 3.1 indisponible : disjoncteur déclenché pendant le tour 3.",
-                    "DISJONCTEUR_QUOTA_SERVICE"
-                )
-                ia_resultats.extend(t2_ok[i:])
-                break
 
     # Sélection intelligente : pertinence + incertitude + désaccord, pas score Python seul.
     def priorite_38(r):
@@ -4196,7 +4199,6 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     print(f"Top 3 sélectionné : {len(top_38)}")
     print(f"Réutilisations BDD : {len(reutilises_bdd)} | mémoire IA : {len(memorises)}")
     print(f"Pré-exclusions géographiques : {len(geo_preexclus)}")
-    # V53 : ancien disjoncteur de run supprimé.
     print(f"Quota journalier bloqué : {'OUI' if quota_local.get('quota_bloque') else 'NON'}")
     print(f"Quota local 3.1 : {quota_local.get('appels_31', 0)}/{GEMINI_31_BUDGET_JOUR} | source blocage : {quota_local.get('source_blocage', '') or '-'}")
     print(f"Erreurs Gemini : 429={erreurs_429} | 503={erreurs_503} | autres={erreurs_ia_autres}")
@@ -4212,7 +4214,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
                     break
         for d in diagnostics:
             print(f"   🔍 Diagnostic Gemini : {d}")
-    print(f"Candidats non analysés par disjoncteur : {candidats_non_analyses_quota}")
+    print(f"Candidats non analysés (quota / budget) : {candidats_non_analyses_quota}")
 
     global LAST_IA_STATS
     LAST_IA_STATS = {
