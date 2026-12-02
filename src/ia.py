@@ -1,4 +1,5 @@
 import os
+import os
 import json
 import re
 import unicodedata
@@ -9,12 +10,12 @@ import time
 MODEL_31 = os.getenv("GEMINI_MODEL_31", "gemini-3.1-flash-lite")
 MODEL_38 = os.getenv("GEMINI_MODEL_38", "gemini-3.8-flash")
 MODEL = MODEL_31
-IA_PATCH_VERSION = "2026-12-01-v50-geographie-villes-cibles-corrigee"
+IA_PATCH_VERSION = "2026-12-02-v54-apec-metiers-openagenda-2027-top10"
 
 # Sécurité réseau :
 # - aucune requête Gemini ne doit pouvoir bloquer indéfiniment le workflow ;
 # - le 3.8 est volontairement plus court et utilise un niveau de réflexion LOW,
-#   car il ne fait qu'un arbitrage senior sur 3 dossiers ;
+#   car il fait un arbitrage senior sur 10 dossiers ;
 # - si le 3.8 dépasse son délai, l'analyse 3.1 T3 est conservée.
 GEMINI_TIMEOUT_31_MS = int(os.getenv("GEMINI_TIMEOUT_31_MS", "120000"))
 GEMINI_TIMEOUT_38_MS = int(os.getenv("GEMINI_TIMEOUT_38_MS", "90000"))
@@ -191,6 +192,14 @@ def preanalyser_geographie(resultat):
     }
 
 
+# V54 — référentiel compact des métiers cadres Apec utilisés pour la validation IA
+METIERS_APEC_REFERENTIEL = {"Acheteur","Acheteur industriel","Approvisionneur","Assistant RH","Assistant commercial","Auditeur externe","Auditeur interne","Avocat","BIM manager","Brand manager","Business analyst","Business developer","Business manager","Cadre de santé","Category manager","Chargé d'affaires","Chargé de communication","Chargé de conformité","Chargé de formation","Chargé de recrutement","Chargé de relation client","Chef de chantier","Chef des ventes","Commercial","Commercial export","Comptable","Conducteur de travaux","Conseiller en évolution professionnelle","Consultant en organisation","Consultant en recrutement","Consultant finance","Consultant logistique","Consultant SIRH","Contract manager","Contrôleur de gestion","Data Engineer","Data analyst","Data scientist","Directeur administratif et financier","Directeur commercial","Directeur de la communication","Directeur de la supply chain","Directeur des achats","Directeur des ressources humaines","Directeur des systèmes d'information","Directeur général","Directeur marketing","Développeur","Expert comptable","Fiscaliste","Formateur","Gestionnaire de paie","Généraliste RH","Ingénieur agroalimentaire","Ingénieur amélioration continue","Ingénieur d'affaires en informatique","Ingénieur d'études BTP","Ingénieur de production industrielle","Ingénieur en études et développement informatiques","Ingénieur génie civil","Ingénieur industrialisation","Ingénieur R&D","Manager commercial","Project management officer","Responsable HSE","Responsable R&D","Responsable RH","Responsable RSE","Responsable SIRH","Responsable commercial","Responsable de formation","Responsable de production industrielle","Responsable des achats","Responsable du recrutement","Responsable informatique","Responsable juridique","Responsable logistique","Responsable maintenance","Responsable marketing","Responsable qualité","Responsable sécurité informatique","Responsable trésorerie","Retail manager","Risk manager","Social media manager","Statisticien","Supply planner","Technico-commercial","Traffic manager","Trésorier d'entreprise","UX designer","Web analyst","Web designer","Webmaster","Yield manager","Actuaire","Analyste financier","Analyste SOC","Administrateur réseaux","Administrateur système","Architecte réseaux","Architecte système","Chief data officer","Responsable méthodes et industrialisation","Responsable ordonnancement et planification","Responsable gestion des stocks","Responsable d'exploitation transport","Affréteur","Agent de transport","Déclarant en douane"}
+METIERS_APEC_NORMALISES = {unicodedata.normalize("NFKD",m.lower()).encode("ascii","ignore").decode("ascii"):m for m in METIERS_APEC_REFERENTIEL}
+
+def _metiers_apec_detectes(texte):
+    n=unicodedata.normalize("NFKD",str(texte or "").lower()).encode("ascii","ignore").decode("ascii")
+    return sorted({lib for norm,lib in METIERS_APEC_NORMALISES.items() if norm and re.search(r"(?<![a-z0-9])"+re.escape(norm)+r"(?![a-z0-9])",n)})
+
 def _appel_modele(client, modele, prompt):
     """Appel Gemini avec délai maximal explicite.
 
@@ -214,12 +223,6 @@ def _appel_modele(client, modele, prompt):
             http_options=types.HttpOptions(timeout=timeout_ms),
         )
 
-    print(
-        f"   ▶ Gemini {modele} — envoi ({len(str(prompt))} caractères, "
-        f"délai max {timeout_ms // 1000} s)",
-        flush=True,
-    )
-
     try:
         response = client.models.generate_content(
             model=modele,
@@ -228,18 +231,12 @@ def _appel_modele(client, modele, prompt):
         )
     except Exception as exc:
         duree = round(time.time() - debut, 1)
-        print(f"   ✗ Gemini {modele} — échec après {duree} s : {type(exc).__name__}", flush=True)
         raise RuntimeError(
             f"{type(exc).__name__} après {duree}s "
             f"(timeout configuré={timeout_ms} ms) : {str(exc)[:700]}"
         ) from exc
 
     texte = (response.text or "").strip()
-    print(
-        f"   ◀ Gemini {modele} — réponse en {round(time.time() - debut, 1)} s "
-        f"({len(texte)} caractères)",
-        flush=True,
-    )
     if not texte:
         raise RuntimeError(
             f"Réponse Gemini vide après {round(time.time() - debut, 1)}s "
@@ -446,7 +443,12 @@ def analyser_resultat_31_tour3(resultat, t1, t2):
 
 
 def _prompt_38(resultat, dossier):
+    metiers = _metiers_apec_detectes(" ".join(str(resultat.get(k,"")) for k in ("titre","description","titre_page","description_page")))
+    oa = "openagenda.com" in str(resultat.get("url","")).lower() or "openagenda" in str(resultat.get("source","")).lower()
+    regles_v54 = f"""REGLES V54 : 2027 uniquement. Utilise uniquement les métiers cadres du référentiel Apec pour qualifier un métier. Métiers Apec détectés : {metiers}. OpenAgenda détecté : {oa}. Si OpenAgenda est la source, contrôle séparément date 2027, lieu, organisateur, public, entreprises/recrutement et description. Ne déduis jamais un métier ou un lieu absent des preuves."""
     return f"""
+{regles_v54}
+
 Tu es le responsable senior de veille Apec. Tu reçois un dossier déjà analysé trois fois par Gemini 3.1. Ton rôle est d'approfondir uniquement les trois meilleurs dossiers, de vérifier la solidité de la preuve et d'arbitrer.
 Ne fabrique aucune information. Ne remplace pas mécaniquement le T3.
 
