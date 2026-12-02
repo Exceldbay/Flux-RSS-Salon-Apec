@@ -41,12 +41,6 @@ from ia import (analyser_resultat_31, analyser_resultat_31_tour2, analyser_resul
 from sources_externes import collecter_sources_externes
 from teams import construire_resume_teams, envoyer_teams, sauvegarder_payload
 
-# Horodatage temps réel : chaque ligne du journal commence par l'heure, et
-# chaque requête HTTP (pages, OpenAgenda, Bing, décodeur…) est journalisée.
-import journal
-journal.installer_horodatage()
-journal.installer_journal_http()
-
 # Teams : envoi privé uniquement via TEAMS_PRIVATE_WEBHOOK_URL.
 # Le webhook est fourni par un workflow Microsoft Teams/Power Automate
 # configuré pour publier dans la conversation privée de son propriétaire.
@@ -123,11 +117,11 @@ TIMEOUT = 10
 MAX_RETRIES = 2
 COOLDOWN_31_SECONDS = int(os.getenv("GEMINI_31_COOLDOWN_SECONDS", "10"))
 COOLDOWN_38_SECONDS = int(os.getenv("GEMINI_38_COOLDOWN_SECONDS", "60"))
-MAX_IA_38 = int(os.getenv("MAX_GEMINI_38_ANALYSES", "3"))
+MAX_IA_38 = int(os.getenv("MAX_GEMINI_38_ANALYSES", "10"))
 IA_TEST_MODE = os.getenv("IA_TEST_MODE", "false").lower() == "true"
 IA_TEST_MAX_CANDIDATS = int(os.getenv("IA_TEST_MAX_CANDIDATS", "5"))
 IA_TEST_NO_PERSIST = os.getenv("IA_TEST_NO_PERSIST", "false").lower() == "true"
-IA_RULES_VERSION = "2026-12-01-v54-horodatage-sans-arret-sur-erreurs-3x31-plus1x38"
+IA_RULES_VERSION = "2026-12-02-v54-apec-metiers-openagenda-2027-top10-3x31-plus1x38"
 GEMINI_SCORE_MIN = int(os.getenv("SEUIL_GEMINI", "0"))  # V36 : pas de seuil bloquant par défaut
 # V49 : budget local de sécurité inférieur au quota gratuit Gemini 3.1.
 # 450 appels/jour laisse une marge de 50 appels sur une limite annoncée de 500.
@@ -137,7 +131,7 @@ GEMINI_QUOTA_USE_UTC = os.getenv("GEMINI_QUOTA_USE_UTC", "true").lower() == "tru
 DEPARTEMENTS_CIBLES = {"16", "17", "19", "23", "79", "86", "87"}
 
 # Gestion des années : 2027 est la priorité, 2025 et avant sont écartés.
-ANNEE_MIN = 2026          # toute information antérieure est retirée
+ANNEE_MIN = 2027          # V54 : uniquement 2027
 ANNEE_PRIORITAIRE = 2027  # recherchée plus largement et mise en avant
 BONUS_2027 = 12
 SEUIL_VERIF_2027 = 6      # seuil « À vérifier » assoupli pour 2027 (10 sinon)
@@ -154,7 +148,7 @@ SEUIL_SOURCE_OFFICIELLE = 1
 SIMILARITE_TITRE_DEDOUBLONNAGE = 0.94
 # Un article publié avant cette date, sans année 2026+ dans le texte, est
 # considéré comme portant sur une édition 2025 ou antérieure. Les articles de
-# décembre 2025 restent candidats : ils peuvent annoncer un événement 2026.
+# les publications antérieures restent candidates uniquement si elles annoncent explicitement un événement 2027.
 DATE_PUBLICATION_MIN = datetime(2025, 12, 1)
 
 
@@ -400,11 +394,11 @@ def court(texte, n=70):
 # VERSION ET MÉMOIRE DES DÉCISIONS IA
 # ============================================================
 
-VERSION_PROGRAMME = "2026-12-01-v54-horodatage-sans-arret-sur-erreurs-3x31-plus1x38"
+VERSION_PROGRAMME = "2026-12-02-v54-apec-metiers-openagenda-2027-top10"
 
 # À changer quand le prompt de ia.py ou les règles de décision évoluent :
 # toutes les décisions mémorisées avec une autre version sont ignorées.
-REGLES_VERSION = "2026-12-01-v54-horodatage-sans-arret-sur-erreurs-3x31-plus1x38"
+REGLES_VERSION = "2026-12-02-v54-apec-metiers-openagenda-2027-top10-3x31-plus1x38"
 
 # Durée (jours) pendant laquelle une décision mémorisée est réutilisée.
 MEMOIRE_VALIDITE_JOURS = {
@@ -453,9 +447,7 @@ def memoire_valide(entree):
     """Vrai si la décision mémorisée peut être réutilisée sans appeler l'IA."""
     if not entree:
         return False
-    # Les décisions mémorisées en V53 restent valides en V54 (prompts IA
-    # inchangés) : sinon tout serait ré-analysé et le quota serait consommé.
-    if not str(entree.get("version_regles", "")).startswith(("2026-12-01-v53", "2026-12-01-v54")):
+    if entree.get("version_regles") != REGLES_VERSION:
         return False
 
     decision = entree.get("decision_ia", "")
@@ -845,9 +837,9 @@ def contient_terme(texte, termes):
 
 
 def extraire_annees(texte):
-    """Années actuelles ou futures (2026 à 2028).
+    """Années actuelles ou futures (2027 uniquement).
 
-    - « 26/27 », « 2026-2027 », « 2026/27 » comptent pour les deux années ;
+    - les mentions 2027 sont retenues ; les années antérieures sont écartées ;
     - une période commençant avant 2025 (« 2023-2027 » : plan, contrat,
       programme pluriannuel) n'est pas une édition 2027 et est ignorée.
     """
@@ -1424,24 +1416,6 @@ def rechercher_google_news(requete):
 # COLLECTE PARALLÈLE
 # ============================================================
 
-def _rechercher_chronometre(requete):
-    """Exécute une requête RSS et mesure sa durée."""
-    debut = time.time()
-    resultat = rechercher_google_news(requete)
-    return resultat, time.time() - debut
-
-
-def _libelle_requete(requete):
-    lieu = requete.get("lieu") or ""
-    complement = requete.get("complement") or ""
-    return (
-        f"dép {requete.get('departement', '?')} | {requete.get('annee', '?')} | "
-        f"\"{requete.get('mot_cle', '')}\""
-        + (f" {lieu}" if lieu else "")
-        + (f" +{complement}" if complement else "")
-    )
-
-
 def collecter(requetes):
     resultats = []
     erreurs = 0
@@ -1460,36 +1434,25 @@ def collecter(requetes):
 
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
         futures = {
-            executor.submit(_rechercher_chronometre, requete): requete
+            executor.submit(rechercher_google_news, requete): requete
             for requete in requetes
         }
 
         for future in as_completed(futures):
             termine += 1
 
-            requete_en_cours = futures[future]
-            libelle = _libelle_requete(requete_en_cours)
-
             try:
-                resultat, duree_requete = future.result()
+                resultat = future.result()
 
                 if resultat["ok"]:
                     if resultat["resultats"]:
                         requetes_avec_resultats += 1
                     resultats.extend(resultat["resultats"])
-                    if os.getenv("LOG_REQUETES_RSS", "1") != "0":
-                        print(
-                            f"RSS {termine}/{total} | {libelle} | "
-                            f"{len(resultat['resultats'])} résultat(s) | "
-                            f"{duree_requete:.1f} s"
-                        )
                 else:
                     erreurs += 1
-                    print(f"RSS {termine}/{total} | {libelle} | ✗ échec | {duree_requete:.1f} s")
 
-            except Exception as exc:
+            except Exception:
                 erreurs += 1
-                print(f"RSS {termine}/{total} | {libelle} | ✗ erreur {type(exc).__name__}")
 
             if termine % 20 == 0 or termine == total:
                 print(
@@ -2011,7 +1974,7 @@ def cle_titre_evenement(titre):
     t = re.sub(r"[^a-z0-9àâäéèêëîïôöùûüç ]", " ", t)
     mots = [
         "le", "la", "les", "un", "une", "des", "de", "du", "et", "en",
-        "à", "a", "pour", "sur", "édition", "edition", "2026", "2027", "2028",
+        "à", "a", "pour", "sur", "édition", "edition", "2027",
     ]
     return " ".join(m for m in t.split() if m not in mots)
 
@@ -2148,6 +2111,62 @@ APEC_EXCLUSIONS_FORTES = [
     "concours administratifs", "metiers de l'education nationale",
     "métiers de l'éducation nationale",
 ]
+
+
+# ============================================================
+# V54 — RÉFÉRENTIEL DES MÉTIERS CADRES APEC
+# ============================================================
+# Détection stricte par intitulés Apec connus. Ce bloc ne fabrique jamais
+# un métier : il ne retient que des libellés présents dans le référentiel.
+METIERS_APEC_REFERENTIEL = {
+"Acheteur","Acheteur industriel","Acheteur projets","Acheteur public","Approvisionneur","Assistant RH","Assistant achats","Assistant commercial","Assistant de direction","Assistant juridique","Auditeur externe","Auditeur interne","Avocat","BIM manager","Brand manager","Business analyst","Business developer","Business manager","Cadre de santé","Cadre supérieur de santé","Category manager","Chargé d'affaires","Chargé d'affaires dans l'industrie","Chargé d'appels d'offres","Chargé d'intelligence économique","Chargé d'études marketing","Chargé de communication","Chargé de conformité","Chargé de formation","Chargé de recrutement","Chargé de relation client","Chargé de la qualité","Chargé de mission commerciale","Chef de chantier","Chef des ventes","Commercial","Commercial export","Comptable","Conducteur d'opérations","Conducteur de travaux","Conseiller en gestion de patrimoine","Conseiller en évolution professionnelle","Consultant en organisation","Consultant en recrutement","Consultant finance","Consultant logistique","Consultant SIRH","Contract manager","Contrôleur de gestion","Data Engineer","Data analyst","Data scientist","Directeur administratif et financier","Directeur commercial","Directeur commercial et marketing","Directeur comptable","Directeur de centre de profit","Directeur de la communication","Directeur de la relation clients","Directeur de la supply chain","Directeur des achats","Directeur des ressources humaines","Directeur des systèmes d'information","Directeur du développement commercial","Directeur général","Directeur marketing","Directeur de production industrielle","Directeur de projets informatiques","Développeur","Développeur foncier","Economiste de la construction","Expert comptable","Fiscaliste","Formateur","Gestionnaire administration des ventes","Gestionnaire CRM","Gestionnaire de paie","Gestionnaire de la supply chain","Gestionnaire de flux logistiques","Généraliste RH","Ingénieur agroalimentaire","Ingénieur amélioration continue","Ingénieur avant-vente","Ingénieur calcul et structure","Ingénieur chimiste","Ingénieur d'affaires en informatique","Ingénieur d'affaires en ingénierie","Ingénieur d'études BTP","Ingénieur d'études environnement","Ingénieur de maintenance informatique","Ingénieur de production industrielle","Ingénieur de production informatique","Ingénieur en biotechnologies","Ingénieur en efficacité énergétique","Ingénieur en maintenance industrielle","Ingénieur en études et développement informatiques","Ingénieur génie civil","Ingénieur génie électrique","Ingénieur généraliste","Ingénieur industrialisation","Ingénieur R&D","Manager commercial","Merchandiser","Métrologue","Notaire","Pharmacien","Planneur stratégique","Pricing analyst","Project management officer","Responsable HSE","Responsable MOA","Responsable R&D","Responsable RH","Responsable RSE","Responsable SIRH","Responsable administratif et financier","Responsable administration du personnel","Responsable commercial","Responsable commercial régional","Responsable comptable","Responsable de bureau d'études","Responsable de formation","Responsable de la gestion des carrières","Responsable de la relation clients","Responsable de production industrielle","Responsable des achats","Responsable du contrôle de gestion","Responsable du recrutement","Responsable informatique","Responsable juridique","Responsable logistique","Responsable maintenance","Responsable maintenance industrielle","Responsable marketing","Responsable marketing digital","Responsable méthodes et industrialisation","Responsable qualité","Responsable rémunérations","Responsable sécurité informatique","Responsable services généraux","Responsable trésorerie","Retail manager","Risk manager","Social media manager","Statisticien","Supply planner","Technico-commercial","Traffic manager","Trésorier d'entreprise","UX designer","Urbaniste","Web analyst","Web designer","Webmaster","Yield manager","Actuaire","Analyste financier","Analyste SOC","Administrateur réseaux","Administrateur système","Architecte réseaux","Architecte système","Architecte infrastructures","Chief data officer","Consultant PLM","Consultant Qualité","Consultant technique progiciel","Directeur QHSE","Directeur technique de production industrielle","Responsable ordonnancement et planification","Responsable gestion des stocks","Responsable préparation-réception-expédition","Responsable support technique","Responsable service après-vente","Responsable d'exploitation transport","Affréteur","Agent de transport","Déclarant en douane","Gestionnaire de flux logistiques","Cadre de santé","Infirmier coordinateur","Psychologue du travail","Responsable de magasin","Chef de caisses"
+}
+METIERS_APEC_NORMALISES = {normaliser(x): x for x in METIERS_APEC_REFERENTIEL}
+
+def analyser_metiers_apec(candidat):
+    texte = normaliser(" ".join(str(candidat.get(k, "")) for k in (
+        "titre","description","titre_page","description_page","extrait_page",
+        "organisateur_page","lieu_page","source","url"
+    )))
+    detectes=[]
+    for norm,libelle in METIERS_APEC_NORMALISES.items():
+        if norm and re.search(r"(?<![a-z0-9])"+re.escape(norm)+r"(?![a-z0-9])", texte):
+            detectes.append(libelle)
+    # plus fort : métier explicitement présent dans titre/objet de l'événement
+    texte_titre=normaliser(" ".join(str(candidat.get(k,"")) for k in ("titre","titre_page")))
+    titre_detectes=[m for m in detectes if re.search(r"(?<![a-z0-9])"+re.escape(normaliser(m))+r"(?![a-z0-9])",texte_titre)]
+    candidat["metiers_apec_detectes_v54"]=sorted(set(detectes))
+    candidat["metiers_apec_titre_v54"]=sorted(set(titre_detectes))
+    candidat["metier_apec_v54"]="OUI" if detectes else "NON"
+    candidat["metier_apec_fort_v54"]="OUI" if titre_detectes else "NON"
+    candidat["score_metier_apec_v54"]=min(30, 20*len(titre_detectes)+8*len(set(detectes)))
+    return candidat
+
+def analyser_openagenda_v54(candidat):
+    texte=normaliser(" ".join(str(candidat.get(k,"")) for k in (
+        "source","url","titre","titre_page","description","description_page",
+        "extrait_page","organisateur_page","lieu_page","adresse_page",
+        "date","date_debut","date_fin","organisateur","organizer","public","public_cible"
+    )))
+    est_oa="openagenda" in texte or "openagenda.com" in texte
+    candidat["openagenda_v54"]="OUI" if est_oa else "NON"
+    if not est_oa:
+        candidat["openagenda_preuve_v54"]=0; candidat["openagenda_signaux_v54"]=[]
+        return candidat
+    signaux=[]
+    for label,terms,pts in [
+        ("date",["2027"],20),
+        ("lieu",["adresse","rue","avenue","campus","université","universite","école","ecole"],15),
+        ("organisateur",["organisé par","organise par","organisateur","université","universite","école","ecole"],15),
+        ("recrutement",["recrutement","recruter","employeurs","recruteurs","job dating","forum entreprises"],20),
+        ("public cadre",["cadres","bac+3","bac+5","master","ingénieur","ingenieur","jeune diplômé","jeunes diplômés"],15),
+        ("entreprises",["entreprises","employeurs","recruteurs","relations entreprises"],10),
+        ("description",["programme","inscription","conférence","conference","table ronde","ateliers"],5),
+    ]:
+        if any(t in texte for t in terms): signaux.append(label)
+    candidat["openagenda_signaux_v54"]=signaux
+    candidat["openagenda_preuve_v54"]=min(100, sum({"date":20,"lieu":15,"organisateur":15,"recrutement":20,"public cadre":15,"entreprises":10,"description":5}[x] for x in set(signaux)))
+    return candidat
 
 def cadrer_apec_avant_ia(candidat):
     """Produit une lecture métier déterministe avant Gemini.
@@ -3699,6 +3718,13 @@ def _bloquer_quota_31(quota, raison):
     _sauvegarder_quota_gemini(quota)
 
 
+def _bloquer_disjoncteur_31(quota, raison):
+    """Arrêt temporaire du run courant sans bloquer le quota journalier."""
+    # Important : un 503/timeout/autre ne doit jamais être enregistré comme
+    # quota journalier bloqué. Le compteur d'appels reste néanmoins conservé.
+    return
+
+
 def _erreur_ia_est_quota(resultat):
     """Détecte un quota Gemini même si le champ erreur_ia_type n'est pas renseigné."""
     texte = " ".join(
@@ -3844,6 +3870,11 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     a_traiter = a_traiter_geo_ok
     geo_preexclus.extend(geo_preexclus_apres_enrichissement)
 
+    # V54 : lecture OpenAgenda + référentiel métiers cadres Apec.
+    for c in a_traiter:
+        analyser_openagenda_v54(c)
+        analyser_metiers_apec(c)
+
     for c in a_traiter:
         try: c.update(calculer_score(c))
         except Exception: pass
@@ -3862,7 +3893,20 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         for candidat in a_traiter:
             cadrer_apec_avant_ia(candidat)
 
-    # V44 : barrière anti-bruit AVANT toute consommation Gemini.
+    # V54 : filtre positif métiers Apec. Un événement sans métier explicite
+    # n'est pas supprimé automatiquement : il reste À vérifier si le cadrage
+    # Apec est autrement solide, afin de limiter les faux négatifs.
+    for c in a_traiter:
+        if c.get("metier_apec_fort_v54") == "OUI":
+            c["filtre_metier_apec_v54"] = "FORT"
+        elif c.get("metier_apec_v54") == "OUI":
+            c["filtre_metier_apec_v54"] = "POSITIF"
+        elif c.get("cadrage_apec_v43") == "POTENTIEL_APEC_FORT":
+            c["filtre_metier_apec_v54"] = "APEC_FORT_SANS_METIER_EXPLICITE"
+        else:
+            c["filtre_metier_apec_v54"] = "A_VERIFIER"
+
+    # V54 : barrière Apec renforcée AVANT toute consommation Gemini.
     candidats_avant_filtre_v44 = list(a_traiter)
     candidats_rejetes_v44 = [
         candidat for candidat in candidats_avant_filtre_v44
@@ -3902,6 +3946,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     ia_resultats = list(geo_preexclus) + list(geo_reutilises_bdd) + list(reutilises_bdd) + list(memorises)
     quota_local = _charger_quota_gemini()
     quota_bloque = bool(quota_local.get("quota_bloque"))
+    erreurs_consecutives = 0
     appels_31 = appels_38 = 0
     erreurs_429 = erreurs_503 = erreurs_ia_autres = 0
     candidats_non_analyses_quota = 0
@@ -3919,7 +3964,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         )
 
     print("\n========================================")
-    print("IA V31 — 3 TOURS 3.1 + TOP 3 EN 3.8")
+    print("IA V54 — 3 TOURS 3.1 + TOP 10 EN 3.8")
     print("========================================")
     print(f"Règles : {IA_RULES_VERSION}")
     print(f"Candidats dans le flux IA : {len(candidats) + len(geo_preexclus)}")
@@ -3933,24 +3978,8 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     def appel_avec_cooldown(fn, args, cooldown, dernier):
         if dernier:
             attente = cooldown - (time.time() - dernier)
-            if attente > 0:
-                print(f"⏳ Cooldown {attente:.0f} s — prochaine requête Gemini à {journal.heure_plus(attente)}", flush=True)
-                time.sleep(attente)
-        debut_appel = time.time()
-        print(f"▶ Requête Gemini envoyée ({fn.__name__})", flush=True)
+            if attente > 0: time.sleep(attente)
         resultat = fn(*args)
-        decision = ""
-        if isinstance(resultat, dict):
-            decision = next(
-                (str(v) for k, v in resultat.items()
-                 if k.startswith("decision_ia") and v),
-                "",
-            )
-        print(
-            f"◀ Réponse Gemini reçue en {journal.duree(time.time() - debut_appel)}"
-            + (f" → {decision}" if decision else ""),
-            flush=True,
-        )
         return resultat, time.time()
 
     # PHASE 1 — 3.1 TOUR 1
@@ -3991,6 +4020,10 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
                 erreurs_503 += 1
             else:
                 erreurs_ia_autres += 1
+            erreurs_consecutives += 1
+        else:
+            erreurs_consecutives = 0
+        t1_ok.append(r)
         t1_ok.append(r)
 
     # Le candidat ayant déclenché un 429 / budget ne doit pas être présenté
@@ -4001,7 +4034,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         _marquer_cascade_indisponible(
             non_analyses,
             "Gemini 3.1 indisponible : quota/budget bloqué. Le candidat sera retenté lors d'un prochain run.",
-            "HTTP_429_QUOTA" if quota_local.get("source_blocage") == "HTTP_429_QUOTA" else "BUDGET_LOCAL_QUOTA"
+            "HTTP_429_QUOTA" if quota_local.get("source_blocage") == "HTTP_429_QUOTA" else "DISJONCTEUR_QUOTA_SERVICE"
         )
         ia_resultats.extend(non_analyses)
 
@@ -4016,7 +4049,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
                 _marquer_cascade_indisponible(
                     t1_ok[i-1:],
                     "Gemini 3.1 indisponible : budget quotidien atteint avant la contre-analyse.",
-                    "BUDGET_LOCAL_QUOTA"
+                    "DISJONCTEUR_QUOTA_SERVICE"
                 )
                 ia_resultats.extend(t1_ok[i-1:])
                 break
@@ -4044,7 +4077,11 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
                     erreurs_503 += 1
                 else:
                     erreurs_ia_autres += 1
+                erreurs_consecutives += 1
+            else:
+                erreurs_consecutives = 0
             t2_ok.append(r)
+
 
     # PHASE 3 — 3.1 TOUR 3 : tranche
     t3_ok = []
@@ -4057,7 +4094,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
                 _marquer_cascade_indisponible(
                     t2_ok[i-1:],
                     "Gemini 3.1 indisponible : budget quotidien atteint avant l'arbitrage T3.",
-                    "BUDGET_LOCAL_QUOTA"
+                    "DISJONCTEUR_QUOTA_SERVICE"
                 )
                 ia_resultats.extend(t2_ok[i-1:])
                 break
@@ -4088,6 +4125,9 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
                     erreurs_ia_autres += 1
                 decision = r.get("decision_ia_1", "A_VERIFIER")
                 r["raison_ia_31_t3"] = r.get("raison_ia", "Tour 3 indisponible : décision Tour 1 conservée.")
+                erreurs_consecutives += 1
+            else:
+                erreurs_consecutives = 0
             r["decision_ia"] = decision
             r["confiance_ia"] = analyse.get("confiance_ia_31_t3", r.get("confiance_ia_1", 0))
             r["raison_ia"] = analyse.get("raison_ia_31_t3", r.get("raison_ia_1", ""))
@@ -4101,6 +4141,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
             appliquer_grille_decision_apec_v44(r)
             t3_ok.append(r)
 
+
     # Sélection intelligente : pertinence + incertitude + désaccord, pas score Python seul.
     def priorite_38(r):
         d1 = r.get("decision_ia_1", ""); d2 = r.get("decision_ia_31_t2", ""); d3 = r.get("decision_ia_31_t3", r.get("decision_ia", ""))
@@ -4110,7 +4151,11 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         incert = max(0, 100-c3)
         fort = 20 if d3 == "PERTINENT" else (12 if d3 == "A_VERIFIER" else 0)
         p2027 = 15 if "FORTE" in str(r.get("priorite_2027", "")).upper() else 0
-        return (conflit + incert + fort + p2027, py, c3)
+        metier = int(r.get("score_metier_apec_v54", 0) or 0)
+        metier_fort = 25 if r.get("metier_apec_fort_v54") == "OUI" else (12 if r.get("metier_apec_v54") == "OUI" else 0)
+        oa = int(r.get("openagenda_preuve_v54", 0) or 0)
+        oa_bonus = 20 if r.get("openagenda_v54") == "OUI" else 0
+        return (conflit + incert + fort + p2027 + metier + metier_fort + oa + oa_bonus, py, c3)
 
     top_38 = [] if quota_bloque else sorted([r for r in t3_ok if r.get("ia_analyse") == "OUI"], key=priorite_38, reverse=True)[:MAX_IA_38]
 
@@ -4196,9 +4241,10 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
 
     print(f"\nAnalyses Gemini 3.1 : {appels_31} ({len(t3_ok)} candidats × 3 si complet)")
     print(f"Gemini 3.8 : {appels_38}/{MAX_IA_38}")
-    print(f"Top 3 sélectionné : {len(top_38)}")
+    print(f"Top 10 sélectionné : {len(top_38)}")
     print(f"Réutilisations BDD : {len(reutilises_bdd)} | mémoire IA : {len(memorises)}")
     print(f"Pré-exclusions géographiques : {len(geo_preexclus)}")
+    print(f"Blocage run 3.1 : {'OUI' if quota_bloque else 'NON'}")
     print(f"Quota journalier bloqué : {'OUI' if quota_local.get('quota_bloque') else 'NON'}")
     print(f"Quota local 3.1 : {quota_local.get('appels_31', 0)}/{GEMINI_31_BUDGET_JOUR} | source blocage : {quota_local.get('source_blocage', '') or '-'}")
     print(f"Erreurs Gemini : 429={erreurs_429} | 503={erreurs_503} | autres={erreurs_ia_autres}")
@@ -4214,7 +4260,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
                     break
         for d in diagnostics:
             print(f"   🔍 Diagnostic Gemini : {d}")
-    print(f"Candidats non analysés (quota / budget) : {candidats_non_analyses_quota}")
+    print(f"Candidats non analysés pour quota réel : {candidats_non_analyses_quota}")
 
     global LAST_IA_STATS
     LAST_IA_STATS = {
