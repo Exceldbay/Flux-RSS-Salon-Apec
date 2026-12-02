@@ -6,13 +6,14 @@ import unicodedata
 from google import genai
 from google.genai import errors as genai_errors, types
 import time
+import html as html_lib
 from pathlib import Path
 from urllib.request import Request, urlopen
 
 MODEL_31 = os.getenv("GEMINI_MODEL_31", "gemini-3.1-flash-lite")
 MODEL_38 = os.getenv("GEMINI_MODEL_38", "gemini-3.8-flash")
 MODEL = MODEL_31
-IA_PATCH_VERSION = "2026-12-02-v54-apec-metiers-openagenda-2027-top10"
+IA_PATCH_VERSION = "2026-12-02-v54.2-apec-fiches-metiers-openagenda-top10"
 
 # Sécurité réseau :
 # - aucune requête Gemini ne doit pouvoir bloquer indéfiniment le workflow ;
@@ -200,44 +201,153 @@ def preanalyser_geographie(resultat):
 # fiche les activités, profils, compétences, diplômes et évolutions.
 APEC_METIERS_URL = "https://www.apec.fr/tous-nos-metiers.html?t=all"
 APEC_METIERS_CACHE = Path(os.getenv("APEC_METIERS_CACHE", "data/apec_metiers_referentiel.json"))
-METIERS_APEC_REFERENTIEL = {"Acheteur","Acheteur industriel","Approvisionneur","Assistant RH","Assistant commercial","Auditeur externe","Auditeur interne","Avocat","BIM manager","Brand manager","Business analyst","Business developer","Business manager","Cadre de santé","Category manager","Chargé d'affaires","Chargé de communication","Chargé de conformité","Chargé de formation","Chargé de recrutement","Chargé de relation client","Chef de chantier","Chef des ventes","Commercial","Commercial export","Comptable","Conducteur de travaux","Conseiller en évolution professionnelle","Consultant en organisation","Consultant en recrutement","Consultant finance","Consultant logistique","Consultant SIRH","Contract manager","Contrôleur de gestion","Data Engineer","Data analyst","Data scientist","Directeur administratif et financier","Directeur commercial","Directeur de la communication","Directeur de la supply chain","Directeur des achats","Directeur des ressources humaines","Directeur des systèmes d'information","Directeur général","Directeur marketing","Développeur","Expert comptable","Fiscaliste","Formateur","Gestionnaire de paie","Généraliste RH","Ingénieur agroalimentaire","Ingénieur amélioration continue","Ingénieur d'affaires en informatique","Ingénieur d'études BTP","Ingénieur de production industrielle","Ingénieur en études et développement informatiques","Ingénieur génie civil","Ingénieur industrialisation","Ingénieur R&D","Manager commercial","Project management officer","Responsable HSE","Responsable R&D","Responsable RH","Responsable RSE","Responsable SIRH","Responsable commercial","Responsable de formation","Responsable de production industrielle","Responsable des achats","Responsable du recrutement","Responsable informatique","Responsable juridique","Responsable logistique","Responsable maintenance","Responsable marketing","Responsable qualité","Responsable sécurité informatique","Responsable trésorerie","Retail manager","Risk manager","Social media manager","Statisticien","Supply planner","Technico-commercial","Traffic manager","Trésorier d'entreprise","UX designer","Web analyst","Web designer","Webmaster","Yield manager","Actuaire","Analyste financier","Analyste SOC","Administrateur réseaux","Administrateur système","Architecte réseaux","Architecte système","Chief data officer","Responsable méthodes et industrialisation","Responsable ordonnancement et planification","Responsable gestion des stocks","Responsable d'exploitation transport","Affréteur","Agent de transport","Déclarant en douane"}
+APEC_FICHES_INDEX_CACHE = Path(os.getenv("APEC_FICHES_INDEX_CACHE", "data/apec_fiches_index.json"))
+APEC_FICHES_CONTEXT_CACHE = Path(os.getenv("APEC_FICHES_CONTEXT_CACHE", "data/apec_fiches_context.json"))
+APEC_FICHES_MAX_PAR_CANDIDAT = int(os.getenv("APEC_FICHES_MAX_PAR_CANDIDAT", "3"))
+
+# Secours local : sous-ensemble large de métiers connus, complété dynamiquement
+# depuis la page officielle Apec. Le référentiel dynamique est la source de vérité.
+METIERS_APEC_REFERENTIEL = {
+"Acheteur","Acheteur industriel","Acheteur projets","Acheteur public","Approvisionneur","Assistant RH","Assistant achats","Assistant commercial","Assistant de direction","Assistant juridique","Auditeur externe","Auditeur interne","Avocat","BIM manager","Brand manager","Business analyst","Business developer","Business manager","Cadre de santé","Cadre supérieur de santé","Category manager","Chargé d'affaires","Chargé d'affaires dans l'industrie","Chargé d'appels d'offres","Chargé d'intelligence économique","Chargé d'études marketing","Chargé de communication","Chargé de conformité","Chargé de formation","Chargé de recrutement","Chargé de relation client","Chargé de la qualité","Chargé de mission commerciale","Chef de chantier","Chef des ventes","Commercial","Commercial export","Comptable","Conducteur d'opérations","Conducteur de travaux","Conseiller en gestion de patrimoine","Conseiller en évolution professionnelle","Consultant en organisation","Consultant en recrutement","Consultant finance","Consultant logistique","Consultant SIRH","Contract manager","Contrôleur de gestion","Data Engineer","Data analyst","Data scientist","Directeur administratif et financier","Directeur commercial","Directeur commercial et marketing","Directeur comptable","Directeur de centre de profit","Directeur de la communication","Directeur de la relation clients","Directeur de la supply chain","Directeur des achats","Directeur des ressources humaines","Directeur des systèmes d'information","Directeur du développement commercial","Directeur général","Directeur marketing","Directeur de production industrielle","Directeur de projets informatiques","Développeur","Développeur foncier","Economiste de la construction","Expert comptable","Fiscaliste","Formateur","Gestionnaire administration des ventes","Gestionnaire CRM","Gestionnaire de paie","Gestionnaire de la supply chain","Gestionnaire de flux logistiques","Généraliste RH","Ingénieur agroalimentaire","Ingénieur amélioration continue","Ingénieur avant-vente","Ingénieur calcul et structure","Ingénieur chimiste","Ingénieur d'affaires en informatique","Ingénieur d'affaires en ingénierie","Ingénieur d'études BTP","Ingénieur d'études environnement","Ingénieur de maintenance informatique","Ingénieur de production industrielle","Ingénieur de production informatique","Ingénieur en biotechnologies","Ingénieur en efficacité énergétique","Ingénieur en maintenance industrielle","Ingénieur en études et développement informatiques","Ingénieur génie civil","Ingénieur génie électrique","Ingénieur généraliste","Ingénieur industrialisation","Ingénieur R&D","Manager commercial","Merchandiser","Métrologue","Notaire","Pharmacien","Planneur stratégique","Pricing analyst","Project management officer","Responsable HSE","Responsable MOA","Responsable R&D","Responsable RH","Responsable RSE","Responsable SIRH","Responsable administratif et financier","Responsable administration du personnel","Responsable commercial","Responsable commercial régional","Responsable comptable","Responsable de bureau d'études","Responsable de formation","Responsable de la gestion des carrières","Responsable de la relation clients","Responsable de production industrielle","Responsable des achats","Responsable du contrôle de gestion","Responsable du recrutement","Responsable informatique","Responsable juridique","Responsable logistique","Responsable maintenance","Responsable maintenance industrielle","Responsable marketing","Responsable marketing digital","Responsable méthodes et industrialisation","Responsable qualité","Responsable rémunérations","Responsable sécurité informatique","Responsable services généraux","Responsable trésorerie","Retail manager","Risk manager","Social media manager","Statisticien","Supply planner","Technico-commercial","Traffic manager","Trésorier d'entreprise","UX designer","Urbaniste","Web analyst","Web designer","Webmaster","Yield manager","Actuaire","Analyste financier","Analyste SOC","Administrateur réseaux","Administrateur système","Architecte réseaux","Architecte système","Architecte infrastructures","Chief data officer","Consultant PLM","Consultant Qualité","Consultant technique progiciel","Directeur QHSE","Directeur technique de production industrielle","Responsable ordonnancement et planification","Responsable gestion des stocks","Responsable préparation - réception - expédition","Responsable support technique","Responsable service après-vente","Responsable d'exploitation transport","Affréteur","Agent de transport","Déclarant en douane","Infirmier coordinateur","Psychologue du travail","Responsable de magasin","Chef de caisses"
+}
 
 def _normaliser_metier_apec(v):
     return unicodedata.normalize("NFKD", str(v or "").lower()).encode("ascii", "ignore").decode("ascii").strip()
 
-def charger_referentiel_apec():
-    """Charge les intitulés depuis la page officielle Apec, avec cache et secours local."""
-    metiers = set(METIERS_APEC_REFERENTIEL)
+def _charger_json_cache(path, default):
     try:
-        req = Request(APEC_METIERS_URL, headers={"User-Agent": "Mozilla/5.0 (compatible; Flux-RSS-Salon-Apec/54)"})
-        html = urlopen(req, timeout=20).read().decode("utf-8", "ignore")
-        # La page officielle expose les fiches sous la forme « Intitulé F/H ».
-        trouves = re.findall(r">\s*([^<>]{2,120}?)\s+F/H\s*<", html, flags=re.I)
-        for nom in trouves:
-            nom = re.sub(r"\s+", " ", nom).strip(" -–—")
-            if 2 <= len(nom) <= 120:
-                metiers.add(nom)
-        if len(metiers) >= 300:
-            try:
-                APEC_METIERS_CACHE.parent.mkdir(parents=True, exist_ok=True)
-                APEC_METIERS_CACHE.write_text(json.dumps(sorted(metiers), ensure_ascii=False, indent=2), encoding="utf-8")
-            except Exception:
-                pass
+        data=json.loads(path.read_text(encoding="utf-8"))
+        return data
     except Exception:
-        try:
-            cached = json.loads(APEC_METIERS_CACHE.read_text(encoding="utf-8"))
-            if isinstance(cached, list):
-                metiers.update(str(x) for x in cached if x)
-        except Exception:
-            pass
-    return sorted(metiers)
+        return default
 
-METIERS_APEC_REFERENTIEL = set(charger_referentiel_apec())
-METIERS_APEC_NORMALISES = {_normaliser_metier_apec(m): m for m in METIERS_APEC_REFERENTIEL}
+def _sauver_json_cache(path, data):
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        pass
+
+def charger_referentiel_apec():
+    """Charge les intitulés depuis la page officielle Apec.
+
+    La page Apec expose actuellement les fiches métiers cadres avec leurs liens.
+    On récupère les intitulés exacts et les URLs des fiches ; le cache permet de
+    continuer sans réseau lors des exécutions suivantes.
+    """
+    metiers=set(METIERS_APEC_REFERENTIEL)
+    index={}
+    try:
+        req=Request(APEC_METIERS_URL,headers={"User-Agent":"Mozilla/5.0 (compatible; Flux-RSS-Salon-Apec/54.2)"})
+        html=urlopen(req,timeout=20).read().decode("utf-8","ignore")
+        # Intitulés exacts + URL de fiche, ex. « Acheteur F/H ».
+        for href,label in re.findall(r'<a[^>]+href=["\\\']([^"\\\']+)["\\\'][^>]*>(.*?)</a>',html,flags=re.I|re.S):
+            texte=re.sub(r"<[^>]+>"," ",label)
+            texte=html_lib.unescape(re.sub(r"\s+"," ",texte)).strip()
+            m=re.match(r"^(.*?)\s+F/H$",texte,re.I)
+            if not m:
+                continue
+            nom=re.sub(r"\s+"," ",m.group(1)).strip(" -–—")
+            if not (2 <= len(nom) <= 120):
+                continue
+            url=href
+            if url.startswith("/"):
+                url="https://www.apec.fr"+url
+            elif not url.startswith("http"):
+                url="https://www.apec.fr/"+url.lstrip("/")
+            metiers.add(nom)
+            index[nom]=url
+        if len(metiers)>=300:
+            _sauver_json_cache(APEC_METIERS_CACHE,sorted(metiers))
+        if len(index)>=300:
+            _sauver_json_cache(APEC_FICHES_INDEX_CACHE,index)
+    except Exception:
+        cached=_charger_json_cache(APEC_METIERS_CACHE,[])
+        if isinstance(cached,list):
+            metiers.update(str(x) for x in cached if x)
+        cached_index=_charger_json_cache(APEC_FICHES_INDEX_CACHE,{})
+        if isinstance(cached_index,dict):
+            index.update({str(k):str(v) for k,v in cached_index.items() if k and v})
+    return sorted(metiers), index
+
+METIERS_APEC_REFERENTIEL, APEC_FICHES_INDEX = charger_referentiel_apec()
+METIERS_APEC_REFERENTIEL=set(METIERS_APEC_REFERENTIEL)
+METIERS_APEC_NORMALISES={_normaliser_metier_apec(m):m for m in METIERS_APEC_REFERENTIEL}
 
 def _metiers_apec_detectes(texte):
-    n=unicodedata.normalize("NFKD",str(texte or "").lower()).encode("ascii","ignore").decode("ascii")
+    n=_normaliser_metier_apec(texte)
     return sorted({lib for norm,lib in METIERS_APEC_NORMALISES.items() if norm and re.search(r"(?<![a-z0-9])"+re.escape(norm)+r"(?![a-z0-9])",n)})
+
+def charger_fiches_apec_pour_metiers(metiers):
+    """Récupère, seulement pour les métiers détectés, un extrait des fiches Apec.
+
+    Les fiches sont stockées en cache afin de ne pas re-télécharger les mêmes
+    pages à chaque run. L'extrait sert de preuve documentaire au raisonnement
+    Gemini ; il ne crée jamais de métier absent du référentiel Apec.
+    """
+    cache=_charger_json_cache(APEC_FICHES_CONTEXT_CACHE,{})
+    if not isinstance(cache,dict): cache={}
+    sorties=[]
+    for metier in list(dict.fromkeys(metiers))[:APEC_FICHES_MAX_PAR_CANDIDAT]:
+        url=APEC_FICHES_INDEX.get(metier)
+        if not url:
+            # tolérance aux variantes d'accents/casse
+            nm=_normaliser_metier_apec(metier)
+            url=next((u for k,u in APEC_FICHES_INDEX.items() if _normaliser_metier_apec(k)==nm),None)
+        if not url:
+            continue
+        cle=url
+        if cle in cache and cache[cle].get("texte"):
+            sorties.append(cache[cle]); continue
+        try:
+            req=Request(url,headers={"User-Agent":"Mozilla/5.0 (compatible; Flux-RSS-Salon-Apec/54.2)"})
+            raw=urlopen(req,timeout=15).read().decode("utf-8","ignore")
+            texte=re.sub(r"<script.*?</script>|<style.*?</style>"," ",raw,flags=re.I|re.S)
+            texte=html_lib.unescape(re.sub(r"<[^>]+>"," ",texte))
+            texte=re.sub(r"\s+"," ",texte).strip()
+            # Conserver le début + les zones structurantes de la fiche.
+            morceaux=[]
+            for motif in ("Missions et activités","Formation et expérience","Savoir-faire et compétences","Évolutions possibles"):
+                pos=texte.lower().find(motif.lower())
+                if pos>=0:
+                    morceaux.append(texte[pos:pos+1300])
+            extrait=" ".join(morceaux)[:4200] if morceaux else texte[:2500]
+            item={"metier":metier,"url":url,"texte":extrait,"date_cache":time.strftime("%Y-%m-%d")}
+            cache[cle]=item; sorties.append(item)
+        except Exception:
+            continue
+    _sauver_json_cache(APEC_FICHES_CONTEXT_CACHE,cache)
+    return sorties
+
+def analyser_pertinence_apec_v54(resultat):
+    """Calcule une pertinence Apec documentée avant Gemini.
+
+    La preuve métier vient uniquement du référentiel Apec ; la pertinence finale
+    combine cette preuve avec le public, la mission et, si disponible, la fiche
+    métier Apec correspondante et les données OpenAgenda.
+    """
+    metiers=_metiers_apec_detectes(" ".join(str(resultat.get(k,"")) for k in ("titre","description","titre_page","description_page","extrait_page")))
+    fiches=charger_fiches_apec_pour_metiers(metiers)
+    resultat["metiers_apec_detectes_v54"]=metiers
+    resultat["fiches_metiers_apec_v54"]=[{"metier":x.get("metier"),"url":x.get("url")} for x in fiches]
+    resultat["preuve_fiches_apec_v54"]="OUI" if fiches else "NON"
+    texte_titre=_normaliser_metier_apec(" ".join(str(resultat.get(k,"")) for k in ("titre","titre_page")))
+    titre_detectes=[m for m in metiers if re.search(r"(?<![a-z0-9])"+re.escape(_normaliser_metier_apec(m))+r"(?![a-z0-9])",texte_titre)]
+    resultat["metiers_apec_titre_v54"]=titre_detectes
+    resultat["metier_apec_v54"]="OUI" if metiers else "NON"
+    resultat["metier_apec_fort_v54"]="OUI" if titre_detectes else "NON"
+    public=len(resultat.get("apec_publics_detectes_v43",[]))
+    mission=len(resultat.get("apec_missions_detectees_v43",[]))
+    score=0; raisons=[]
+    if titre_detectes: score+=45; raisons.append("métier cadre Apec dans le titre")
+    elif metiers: score+=25; raisons.append("métier cadre Apec dans le contenu")
+    if fiches: score+=10; raisons.append("fiche métier Apec officielle récupérée")
+    if public: score+=min(20,10*public); raisons.append("public compatible Apec")
+    if mission: score+=min(20,10*mission); raisons.append("mission Apec détectée")
+    if resultat.get("openagenda_v54")=="OUI": score+=min(10,int(resultat.get("openagenda_preuve_v54",0) or 0)//10); raisons.append("preuve OpenAgenda")
+    resultat["pertinence_apec_v54"]=min(100,score)
+    resultat["raison_pertinence_apec_v54"]="; ".join(raisons) if raisons else "Aucune preuve Apec suffisamment explicite"
+    return resultat
 
 def _appel_modele(client, modele, prompt):
     """Appel Gemini avec délai maximal explicite.
@@ -352,6 +462,11 @@ Organisateur page : {resultat.get('organisateur_page','')}
 Preuve cible : {resultat.get('preuve_cible','')}
 Public détecté : {resultat.get('public_cible','')}
 Type événement : {resultat.get('type_evenement','')}
+Métiers Apec détectés : {resultat.get('metiers_apec_detectes_v54','')}
+Pertinence Apec calculée : {resultat.get('pertinence_apec_v54',0)}/100
+Preuve fiche(s) métier Apec : {resultat.get('preuve_fiches_apec_v54','NON')}
+Fiches métiers Apec : {resultat.get('fiches_metiers_apec_v54','')}
+OpenAgenda preuve : {resultat.get('openagenda_preuve_v54',0)}
 """
 
 
@@ -488,7 +603,7 @@ def _prompt_38(resultat, dossier):
     return f"""
 {regles_v54}
 
-Tu es le responsable senior de veille Apec. Tu reçois un dossier déjà analysé trois fois par Gemini 3.1. Ton rôle est d'approfondir uniquement les trois meilleurs dossiers, de vérifier la solidité de la preuve et d'arbitrer.
+Tu es le responsable senior de veille Apec. Tu reçois un dossier déjà analysé trois fois par Gemini 3.1. Ton rôle est d'approfondir uniquement les dix meilleurs dossiers, de vérifier la solidité de la preuve et d'arbitrer.
 Ne fabrique aucune information. Ne remplace pas mécaniquement le T3.
 
 DOSSIER ÉVÉNEMENT
