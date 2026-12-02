@@ -15,6 +15,24 @@ import os
 import unicodedata
 from html import unescape
 
+
+# ============================================================
+# CHRONOMETRE D'EXECUTION — VISIBILITE TEMPORELLE
+# ============================================================
+_CHRONO_DEBUT = time.perf_counter()
+
+def temps_ecoule():
+    """Retourne le temps écoulé depuis le chargement du script (HH:MM:SS.mmm)."""
+    secondes = max(0.0, time.perf_counter() - _CHRONO_DEBUT)
+    heures, reste = divmod(secondes, 3600)
+    minutes, secondes = divmod(reste, 60)
+    return f"{int(heures):02d}:{int(minutes):02d}:{secondes:06.3f}"
+
+def log_temps(message):
+    """Affiche un message horodaté avec le temps écoulé depuis le début."""
+    maintenant = datetime.now().strftime("%H:%M:%S")
+    print(f"⏱️ [{maintenant} | +{temps_ecoule()}] {message}", flush=True)
+
 # ============================================================
 # RAPPORT PDF UNIQUE PAR EXECUTION
 # ============================================================
@@ -121,7 +139,7 @@ MAX_IA_38 = int(os.getenv("MAX_GEMINI_38_ANALYSES", "10"))
 IA_TEST_MODE = os.getenv("IA_TEST_MODE", "false").lower() == "true"
 IA_TEST_MAX_CANDIDATS = int(os.getenv("IA_TEST_MAX_CANDIDATS", "5"))
 IA_TEST_NO_PERSIST = os.getenv("IA_TEST_NO_PERSIST", "false").lower() == "true"
-IA_RULES_VERSION = "2026-12-02-v54-apec-metiers-openagenda-2027-top10-3x31-plus1x38"
+IA_RULES_VERSION = "2026-12-02-v55-missions-apec-analyse-evenement-2027"
 GEMINI_SCORE_MIN = int(os.getenv("SEUIL_GEMINI", "0"))  # V36 : pas de seuil bloquant par défaut
 # V49 : budget local de sécurité inférieur au quota gratuit Gemini 3.1.
 # 450 appels/jour laisse une marge de 50 appels sur une limite annoncée de 500.
@@ -131,7 +149,8 @@ GEMINI_QUOTA_USE_UTC = os.getenv("GEMINI_QUOTA_USE_UTC", "true").lower() == "tru
 DEPARTEMENTS_CIBLES = {"16", "17", "19", "23", "79", "86", "87"}
 
 # Gestion des années : 2027 est la priorité, 2025 et avant sont écartés.
-ANNEE_MIN = 2027          # V54 : uniquement 2027
+ANNEE_MIN = 2027          # V54.4 : 2027 uniquement
+ANNEE_CIBLE = 2027
 ANNEE_PRIORITAIRE = 2027  # recherchée plus largement et mise en avant
 BONUS_2027 = 12
 SEUIL_VERIF_2027 = 6      # seuil « À vérifier » assoupli pour 2027 (10 sinon)
@@ -146,7 +165,7 @@ SEUIL_IA_MAX = 999
 SEUIL_AUTO_PERTINENT = 32        # score local suffisamment fort
 SEUIL_SOURCE_OFFICIELLE = 1
 SIMILARITE_TITRE_DEDOUBLONNAGE = 0.94
-# Un article publié avant cette date, sans année 2026+ dans le texte, est
+# Un article publié avant cette date, sans année 2027 dans le texte, est
 # considéré comme portant sur une édition 2025 ou antérieure. Les articles de
 # les publications antérieures restent candidates uniquement si elles annoncent explicitement un événement 2027.
 DATE_PUBLICATION_MIN = datetime(2025, 12, 1)
@@ -394,11 +413,11 @@ def court(texte, n=70):
 # VERSION ET MÉMOIRE DES DÉCISIONS IA
 # ============================================================
 
-VERSION_PROGRAMME = "2026-12-02-v54-apec-metiers-openagenda-2027-top10"
+VERSION_PROGRAMME = "2026-12-02-v55-missions-apec-analyse-evenement-2027"
 
 # À changer quand le prompt de ia.py ou les règles de décision évoluent :
 # toutes les décisions mémorisées avec une autre version sont ignorées.
-REGLES_VERSION = "2026-12-02-v54-apec-metiers-openagenda-2027-top10-3x31-plus1x38"
+REGLES_VERSION = "2026-12-02-v55-missions-apec-analyse-evenement-2027"
 
 # Durée (jours) pendant laquelle une décision mémorisée est réutilisée.
 MEMOIRE_VALIDITE_JOURS = {
@@ -1220,14 +1239,7 @@ def construire_requetes(departements):
 
         # Années demandées par la configuration, sans créer de nouvelles
         # familles de requêtes.
-        annees = sorted(
-            {
-                int(a)
-                for a in departements.get("annees", [])
-                if str(a).isdigit() and int(a) >= ANNEE_MIN
-            }
-            | {ANNEE_PRIORITAIRE}
-        )
+        annees = [ANNEE_CIBLE]
 
         for annee in annees:
             for famille, liste_requetes in (
@@ -2851,11 +2863,8 @@ def calculer_score(resultat):
     if est_2027:
         score += BONUS_2027
         raisons.append("2027 prioritaire")
-    elif "2028" in annees:
-        score += 6
-        raisons.append("2028 future")
-    elif "2026" in annees:
-        score += 2
+    elif any(a for a in annees if a != str(ANNEE_CIBLE)):
+        raisons.append("année hors périmètre 2027 détectée")
 
     # Date d'événement passée : beaucoup plus fiable qu'une simple année
     # trouvée dans le texte.
@@ -2951,12 +2960,7 @@ def calculer_score(resultat):
         "raison": raison,
         "motif": "Événement passé" if evenement_passe else "",
         "hors_periode": "OUI" if hors_periode or evenement_passe else "NON",
-        "periode": (
-            "2027 (prioritaire)" if est_2027
-            else "2028" if "2028" in annees
-            else "2026" if "2026" in annees
-            else "Année non détectée"
-        ),
+        "periode": "2027" if est_2027 else "HORS_2027",
         "details_score": " | ".join(raisons),
         "evenement_detecte": "OUI" if evenement else "NON",
         "preuve_evenement": "OUI" if preuve_event or event_dans_titre else "NON",
@@ -3012,7 +3016,7 @@ def extraire_evenements_sources_decouverte(sources):
         "career day", "career forum", "forum entreprises", "rencontres entreprises",
         "rencontre entreprises", "job dating", "forum alternance", "journée entreprises",
         "journée carrières", "semaine de l'emploi", "premier emploi", "alumni",
-        "portes ouvertes", "salon étudiant", "forum étudiant", "2027", "2028",
+        "portes ouvertes", "salon étudiant", "forum étudiant", "2027",
     }
     def worker(parent):
         url = _url_http(parent)
@@ -3256,7 +3260,7 @@ def filtrer_candidats_avant_scoring(resultats):
 
         # ============================================================
         # 6. DATE : UN ÉVÉNEMENT DONT LA DATE EST EXPLICITEMENT PASSÉE
-        #    EST ÉCARTÉ. Une simple année 2026 dans un titre ne suffit pas.
+        #    EST ÉCARTÉ. Une simple année ancienne dans un titre ne suffit pas.
         # ============================================================
         date_evt = parser_date_evenement(resultat.get("date_evenement_page", ""))
         if date_evt and date_evt.date() < datetime.now().date():
@@ -3388,6 +3392,19 @@ def traiter(resultats, memoire_globale=None):
             resultat["memoire_scoring"] = "NON"
             scores_recalcules += 1
 
+        # V54.4 : aucune édition 2026/2028/etc. ne doit sortir dans la veille.
+        # On conserve une page contenant 2026 uniquement si elle porte aussi une édition 2027,
+        # mais les informations historiques ne sont jamais restituées comme événement cible.
+        annees_detectees = set(re.findall(r"\b20\d{2}\b", " ".join(str(resultat.get(k, "")) for k in ("titre", "description", "titre_page", "description_page", "contenu_page"))))
+        date_evt = parser_date_evenement(resultat.get("date_evenement_page", ""))
+        annee_evt = str(date_evt.year) if date_evt else ""
+        annee_ref = str(resultat.get("annee_detectee", "") or resultat.get("annee_recherchee", ""))
+        contient_2027 = "2027" in annees_detectees or "2027" in annee_ref or annee_evt == "2027"
+        contient_autre_edition = any(a != "2027" for a in annees_detectees)
+        if annee_evt and annee_evt != "2027":
+            resultat["hors_periode"] = "OUI"
+        elif not contient_2027 and contient_autre_edition:
+            resultat["hors_periode"] = "OUI"
         if resultat.get("hors_periode") == "OUI":
             ecartes_hors_periode += 1
             continue
@@ -3408,7 +3425,7 @@ def traiter(resultats, memoire_globale=None):
         if str(ANNEE_PRIORITAIRE) in str(x.get("annee_detectee", ""))
     )
     print()
-    print(f"Résultats hors période (≤ {ANNEE_MIN - 1}) écartés : {ecartes_hors_periode}")
+    print(f"Résultats hors période (hors {ANNEE_CIBLE}) écartés : {ecartes_hors_periode}")
     print(f"Candidats mentionnant {ANNEE_PRIORITAIRE} : {nb_2027}")
     print(f"🧮 Mémoire scoring : {scores_reutilises} scores réutilisés / {len(resultats)}")
     print(f"🆕 Scorings Python réellement calculés : {scores_recalcules}")
@@ -3451,11 +3468,11 @@ def corriger_departement_par_ville(resultat):
 def normaliser_date_ia(date_ia):
     """Conserve uniquement une date événement explicite au format ISO.
 
-    Une simple année comme 2026 n'est pas une date d'événement et est donc
-    volontairement laissée vide.
+    Une simple année n'est pas une date d'événement et est donc volontairement
+    laissée vide. Seules les dates de l'année 2027 sont conservées.
     """
     valeur = str(date_ia or "").strip()
-    if re.fullmatch(r"20(?:25|26|27)-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])", valeur):
+    if re.fullmatch(r"2027-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])", valeur):
         return valeur
     return ""
 
@@ -4142,6 +4159,11 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
             r["raison_ia"] = analyse.get("raison_ia_31_t3", r.get("raison_ia_1", ""))
             r["modele_ia"] = MODEL_31 if 'MODEL_31' in globals() else "gemini-3.1-flash-lite"
             r["analyse_humaine"] = r.get("raison_ia_31_t3", "")
+            r["resume_evenement"] = r.get("resume_evenement", "")
+            r["comparaison_apec"] = r.get("comparaison_apec", "")
+            r["ce_que_apec_fait"] = r.get("ce_que_apec_fait", "")
+            r["ecarts_apec"] = r.get("ecarts_apec", "")
+            r["opportunite_apec"] = r.get("opportunite_apec", "")
             decision_coherente, motif_coherence = arbitrer_coherence_decision(r, r["decision_ia"])
             r["decision_ia_brute_31_t3"] = r["decision_ia"]
             r["decision_ia"] = decision_coherente
@@ -4205,6 +4227,18 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
             r["action_recommandee"] = analyse38.get("action_recommandee_38", r.get("action_recommandee_31_t3", ""))
             r["preuve_decisive_38"] = analyse38.get("preuve_decisive_38", "")
             r["apport_38"] = analyse38.get("apport_38", "")
+            r["resume_evenement"] = analyse38.get("resume_evenement_38", r.get("resume_evenement", ""))
+            r["informations_importantes"] = analyse38.get("informations_importantes_38", r.get("informations_importantes", {}))
+            r["comparaison_apec"] = analyse38.get("comparaison_apec_38", r.get("comparaison_apec", ""))
+            r["ce_que_apec_fait"] = analyse38.get("ce_que_apec_fait_38", r.get("ce_que_apec_fait", ""))
+            r["missions_apec_correspondantes"] = analyse38.get("missions_apec_correspondantes_38", r.get("missions_apec_correspondantes", ""))
+            r["niveau_correspondance_missions"] = analyse38.get("niveau_correspondance_missions_38", r.get("niveau_correspondance_missions", ""))
+            r["mission_apec_1_evolution"] = analyse38.get("mission_apec_1_evolution", r.get("mission_apec_1_evolution", ""))
+            r["mission_apec_2_recrutement"] = analyse38.get("mission_apec_2_recrutement", r.get("mission_apec_2_recrutement", ""))
+            r["mission_apec_3_eclairage"] = analyse38.get("mission_apec_3_eclairage", r.get("mission_apec_3_eclairage", ""))
+            r["mission_apec_correspondance"] = analyse38.get("mission_apec_correspondance", r.get("mission_apec_correspondance", ""))
+            r["ecarts_apec"] = analyse38.get("ecarts_apec_38", r.get("ecarts_apec", ""))
+            r["opportunite_apec"] = analyse38.get("opportunite_apec_38", r.get("opportunite_apec", ""))
             r["modele_ia"] = "gemini-3.1-flash-lite ×3 + gemini-3.8-flash"
             classer_statut_final(r, r["decision_ia"])
         else:
@@ -5474,9 +5508,13 @@ def generer_rapport_pdf_unique(
     ia_lignes = [header_row(["Candidat", "Décision", "Confiance", "Analyse / action"])]
     for c in list(ia_resultats or [])[:50]:
         analyse = (
-            "Preuve événement: " + valeur(c, "preuve_evenement_v42", "—")
-            + " | Sources secondaires: " + valeur(c, "nombre_sources_secondaires_v42", "0")
-            + " | " + valeur(c, "analyse_humaine", valeur(c, "raison", ""))
+            "RÉSUMÉ 2027: " + valeur(c, "resume_evenement", valeur(c, "analyse_humaine", valeur(c, "raison", "")))
+            + " | INFOS: " + str(c.get("informations_importantes", {}) or {})
+            + " | COMPARAISON APEC: " + valeur(c, "comparaison_apec", "—")
+            + " | CE QUE L'APEC FAIT: " + valeur(c, "ce_que_apec_fait", "—")
+            + " | ÉCARTS: " + valeur(c, "ecarts_apec", "—")
+            + " | OPPORTUNITÉ: " + valeur(c, "opportunite_apec", "—")
+            + " | PREUVE: " + valeur(c, "preuve_decisive_38", valeur(c, "preuve_decisive", "—"))
         )
         ia_lignes.append([
             cell(valeur(c, "titre", valeur(c, "title", "Sans titre"))),
@@ -5519,6 +5557,7 @@ def generer_rapport_pdf_unique(
 
 
 def main():
+    log_temps("Démarrage du pipeline")
     bdd_candidats = preparer_bdd_candidats()
     stats_historique_runs = importer_historique_runs_dans_bdd(bdd_candidats)
     stats_bdd_candidats = {
@@ -5538,7 +5577,7 @@ def main():
     print("========================================")
     print(f"Version du programme : {VERSION_PROGRAMME} | règles IA : {REGLES_VERSION}")
     print(
-        f"Années : ≥ {ANNEE_MIN} (priorité {ANNEE_PRIORITAIRE}) | "
+        f"Année : {ANNEE_CIBLE} uniquement | "
         f"Gemini : tous les candidats V36 | 3.1: illimité/10s | 3.8: max {MAX_IA_38}/60s | mémoire globale"
     )
 
@@ -5577,10 +5616,7 @@ def main():
         for code, villes in VILLES_DEPARTEMENTS.items():
             for ville in villes:
                 zone.setdefault(ville.lower(), code)
-        annees_ext = sorted(
-            {int(a) for a in departements["annees"] if int(a) >= ANNEE_MIN}
-            | {ANNEE_PRIORITAIRE}
-        )
+        annees_ext = [ANNEE_CIBLE]
         externes = collecter_sources_externes(
             sources_yml=load_yaml_optionnel("sources.yml"),
             extra=load_yaml_optionnel("sources_collecte.yml"),
@@ -5959,3 +5995,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+log_temps("Fin du pipeline")
