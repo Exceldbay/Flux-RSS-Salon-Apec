@@ -37,7 +37,7 @@ import requests
 from requests.adapters import HTTPAdapter
 from bs4 import BeautifulSoup
 
-from ia import (analyser_resultat_31, analyser_resultat_31_tour2, analyser_resultat_31_tour3, analyser_resultat_38, preanalyser_geographie, METIERS_APEC_REFERENTIEL as METIERS_APEC_REFERENTIEL_IA)
+from ia import (analyser_resultat_31, analyser_resultat_31_tour2, analyser_resultat_31_tour3, analyser_resultat_38, preanalyser_geographie, METIERS_APEC_REFERENTIEL as METIERS_APEC_REFERENTIEL_IA, analyser_pertinence_apec_v54)
 from sources_externes import collecter_sources_externes
 from teams import construire_resume_teams, envoyer_teams, sauvegarder_payload
 
