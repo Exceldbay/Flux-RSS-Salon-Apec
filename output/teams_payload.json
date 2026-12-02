@@ -18,7 +18,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "02/12/2026 01:25",
+            "text": "02/12/2026 09:59",
             "isSubtle": true,
             "spacing": "None"
           },
@@ -27,7 +27,7 @@
             "facts": [
               {
                 "title": "Nouveaux pertinents",
-                "value": "1"
+                "value": "9"
               },
               {
                 "title": "Promus pertinents",
@@ -35,7 +35,7 @@
               },
               {
                 "title": "Nouveaux 2027 à vérifier",
-                "value": "0"
+                "value": "1"
               },
               {
                 "title": "Évolutions utiles",
@@ -47,7 +47,7 @@
               },
               {
                 "title": "À vérifier actuels",
-                "value": "5"
+                "value": "39"
               },
               {
                 "title": "Tâches terminées",
@@ -67,14 +67,14 @@
           },
           {
             "type": "TextBlock",
-            "text": "Portes Ouvertes & salons - Université de Limoges",
+            "text": "Salons et forums Archives - ENSIL-ENSCI",
             "weight": "Bolder",
             "wrap": true,
             "spacing": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "**NOUVEAU PERTINENT** · dép. 87 · score 73 · 2027 FORTE · date non précisée · Université de Limoges",
+            "text": "**NOUVEAU PERTINENT** · dép. 87 · score 58 · date non précisée · ENSIL-ENSCI",
             "wrap": true,
             "spacing": "None"
           },
@@ -84,7 +84,223 @@
               {
                 "type": "Action.OpenUrl",
                 "title": "Ouvrir la source",
-                "url": "https://www.unilim.fr/formation/jpo/"
+                "url": "https://www.ensil-ensci.unilim.fr/events/category/salons-et-forums/"
+              }
+            ],
+            "spacing": "None"
+          },
+          {
+            "type": "TextBlock",
+            "text": "Creuse. \"Découvrir l'industrie\" : forum, job dating et témoignages à Guéret le 1er décembre",
+            "weight": "Bolder",
+            "wrap": true,
+            "spacing": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "**NOUVEAU PERTINENT** · dép. 23 · score 45 · date non précisée · echoduberry.fr",
+            "wrap": true,
+            "spacing": "None"
+          },
+          {
+            "type": "ActionSet",
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Ouvrir la source",
+                "url": "https://www.echoduberry.fr/actualite-38111-creuse-decouvrir-l-industrie-forum-job-dating-et-temoignages-a-gueret-le-1er-decembre"
+              }
+            ],
+            "spacing": "None"
+          },
+          {
+            "type": "TextBlock",
+            "text": "Emploi en Charente-Maritime : le job dating revient pour une 4e édition à Châtelaillon-Plage",
+            "weight": "Bolder",
+            "wrap": true,
+            "spacing": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "**NOUVEAU PERTINENT** · dép. 16 · score 41 · date non précisée · Sud Ouest",
+            "wrap": true,
+            "spacing": "None"
+          },
+          {
+            "type": "ActionSet",
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Ouvrir la source",
+                "url": "https://www.sudouest.fr/charente-maritime/chatelaillon-plage/emploi-en-charente-maritime-le-job-dating-revient-pour-une-4e-edition-a-chatelaillon-plage-27738648.php"
+              }
+            ],
+            "spacing": "None"
+          },
+          {
+            "type": "TextBlock",
+            "text": "Pays royannais : un job dating mardi 26 mai au Club Med de la Palmyre",
+            "weight": "Bolder",
+            "wrap": true,
+            "spacing": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "**NOUVEAU PERTINENT** · dép. 17 · score 37 · date non précisée · Sud Ouest",
+            "wrap": true,
+            "spacing": "None"
+          },
+          {
+            "type": "ActionSet",
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Ouvrir la source",
+                "url": "https://www.sudouest.fr/charente-maritime/royan/pays-royannais-un-job-dating-mardi-26-mai-au-club-med-de-la-palmyre-29152824.php"
+              }
+            ],
+            "spacing": "None"
+          },
+          {
+            "type": "TextBlock",
+            "text": "Tennis de table et job dating : quand le sport se met au service de l’emploi",
+            "weight": "Bolder",
+            "wrap": true,
+            "spacing": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "**NOUVEAU PERTINENT** · dép. 86 · score 37 · date non précisée · lanouvellerepublique.fr",
+            "wrap": true,
+            "spacing": "None"
+          },
+          {
+            "type": "ActionSet",
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Ouvrir la source",
+                "url": "https://www.lanouvellerepublique.fr/chatellerault/tennis-de-table-et-job-dating-quand-le-sport-se-met-au-service-de-l-emploi-1773412543"
+              }
+            ],
+            "spacing": "None"
+          },
+          {
+            "type": "TextBlock",
+            "text": "\"Ce rendez-vous illustre bien la vitalité du tissu économique du Haut Val de Sèvre\" : un job dating record avec 260 offres d’emploi à La Crèche",
+            "weight": "Bolder",
+            "wrap": true,
+            "spacing": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "**NOUVEAU PERTINENT** · dép. 79 · score 35 · date non précisée · lanouvellerepublique.fr",
+            "wrap": true,
+            "spacing": "None"
+          },
+          {
+            "type": "ActionSet",
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Ouvrir la source",
+                "url": "https://www.lanouvellerepublique.fr/deux-sevres/commune/la-creche/un-job-dating-record-avec-260-offres-a-la-creche-1770036368"
+              }
+            ],
+            "spacing": "None"
+          },
+          {
+            "type": "TextBlock",
+            "text": "Argenton-sur-Creuse : \"Le sport permet de révéler des qualités humaines et professionnelles essentielles\", un job dating réuni trente demandeuses d’emploi sur le tatami",
+            "weight": "Bolder",
+            "wrap": true,
+            "spacing": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "**NOUVEAU PERTINENT** · dép. 23 · score 35 · date non précisée · lanouvellerepublique.fr",
+            "wrap": true,
+            "spacing": "None"
+          },
+          {
+            "type": "ActionSet",
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Ouvrir la source",
+                "url": "https://www.lanouvellerepublique.fr/indre/commune/argenton-sur-creuse/argenton-sur-creuse-le-sport-permet-de-reveler-des-qualites-humaines-et-professionnelles-essentielles-un-job-dating-reuni-trente-demandeuses-d-emploi-sur-le-tatami-1793718036"
+              }
+            ],
+            "spacing": "None"
+          },
+          {
+            "type": "TextBlock",
+            "text": "Plus de 300 offres et 750 visiteurs au job dating de l’apprentissage, à Châtellerault",
+            "weight": "Bolder",
+            "wrap": true,
+            "spacing": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "**NOUVEAU PERTINENT** · dép. 86 · score 33 · date non précisée · lanouvellerepublique.fr",
+            "wrap": true,
+            "spacing": "None"
+          },
+          {
+            "type": "ActionSet",
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Ouvrir la source",
+                "url": "https://www.lanouvellerepublique.fr/chatellerault/plus-de-300-offres-et-750-visiteurs-au-job-dating-de-l-apprentissage-a-chatellerault-1774717782"
+              }
+            ],
+            "spacing": "None"
+          },
+          {
+            "type": "TextBlock",
+            "text": "Pons : un job dating pour accompagner les salariés de la pâtisserie Colibri",
+            "weight": "Bolder",
+            "wrap": true,
+            "spacing": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "**NOUVEAU PERTINENT** · dép. 17 · score 33 · date non précisée · Sud Ouest",
+            "wrap": true,
+            "spacing": "None"
+          },
+          {
+            "type": "ActionSet",
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Ouvrir la source",
+                "url": "https://www.sudouest.fr/charente-maritime/pons/pons-un-job-dating-pour-accompagner-les-salaries-de-la-patisserie-colibri-29386778.php"
+              }
+            ],
+            "spacing": "None"
+          },
+          {
+            "type": "TextBlock",
+            "text": "Limoges I Salons & forums 26/27 I Rencontrez l’Université de Limoges, Parc des Expo, Limoges – 13 novembre 2026",
+            "weight": "Bolder",
+            "wrap": true,
+            "spacing": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "**2027 À VÉRIFIER** · dép. 87 · score 48 · 2027 FORTE · date non précisée · Unidivers",
+            "wrap": true,
+            "spacing": "None"
+          },
+          {
+            "type": "ActionSet",
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Ouvrir la source",
+                "url": "https://unidivers.fr/event/limoges-i-salons-forums-26-27-i-rencontrez-luniversite-de-limoges-parc-des-expo-limoges-2026-11-13t0900000100/"
               }
             ],
             "spacing": "None"
@@ -97,28 +313,28 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Collecte RSS · 9.0s — 2743 résultats, 0 erreurs",
+            "text": "✅ T01 — Collecte RSS · 8.0s — 1949 résultats, 13 erreurs",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Collecte sources externes · 120.0s — 349 résultats externes",
+            "text": "✅ T01 — Collecte sources externes · 98.0s — 346 résultats externes",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Dédoublonnage · 1.0s — 169 résultats conservés après traitement",
+            "text": "✅ T01 — Dédoublonnage · 1.0s — 165 résultats conservés après traitement",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Scoring / qualification — 12 pertinents / 153 à vérifier / 4 non pertinents",
+            "text": "✅ T01 — Scoring / qualification — 12 pertinents / 149 à vérifier / 4 non pertinents",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -132,7 +348,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Analyse IA · 566.0s — 165 candidats traités",
+            "text": "✅ T01 — Analyse IA · 3360.0s — 161 candidats traités",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -153,7 +369,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Sauvegarde CSV · 1.0s — CSV principaux + audits enregistrés",
+            "text": "✅ T01 — Sauvegarde CSV — CSV principaux + audits enregistrés",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -187,31 +403,31 @@
           },
           {
             "type": "TextBlock",
-            "text": "études supérieures — 4 uniques · 1 pertinents · 0 à vérifier",
+            "text": "job dating — 157 uniques · 8 pertinents · 20 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "job dating — 153 uniques · 0 pertinents · 3 à vérifier",
+            "text": "source:site_officiel — 22 uniques · 1 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "source:bing_news — 5 uniques · 0 pertinents · 1 à vérifier",
+            "text": "forum emploi — 31 uniques · 0 pertinents · 4 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "forum emploi — 33 uniques · 0 pertinents · 1 à vérifier",
+            "text": "forum formation — 2 uniques · 0 pertinents · 1 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "source:site_officiel — 19 uniques · 0 pertinents · 0 à vérifier",
+            "text": "enseignement supérieur — 7 uniques · 0 pertinents · 1 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
@@ -224,7 +440,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "IA : 5 appels · 0 mémoire · 0 non analysés · quota bloqué : NON · modèle : gemini-3.1-flash-lite → gemini-3.8-flash · seuil : 0 · max : 3.1 illimité / 3.8 max 5",
+            "text": "IA : 40 appels · 0 mémoire · 0 non analysés · quota bloqué : NON · modèle : gemini-3.1-flash-lite → gemini-3.8-flash · seuil : 0 · max : 3.1 illimité / 3.8 max 5",
             "isSubtle": true,
             "wrap": true,
             "spacing": "Medium"
