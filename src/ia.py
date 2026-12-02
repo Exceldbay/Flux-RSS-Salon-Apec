@@ -661,7 +661,7 @@ Réponds UNIQUEMENT en JSON. Analyse qui est réellement visé, ce qui prouve l'
  "confiance":0,
  "raison":"",
  "resume_evenement":"résumé factuel de l'événement 2027 en 2 à 4 phrases",
- "informations_importantes":{
+ "informations_importantes":{{
    "date":"date 2027 ou INCONNUE",
    "lieu":"lieu précis ou INCONNU",
    "organisateur":"organisateur ou INCONNU",
@@ -669,7 +669,7 @@ Réponds UNIQUEMENT en JSON. Analyse qui est réellement visé, ce qui prouve l'
    "type":"type d'événement",
    "entreprises_recruteurs":"entreprises/recruteurs identifiés ou INCONNU",
    "modalites":"inscription, accès, participation ou INCONNU"
- },
+ }},
  "public_cible":"CADRES|JEUNES_DIPLOMES|BAC+5|BAC+3|ETUDIANTS_SUPERIEUR|GRAND_PUBLIC|LYCEENS|COLLEGIENS|JOB_ETUDIANT|INCONNU",
  "type_evenement":"RECRUTEMENT|CAREER|FORUM_ENTREPRISES|FORMATION_SUPERIEURE|ALUMNI|PORTES_OUVERTES_SUPERIEUR|JOB_DATING|SALON_EMPLOI|SALON_ETUDIANT|EVENEMENT_INDETERMINE|ARTICLE_EDITORIAL",
  "preuve_cible":"FORTE|MOYENNE|FAIBLE|ABSENTE",
