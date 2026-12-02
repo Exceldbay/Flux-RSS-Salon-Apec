@@ -6,6 +6,8 @@ import unicodedata
 from google import genai
 from google.genai import errors as genai_errors, types
 import time
+from pathlib import Path
+from urllib.request import Request, urlopen
 
 MODEL_31 = os.getenv("GEMINI_MODEL_31", "gemini-3.1-flash-lite")
 MODEL_38 = os.getenv("GEMINI_MODEL_38", "gemini-3.8-flash")
@@ -192,9 +194,46 @@ def preanalyser_geographie(resultat):
     }
 
 
-# V54 — référentiel compact des métiers cadres Apec utilisés pour la validation IA
+# V54.1 — référentiel Apec : source officielle + secours local.
+# Source de référence : https://www.apec.fr/tous-nos-metiers.html
+# L'Apec présente les fiches métiers cadres par fonctions et décrit pour chaque
+# fiche les activités, profils, compétences, diplômes et évolutions.
+APEC_METIERS_URL = "https://www.apec.fr/tous-nos-metiers.html?t=all"
+APEC_METIERS_CACHE = Path(os.getenv("APEC_METIERS_CACHE", "data/apec_metiers_referentiel.json"))
 METIERS_APEC_REFERENTIEL = {"Acheteur","Acheteur industriel","Approvisionneur","Assistant RH","Assistant commercial","Auditeur externe","Auditeur interne","Avocat","BIM manager","Brand manager","Business analyst","Business developer","Business manager","Cadre de santé","Category manager","Chargé d'affaires","Chargé de communication","Chargé de conformité","Chargé de formation","Chargé de recrutement","Chargé de relation client","Chef de chantier","Chef des ventes","Commercial","Commercial export","Comptable","Conducteur de travaux","Conseiller en évolution professionnelle","Consultant en organisation","Consultant en recrutement","Consultant finance","Consultant logistique","Consultant SIRH","Contract manager","Contrôleur de gestion","Data Engineer","Data analyst","Data scientist","Directeur administratif et financier","Directeur commercial","Directeur de la communication","Directeur de la supply chain","Directeur des achats","Directeur des ressources humaines","Directeur des systèmes d'information","Directeur général","Directeur marketing","Développeur","Expert comptable","Fiscaliste","Formateur","Gestionnaire de paie","Généraliste RH","Ingénieur agroalimentaire","Ingénieur amélioration continue","Ingénieur d'affaires en informatique","Ingénieur d'études BTP","Ingénieur de production industrielle","Ingénieur en études et développement informatiques","Ingénieur génie civil","Ingénieur industrialisation","Ingénieur R&D","Manager commercial","Project management officer","Responsable HSE","Responsable R&D","Responsable RH","Responsable RSE","Responsable SIRH","Responsable commercial","Responsable de formation","Responsable de production industrielle","Responsable des achats","Responsable du recrutement","Responsable informatique","Responsable juridique","Responsable logistique","Responsable maintenance","Responsable marketing","Responsable qualité","Responsable sécurité informatique","Responsable trésorerie","Retail manager","Risk manager","Social media manager","Statisticien","Supply planner","Technico-commercial","Traffic manager","Trésorier d'entreprise","UX designer","Web analyst","Web designer","Webmaster","Yield manager","Actuaire","Analyste financier","Analyste SOC","Administrateur réseaux","Administrateur système","Architecte réseaux","Architecte système","Chief data officer","Responsable méthodes et industrialisation","Responsable ordonnancement et planification","Responsable gestion des stocks","Responsable d'exploitation transport","Affréteur","Agent de transport","Déclarant en douane"}
-METIERS_APEC_NORMALISES = {unicodedata.normalize("NFKD",m.lower()).encode("ascii","ignore").decode("ascii"):m for m in METIERS_APEC_REFERENTIEL}
+
+def _normaliser_metier_apec(v):
+    return unicodedata.normalize("NFKD", str(v or "").lower()).encode("ascii", "ignore").decode("ascii").strip()
+
+def charger_referentiel_apec():
+    """Charge les intitulés depuis la page officielle Apec, avec cache et secours local."""
+    metiers = set(METIERS_APEC_REFERENTIEL)
+    try:
+        req = Request(APEC_METIERS_URL, headers={"User-Agent": "Mozilla/5.0 (compatible; Flux-RSS-Salon-Apec/54)"})
+        html = urlopen(req, timeout=20).read().decode("utf-8", "ignore")
+        # La page officielle expose les fiches sous la forme « Intitulé F/H ».
+        trouves = re.findall(r">\s*([^<>]{2,120}?)\s+F/H\s*<", html, flags=re.I)
+        for nom in trouves:
+            nom = re.sub(r"\s+", " ", nom).strip(" -–—")
+            if 2 <= len(nom) <= 120:
+                metiers.add(nom)
+        if len(metiers) >= 300:
+            try:
+                APEC_METIERS_CACHE.parent.mkdir(parents=True, exist_ok=True)
+                APEC_METIERS_CACHE.write_text(json.dumps(sorted(metiers), ensure_ascii=False, indent=2), encoding="utf-8")
+            except Exception:
+                pass
+    except Exception:
+        try:
+            cached = json.loads(APEC_METIERS_CACHE.read_text(encoding="utf-8"))
+            if isinstance(cached, list):
+                metiers.update(str(x) for x in cached if x)
+        except Exception:
+            pass
+    return sorted(metiers)
+
+METIERS_APEC_REFERENTIEL = set(charger_referentiel_apec())
+METIERS_APEC_NORMALISES = {_normaliser_metier_apec(m): m for m in METIERS_APEC_REFERENTIEL}
 
 def _metiers_apec_detectes(texte):
     n=unicodedata.normalize("NFKD",str(texte or "").lower()).encode("ascii","ignore").decode("ascii")
@@ -445,7 +484,7 @@ def analyser_resultat_31_tour3(resultat, t1, t2):
 def _prompt_38(resultat, dossier):
     metiers = _metiers_apec_detectes(" ".join(str(resultat.get(k,"")) for k in ("titre","description","titre_page","description_page")))
     oa = "openagenda.com" in str(resultat.get("url","")).lower() or "openagenda" in str(resultat.get("source","")).lower()
-    regles_v54 = f"""REGLES V54 : 2027 uniquement. Utilise uniquement les métiers cadres du référentiel Apec pour qualifier un métier. Métiers Apec détectés : {metiers}. OpenAgenda détecté : {oa}. Si OpenAgenda est la source, contrôle séparément date 2027, lieu, organisateur, public, entreprises/recrutement et description. Ne déduis jamais un métier ou un lieu absent des preuves."""
+    regles_v54 = f"""REGLES V54.1 : 2027 uniquement. Utilise exclusivement la nomenclature officielle des métiers cadres Apec pour qualifier un métier. La pertinence Apec doit être appréciée à partir des fiches métiers Apec : activités, missions, compétences, profils et débouchés. Ne considère pas un simple mot « emploi », « étudiant » ou « recrutement » comme preuve Apec. Métiers Apec détectés : {metiers}. OpenAgenda détecté : {oa}. Si OpenAgenda est la source, contrôle séparément date 2027, lieu, organisateur, public, entreprises/recrutement et description. Ne déduis jamais un métier ou un lieu absent des preuves."""
     return f"""
 {regles_v54}
 
