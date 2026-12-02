@@ -742,7 +742,7 @@ Réponds UNIQUEMENT en JSON :
  "confiance":0,
  "raison":"décision finale courte et factuelle",
  "resume_evenement":"résumé final factuel de l'événement 2027",
- "informations_importantes":{"date":"","lieu":"","organisateur":"","public":"","type":"","entreprises_recruteurs":"","modalites":""},
+ "informations_importantes":{{"date":"","lieu":"","organisateur":"","public":"","type":"","entreprises_recruteurs":"","modalites":""}},
  "comparaison_apec":"comparaison structurée avec les 3 missions Apec",
  "ce_que_apec_fait":"actions/services Apec réellement mobilisables",
  "missions_apec_correspondantes":"missions 1/2/3 concernées",
@@ -833,7 +833,7 @@ def _prompt_38(resultat, dossier):
     oa = "openagenda.com" in str(resultat.get("url","")).lower() or "openagenda" in str(resultat.get("source","")).lower()
     regles_v54 = _filtre_apec_api(resultat) + f"""
 
-REGLE SENIOR 3.8 : tu es le dernier filtre Apec. Une décision PERTINENT est interdite si le gate Apec n'est pas PASS. Tu dois contrôler la correspondance entre l'événement réel et les missions/compétences/profils des fiches Apec fournies. Si la preuve est insuffisante, RETROGRADER vers A_VERIFIER. Si aucun lien métier/mission Apec crédible n'existe, REJETER. Métiers Apec détectés : {metiers}. OpenAgenda détecté : {oa}."""
+REGLE SENIOR 3.8 : tu es l'analyste final Apec. Les 3 missions principales de l'Apec sont le cadre PRIORITAIRE de comparaison : (1) accompagner les cadres et jeunes diplômés dans leur évolution professionnelle, (2) aider les entreprises dans leurs recrutements de cadres, (3) produire et diffuser un éclairage sur le marché de l'emploi cadre. Les fiches métiers Apec sont une preuve secondaire et ne sont PAS obligatoires pour conclure à la pertinence si l'événement correspond clairement à une mission Apec. Le gate Apec doit rester cohérent avec les signaux structurés disponibles, mais une absence de fiche métier exacte ne doit pas à elle seule provoquer un rejet. Si la preuve factuelle est insuffisante, RETROGRADER vers A_VERIFIER. Si l'événement ne correspond à aucune mission Apec de façon crédible, REJETER. Métiers Apec détectés : {metiers}. OpenAgenda détecté : {oa}."""
     return f"""
 {regles_v54}
 
@@ -855,12 +855,31 @@ Retourne UNIQUEMENT :
  "decision_ia_38":"PERTINENT|A_VERIFIER|NON_PERTINENT",
  "confiance_ia_38":0,
  "raison_ia_38":"",
- "analyse_humaine_38":"résumé de ce que l'événement est réellement et pourquoi il compte ou non pour l'Apec",
+ "analyse_evenement":{{
+   "resume":"résumé factuel de l'événement 2027, sans information d'une édition antérieure",
+   "type":"type réel",
+   "objectif":"objectif réel",
+   "public_reel":"public réellement visé",
+   "entreprises_recruteurs":[],
+   "date_2027":"date 2027 ou INCONNUE",
+   "lieu":"lieu ou INCONNU",
+   "organisateur":"organisateur ou INCONNU",
+   "modalites":"modalités ou INCONNU",
+   "preuves":[]
+ }},
+ "comparaison_apec":{{
+   "evolution_professionnelle":{{"niveau":"FORTE|MOYENNE|FAIBLE|ABSENTE","analyse":"","preuves":[]}},
+   "recrutement_cadres":{{"niveau":"FORTE|MOYENNE|FAIBLE|ABSENTE","analyse":"","preuves":[]}},
+   "marche_emploi_cadre":{{"niveau":"FORTE|MOYENNE|FAIBLE|ABSENTE","analyse":"","preuves":[]}}
+ }},
+ "opportunite_apec":{{"niveau":"FORTE|MOYENNE|FAIBLE|ABSENTE","ce_que_apec_pourrait_faire":"","pourquoi":""}},
+ "ecarts_limites":[],
+ "preuve_decisive_38":"",
+ "apport_38":"",
  "action_recommandee_38":"",
- "preuve_38":"preuve principale utilisée",
  "apec_gate":"PASS|VERIFY|FAIL",
  "apec_metier_match":"OUI|NON|INCONNU",
- "apec_fiche_match":"FORT|MOYEN|FAIBLE|ABSENT",
+ "apec_fiche_match":"FORT|MOYEN|FAIBLE|ABSENT|NON_NECESSAIRE",
  "apec_mission_match":"FORTE|MOYENNE|FAIBLE|ABSENTE",
  "mission_apec_1_evolution":"FORTE|MOYENNE|FAIBLE|ABSENTE",
  "mission_apec_2_recrutement":"FORTE|MOYENNE|FAIBLE|ABSENTE",
@@ -888,7 +907,7 @@ def analyser_resultat_38(resultat, dossier):
             arb = "REJETER"
         elif data_gate.get("apec_gate") == "VERIFY" and arb == "CONFIRMER":
             arb = "RETROGRADER"
-        return {"modele_ia_38":MODEL_38,"arbitrage_38":arb,"decision_ia_38":decision,"confiance_ia_38":confiance,"raison_ia_38":data.get("raison_ia_38", data_gate.get("raison_ia", "")),"resume_evenement_38":data.get("resume_evenement_38", data.get("resume_evenement", "")),"informations_importantes_38":data.get("informations_importantes_38", data.get("informations_importantes", {})),"comparaison_apec_38":data.get("comparaison_apec_38", data.get("comparaison_apec", "")),"ce_que_apec_fait_38":data.get("ce_que_apec_fait_38", data.get("ce_que_apec_fait", "")),"ecarts_apec_38":data.get("ecarts_apec_38", data.get("ecarts_apec", "")),"opportunite_apec_38":data.get("opportunite_apec_38", data.get("opportunite_apec", "")),"analyse_humaine_38":data.get("analyse_humaine_38", ""),"action_recommandee_38":data.get("action_recommandee_38", ""),"preuve_38":data.get("preuve_38", ""),"apec_gate":data_gate.get("apec_gate"),"apec_metier_match":data_gate.get("apec_metier_match"),"apec_fiche_match":data_gate.get("apec_fiche_match"),"apec_mission_match":data_gate.get("apec_mission_match"),"mission_apec_1_evolution":data.get("mission_apec_1_evolution",""),"mission_apec_2_recrutement":data.get("mission_apec_2_recrutement",""),"mission_apec_3_eclairage":data.get("mission_apec_3_eclairage",""),"mission_apec_correspondance":data.get("mission_apec_correspondance",""),"niveau_correspondance_missions":data.get("niveau_correspondance_missions",""),"apec_preuve":data_gate.get("apec_preuve"),"apec_motif_filtre":data_gate.get("apec_motif_filtre")}
+        return {"modele_ia_38":MODEL_38,"arbitrage_38":arb,"decision_ia_38":decision,"confiance_ia_38":confiance,"raison_ia_38":data.get("raison_ia_38", data_gate.get("raison_ia", "")),"resume_evenement_38":data.get("resume_evenement_38", data.get("resume_evenement", "")),"informations_importantes_38":data.get("informations_importantes_38", data.get("informations_importantes", {})),"comparaison_apec_38":data.get("comparaison_apec_38", data.get("comparaison_apec", "")),"ce_que_apec_fait_38":data.get("ce_que_apec_fait_38", data.get("ce_que_apec_fait", "")),"ecarts_apec_38":data.get("ecarts_apec_38", data.get("ecarts_apec", "")),"opportunite_apec_38":data.get("opportunite_apec_38", data.get("opportunite_apec", "")),"analyse_humaine_38":data.get("analyse_humaine_38", ""),"action_recommandee_38":data.get("action_recommandee_38", ""),"preuve_38":data.get("preuve_38", data.get("preuve_decisive_38", "")),"preuve_decisive_38":data.get("preuve_decisive_38", ""),"apport_38":data.get("apport_38", ""),"analyse_evenement_38":data.get("analyse_evenement", {}),"comparaison_apec_detaillee_38":data.get("comparaison_apec", {}),"opportunite_apec_detaillee_38":data.get("opportunite_apec", {}),"ecarts_limites_38":data.get("ecarts_limites", []),"apec_gate":data_gate.get("apec_gate"),"apec_metier_match":data_gate.get("apec_metier_match"),"apec_fiche_match":data_gate.get("apec_fiche_match"),"apec_mission_match":data_gate.get("apec_mission_match"),"mission_apec_1_evolution":data.get("mission_apec_1_evolution",""),"mission_apec_2_recrutement":data.get("mission_apec_2_recrutement",""),"mission_apec_3_eclairage":data.get("mission_apec_3_eclairage",""),"mission_apec_correspondance":data.get("mission_apec_correspondance",""),"niveau_correspondance_missions":data.get("niveau_correspondance_missions",""),"apec_preuve":data_gate.get("apec_preuve"),"apec_motif_filtre":data_gate.get("apec_motif_filtre")}
     except genai_errors.APIError as e:
         return {"modele_ia_38":MODEL_38,"decision_ia_38":"IA_INDISPONIBLE","confiance_ia_38":0,"raison_ia_38":f"Gemini 3.8 HTTP {getattr(e,'code','?')} : {str(getattr(e,'message',str(e)))[:500]}","arbitrage_38":"AUCUN","erreur_ia_type":_type_erreur_ia(str(getattr(e,"message",str(e))))}
     except Exception as e:
