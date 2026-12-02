@@ -37,7 +37,7 @@ import requests
 from requests.adapters import HTTPAdapter
 from bs4 import BeautifulSoup
 
-from ia import (analyser_resultat_31, analyser_resultat_31_tour2, analyser_resultat_31_tour3, analyser_resultat_38, preanalyser_geographie)
+from ia import (analyser_resultat_31, analyser_resultat_31_tour2, analyser_resultat_31_tour3, analyser_resultat_38, preanalyser_geographie, METIERS_APEC_REFERENTIEL as METIERS_APEC_REFERENTIEL_IA)
 from sources_externes import collecter_sources_externes
 from teams import construire_resume_teams, envoyer_teams, sauvegarder_payload
 
@@ -2123,6 +2123,11 @@ METIERS_APEC_REFERENTIEL = {
 }
 METIERS_APEC_NORMALISES = {normaliser(x): x for x in METIERS_APEC_REFERENTIEL}
 
+# V54.1 : le référentiel chargé par ia.py provient de la nomenclature
+# officielle Apec quand le réseau est disponible, avec cache/secours local.
+METIERS_APEC_REFERENTIEL = set(METIERS_APEC_REFERENTIEL) | set(METIERS_APEC_REFERENTIEL_IA)
+METIERS_APEC_NORMALISES = {normaliser(x): x for x in METIERS_APEC_REFERENTIEL}
+
 def analyser_metiers_apec(candidat):
     texte = normaliser(" ".join(str(candidat.get(k, "")) for k in (
         "titre","description","titre_page","description_page","extrait_page",
@@ -2140,6 +2145,24 @@ def analyser_metiers_apec(candidat):
     candidat["metier_apec_v54"]="OUI" if detectes else "NON"
     candidat["metier_apec_fort_v54"]="OUI" if titre_detectes else "NON"
     candidat["score_metier_apec_v54"]=min(30, 20*len(titre_detectes)+8*len(set(detectes)))
+    # Pertinence Apec : on distingue la preuve d'un métier Apec de la
+    # pertinence globale de l'événement pour une mission Apec.
+    public = len(candidat.get("apec_publics_detectes_v43", []))
+    mission = len(candidat.get("apec_missions_detectees_v43", []))
+    score = 0
+    raisons = []
+    if titre_detectes:
+        score += 45; raisons.append("métier cadre Apec explicitement présent dans le titre")
+    elif detectes:
+        score += 25; raisons.append("métier cadre Apec présent dans les contenus")
+    if public:
+        score += min(25, 10 * public); raisons.append("public compatible avec une mission Apec")
+    if mission:
+        score += min(20, 10 * mission); raisons.append("mission Apec détectée")
+    if candidat.get("openagenda_v54") == "OUI" and candidat.get("openagenda_preuve_v54", 0) >= 60:
+        score += 10; raisons.append("preuve événementielle OpenAgenda solide")
+    candidat["pertinence_apec_v54"] = min(100, score)
+    candidat["raison_pertinence_apec_v54"] = "; ".join(raisons) if raisons else "Aucune preuve Apec suffisamment explicite détectée"
     return candidat
 
 def analyser_openagenda_v54(candidat):
@@ -3718,13 +3741,6 @@ def _bloquer_quota_31(quota, raison):
     _sauvegarder_quota_gemini(quota)
 
 
-def _bloquer_disjoncteur_31(quota, raison):
-    """Arrêt temporaire du run courant sans bloquer le quota journalier."""
-    # Important : un 503/timeout/autre ne doit jamais être enregistré comme
-    # quota journalier bloqué. Le compteur d'appels reste néanmoins conservé.
-    return
-
-
 def _erreur_ia_est_quota(resultat):
     """Détecte un quota Gemini même si le champ erreur_ia_type n'est pas renseigné."""
     texte = " ".join(
@@ -3763,7 +3779,7 @@ def _marquer_cascade_indisponible(candidats, raison, erreur_type):
 
 
 def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
-    """Cascade conservatrice : 3 tours Gemini 3.1, puis TOP 3 en 3.8.
+    """Cascade conservatrice : 3 tours Gemini 3.1, puis TOP 10 en 3.8.
 
     La BDD/mémoire reste prioritaire : les candidats inchangés déjà analysés
     ne repassent pas par Gemini. En mode test, le volume peut être limité et
@@ -3893,6 +3909,10 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         for candidat in a_traiter:
             cadrer_apec_avant_ia(candidat)
 
+    # V54.1 : analyse de pertinence Apec après lecture du site / cadrage.
+    for c in a_traiter:
+        analyser_pertinence_apec_v54(c)
+
     # V54 : filtre positif métiers Apec. Un événement sans métier explicite
     # n'est pas supprimé automatiquement : il reste À vérifier si le cadrage
     # Apec est autrement solide, afin de limiter les faux négatifs.
@@ -3946,7 +3966,6 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     ia_resultats = list(geo_preexclus) + list(geo_reutilises_bdd) + list(reutilises_bdd) + list(memorises)
     quota_local = _charger_quota_gemini()
     quota_bloque = bool(quota_local.get("quota_bloque"))
-    erreurs_consecutives = 0
     appels_31 = appels_38 = 0
     erreurs_429 = erreurs_503 = erreurs_ia_autres = 0
     candidats_non_analyses_quota = 0
@@ -4011,7 +4030,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
                 quota_bloque = True
                 _bloquer_quota_31(quota_local, r.get("raison_ia_1") or r.get("raison_ia"))
                 print(
-                    f"🛑 V49 — HTTP 429/quota Gemini 3.1 détecté immédiatement : "
+                    f"🛑 Quota Gemini 3.1 détecté immédiatement : "
                     f"{court(r.get('raison_ia_1', ''), 180)}"
                 )
                 candidats_non_analyses_quota += max(0, len(a_traiter) - i + 1)
@@ -4020,10 +4039,6 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
                 erreurs_503 += 1
             else:
                 erreurs_ia_autres += 1
-            erreurs_consecutives += 1
-        else:
-            erreurs_consecutives = 0
-        t1_ok.append(r)
         t1_ok.append(r)
 
     # Le candidat ayant déclenché un 429 / budget ne doit pas être présenté
@@ -4034,7 +4049,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         _marquer_cascade_indisponible(
             non_analyses,
             "Gemini 3.1 indisponible : quota/budget bloqué. Le candidat sera retenté lors d'un prochain run.",
-            "HTTP_429_QUOTA" if quota_local.get("source_blocage") == "HTTP_429_QUOTA" else "DISJONCTEUR_QUOTA_SERVICE"
+            "HTTP_429_QUOTA" if quota_local.get("source_blocage") == "HTTP_429_QUOTA" else "QUOTA_SERVICE_BLOQUE"
         )
         ia_resultats.extend(non_analyses)
 
@@ -4049,7 +4064,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
                 _marquer_cascade_indisponible(
                     t1_ok[i-1:],
                     "Gemini 3.1 indisponible : budget quotidien atteint avant la contre-analyse.",
-                    "DISJONCTEUR_QUOTA_SERVICE"
+                    "QUOTA_SERVICE_BLOQUE"
                 )
                 ia_resultats.extend(t1_ok[i-1:])
                 break
@@ -4071,15 +4086,12 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
                         "HTTP_429_QUOTA"
                     )
                     ia_resultats.extend(t1_ok[i-1:])
-                    print("🛑 V49 — quota 3.1 bloqué pendant T2 : arrêt immédiat de la cascade.")
+                    print("🛑 Quota 3.1 bloqué pendant T2 : arrêt immédiat de la cascade.")
                     break
                 elif _erreur_ia_est_503(r):
                     erreurs_503 += 1
                 else:
                     erreurs_ia_autres += 1
-                erreurs_consecutives += 1
-            else:
-                erreurs_consecutives = 0
             t2_ok.append(r)
 
 
@@ -4094,7 +4106,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
                 _marquer_cascade_indisponible(
                     t2_ok[i-1:],
                     "Gemini 3.1 indisponible : budget quotidien atteint avant l'arbitrage T3.",
-                    "DISJONCTEUR_QUOTA_SERVICE"
+                    "QUOTA_SERVICE_BLOQUE"
                 )
                 ia_resultats.extend(t2_ok[i-1:])
                 break
@@ -4117,7 +4129,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
                         "HTTP_429_QUOTA"
                     )
                     ia_resultats.extend(t2_ok[i-1:])
-                    print("🛑 V49 — quota 3.1 bloqué pendant T3 : arrêt immédiat de la cascade.")
+                    print("🛑 Quota 3.1 bloqué pendant T3 : arrêt immédiat de la cascade.")
                     break
                 if _erreur_ia_est_503(r):
                     erreurs_503 += 1
@@ -4125,9 +4137,6 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
                     erreurs_ia_autres += 1
                 decision = r.get("decision_ia_1", "A_VERIFIER")
                 r["raison_ia_31_t3"] = r.get("raison_ia", "Tour 3 indisponible : décision Tour 1 conservée.")
-                erreurs_consecutives += 1
-            else:
-                erreurs_consecutives = 0
             r["decision_ia"] = decision
             r["confiance_ia"] = analyse.get("confiance_ia_31_t3", r.get("confiance_ia_1", 0))
             r["raison_ia"] = analyse.get("raison_ia_31_t3", r.get("raison_ia_1", ""))
@@ -4159,7 +4168,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
 
     top_38 = [] if quota_bloque else sorted([r for r in t3_ok if r.get("ia_analyse") == "OUI"], key=priorite_38, reverse=True)[:MAX_IA_38]
 
-    # PHASE 4 — 3.8 : expertise senior sur TOP 3
+    # PHASE 4 — 3.8 : expertise senior sur TOP 10
     dernier = 0.0
     for i, r in enumerate(top_38, 1):
         print(f"[PHASE 4/4 — 3.8] {i}/{len(top_38)} — {court(r.get('titre',''))}", flush=True)
