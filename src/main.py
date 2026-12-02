@@ -4202,16 +4202,19 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
             # elle évolue. La sortie JSON de 3.8 est conservée pour audit.
             decision_t3 = r.get("decision_ia_31_t3", r.get("decision_ia", "A_VERIFIER"))
             arbitrage = str(analyse38.get("arbitrage_38", "AUCUN")).upper()
-            if arbitrage == "CONFIRMER":
-                decision_finale = decision_t3
-            elif arbitrage == "RETROGRADER":
-                decision_finale = "A_VERIFIER" if decision_t3 == "PERTINENT" else decision_t3
-            elif arbitrage == "REJETER":
+            decision_38 = str(analyse38.get("decision_ia_38", "")).upper().strip()
+            if decision_38 not in {"PERTINENT", "A_VERIFIER", "NON_PERTINENT"}:
+                decision_38 = decision_t3
+            # Gemini 3.8 est l'analyste final : sa décision structurée prime,
+            # tandis que l'arbitrage sert de contrôle de cohérence.
+            if arbitrage == "REJETER":
                 decision_finale = "NON_PERTINENT"
+            elif arbitrage == "RETROGRADER":
+                decision_finale = "A_VERIFIER" if decision_38 == "PERTINENT" else decision_38
+            elif arbitrage == "CONFIRMER":
+                decision_finale = decision_38
             else:
-                # Si l'arbitrage est absent/incohérent, on ne laisse pas 3.8
-                # écraser T3 par sa seule décision textuelle.
-                decision_finale = decision_t3
+                decision_finale = decision_38
             r["decision_ia_31_finale"] = decision_t3
             r["arbitrage_38"] = arbitrage
             r["decision_ia_38_brute"] = analyse38.get("decision_ia_38", "")
@@ -4239,6 +4242,12 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
             r["mission_apec_correspondance"] = analyse38.get("mission_apec_correspondance", r.get("mission_apec_correspondance", ""))
             r["ecarts_apec"] = analyse38.get("ecarts_apec_38", r.get("ecarts_apec", ""))
             r["opportunite_apec"] = analyse38.get("opportunite_apec_38", r.get("opportunite_apec", ""))
+            r["analyse_evenement_38"] = analyse38.get("analyse_evenement_38", {})
+            r["comparaison_apec_detaillee_38"] = analyse38.get("comparaison_apec_detaillee_38", {})
+            r["opportunite_apec_detaillee_38"] = analyse38.get("opportunite_apec_detaillee_38", {})
+            r["ecarts_limites_38"] = analyse38.get("ecarts_limites_38", [])
+            r["preuve_decisive_38"] = analyse38.get("preuve_decisive_38", r.get("preuve_decisive_38", ""))
+            r["apport_38"] = analyse38.get("apport_38", r.get("apport_38", ""))
             r["modele_ia"] = "gemini-3.1-flash-lite ×3 + gemini-3.8-flash"
             classer_statut_final(r, r["decision_ia"])
         else:
