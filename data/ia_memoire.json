@@ -1,6 +1,6 @@
 {
   "version": "v2-global",
-  "updated_at": "2026-12-02T10:58:39.786050",
+  "updated_at": "2026-12-02T11:21:03.721182",
   "items": {
     "url:https://www.unilim.fr/formation/jpo": {
       "signature": "ded29228bf794dbd6df4b0919a4cdf96dc7e52412e6919f0fe1356d93b9cfb1a",
@@ -40,7 +40,7 @@
     },
     "url:https://www.3il-ingenieurs.fr/agenda/journee-portes-ouvertes-campus-rodez": {
       "signature": "245f63a80fb968f92e7cb173a4a972fe2e6fc450e235e357a039fd00a2fd8fa9",
-      "date_memorisation": "2026-12-02T10:58:39.782256",
+      "date_memorisation": "2026-12-02T11:21:03.721038",
       "titre": "Journée Portes Ouvertes - Campus Rodez | 3iL Ingénieurs",
       "url": "https://www.3il-ingenieurs.fr/agenda/journee-portes-ouvertes-campus-rodez/",
       "departement": "19",
@@ -69,14 +69,14 @@
         "date_ia": "2027-01-23",
         "departement_ia": "12",
         "geographie_corrigee": "NON",
-        "statut_final": "Pertinent",
-        "ia_analyse": "OUI",
-        "modele_ia": "gemini-3.1-flash-lite"
+        "statut_final": "À vérifier",
+        "ia_analyse": "MEMOIRE",
+        "modele_ia": "gemini-3.1 ×1 + gemini-3.8 senior"
       }
     },
     "url:https://www.3il-ingenieurs.fr/agenda/journee-portes-ouvertes-2": {
       "signature": "2cfa074fa08d742e323e3ce3fd0f539e322fe4bb9300c86416e933645475c88b",
-      "date_memorisation": "2026-12-02T10:58:39.782361",
+      "date_memorisation": "2026-12-02T11:21:03.721133",
       "titre": "Journée Portes Ouvertes - campus Limoges | 3iL Ingénieurs",
       "url": "https://www.3il-ingenieurs.fr/agenda/journee-portes-ouvertes-2/",
       "departement": "87",
@@ -101,13 +101,10 @@
         "decision_ia": "IA_INDISPONIBLE",
         "confiance_ia": 0,
         "raison_ia": "Gemini 3.1 HTTP 503 : This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
-        "categorie_ia": "",
-        "date_ia": "",
-        "departement_ia": "",
         "geographie_corrigee": "OUI",
         "statut_final": "Pertinent",
-        "ia_analyse": "OUI",
-        "modele_ia": "gemini-3.1-flash-lite"
+        "ia_analyse": "MEMOIRE",
+        "modele_ia": "gemini-3.1 ×1 + gemini-3.8 senior"
       }
     },
     "url:https://www.univ-poitiers.fr/portes-ouvertes-de-luniversite-de-poitiers": {
@@ -6408,7 +6405,7 @@
     },
     "url:https://www.ensil-ensci.unilim.fr/events/category/salons-et-forums": {
       "signature": "4a441ed056e47b3c79a97536c090af3a84aeee8dabfc209207da68fe958bd894",
-      "date_memorisation": "2026-12-02T10:58:39.784946",
+      "date_memorisation": "2026-12-02T11:21:03.720914",
       "titre": "Salons et forums Archives - ENSIL-ENSCI",
       "url": "https://www.ensil-ensci.unilim.fr/events/category/salons-et-forums/",
       "departement": "87",
@@ -6440,8 +6437,8 @@
         "erreur_ia_type": "HTTP_503_UNAVAILABLE",
         "geographie_corrigee": "NON",
         "statut_final": "Non pertinent",
-        "ia_analyse": "OUI",
-        "modele_ia": "gemini-3.1-flash-lite"
+        "ia_analyse": "MEMOIRE",
+        "modele_ia": "gemini-3.1 ×1 + gemini-3.8 senior"
       }
     },
     "url:https://www.grand-cognac.fr/les-actualites/grand-cognac-poursuit-son-engagement-en-faveur-de-linclusion": {
