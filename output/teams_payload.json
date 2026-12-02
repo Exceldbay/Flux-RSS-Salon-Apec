@@ -18,7 +18,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "01/12/2026 14:36",
+            "text": "02/12/2026 01:25",
             "isSubtle": true,
             "spacing": "None"
           },
@@ -47,7 +47,7 @@
               },
               {
                 "title": "À vérifier actuels",
-                "value": "7"
+                "value": "5"
               },
               {
                 "title": "Tâches terminées",
@@ -67,14 +67,14 @@
           },
           {
             "type": "TextBlock",
-            "text": "Tennis de table et job dating : quand le sport se met au service de l’emploi",
+            "text": "Portes Ouvertes & salons - Université de Limoges",
             "weight": "Bolder",
             "wrap": true,
             "spacing": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "**NOUVEAU PERTINENT** · dép. 86 · score 40 · date non précisée · lanouvellerepublique.fr",
+            "text": "**NOUVEAU PERTINENT** · dép. 87 · score 73 · 2027 FORTE · date non précisée · Université de Limoges",
             "wrap": true,
             "spacing": "None"
           },
@@ -84,7 +84,7 @@
               {
                 "type": "Action.OpenUrl",
                 "title": "Ouvrir la source",
-                "url": "https://www.lanouvellerepublique.fr/chatellerault/tennis-de-table-et-job-dating-quand-le-sport-se-met-au-service-de-l-emploi-1773412543"
+                "url": "https://www.unilim.fr/formation/jpo/"
               }
             ],
             "spacing": "None"
@@ -97,28 +97,28 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Collecte RSS · 8.0s — 2846 résultats, 0 erreurs",
+            "text": "✅ T01 — Collecte RSS · 9.0s — 2743 résultats, 0 erreurs",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Collecte sources externes · 161.0s — 376 résultats externes",
+            "text": "✅ T01 — Collecte sources externes · 120.0s — 349 résultats externes",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Dédoublonnage · 1.0s — 179 résultats conservés après traitement",
+            "text": "✅ T01 — Dédoublonnage · 1.0s — 169 résultats conservés après traitement",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Scoring / qualification — 10 pertinents / 165 à vérifier / 4 non pertinents",
+            "text": "✅ T01 — Scoring / qualification — 12 pertinents / 153 à vérifier / 4 non pertinents",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -132,7 +132,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Analyse IA · 416.0s — 175 candidats traités",
+            "text": "✅ T01 — Analyse IA · 566.0s — 165 candidats traités",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -153,7 +153,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Sauvegarde CSV — CSV principaux + audits enregistrés",
+            "text": "✅ T01 — Sauvegarde CSV · 1.0s — CSV principaux + audits enregistrés",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -187,31 +187,31 @@
           },
           {
             "type": "TextBlock",
-            "text": "job dating — 155 uniques · 1 pertinents · 4 à vérifier",
+            "text": "études supérieures — 4 uniques · 1 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "forum emploi — 35 uniques · 0 pertinents · 1 à vérifier",
+            "text": "job dating — 153 uniques · 0 pertinents · 3 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "source:site_officiel — 21 uniques · 0 pertinents · 0 à vérifier",
+            "text": "source:bing_news — 5 uniques · 0 pertinents · 1 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "salon formation — 6 uniques · 0 pertinents · 0 à vérifier",
+            "text": "forum emploi — 33 uniques · 0 pertinents · 1 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "alumni — 1 uniques · 0 pertinents · 0 à vérifier",
+            "text": "source:site_officiel — 19 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
@@ -224,7 +224,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "IA : 7 appels · 0 mémoire · 0 non analysés · quota bloqué : NON · modèle : gemini-3.1-flash-lite → gemini-3.8-flash · seuil : 0 · max : 3.1 illimité / 3.8 max 5",
+            "text": "IA : 5 appels · 0 mémoire · 0 non analysés · quota bloqué : NON · modèle : gemini-3.1-flash-lite → gemini-3.8-flash · seuil : 0 · max : 3.1 illimité / 3.8 max 5",
             "isSubtle": true,
             "wrap": true,
             "spacing": "Medium"
