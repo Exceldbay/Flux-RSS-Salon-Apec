@@ -113,13 +113,13 @@ CONFIG = ROOT / "config"
 DATA = ROOT / "data"
 OUTPUT = ROOT / "output"
 IA_MEMORY_FILE = DATA / "ia_memoire.json"
-IA_MEMORY_VERSION = "v61"
+IA_MEMORY_VERSION = "v2-global"
 GLOBAL_MEMORY_FILE = DATA / "memoire_veille_globale.json"
 MEMORY_REFRESH_DAYS = int(os.getenv("MEMORY_REFRESH_DAYS", "7"))
 # BDD persistante des candidats déjà analysés
 CANDIDATS_BDD_DIR = DATA / "bdd"
 CANDIDATS_BDD_FILE = CANDIDATS_BDD_DIR / "candidats_analyses.json"
-CANDIDATS_BDD_VERSION = "v61"
+CANDIDATS_BDD_VERSION = "v1"
 # Historique des runs précédentes : utilisé pour enrichir/amorcer la BDD
 # sans relancer automatiquement les recherches ou Gemini.
 HISTORIQUE_RUNS_DIR = OUTPUT
@@ -135,12 +135,11 @@ TIMEOUT = 10
 MAX_RETRIES = 2
 COOLDOWN_31_SECONDS = int(os.getenv("GEMINI_31_COOLDOWN_SECONDS", "10"))
 COOLDOWN_38_SECONDS = int(os.getenv("GEMINI_38_COOLDOWN_SECONDS", "60"))
-MAX_IA_38 = int(os.getenv("MAX_GEMINI_38_ANALYSES", "8"))
-MAX_IA_31_CANDIDATS = int(os.getenv("MAX_GEMINI_31_CANDIDATS", "140"))
+MAX_IA_38 = int(os.getenv("MAX_GEMINI_38_ANALYSES", "10"))
 IA_TEST_MODE = os.getenv("IA_TEST_MODE", "false").lower() == "true"
 IA_TEST_MAX_CANDIDATS = int(os.getenv("IA_TEST_MAX_CANDIDATS", "5"))
 IA_TEST_NO_PERSIST = os.getenv("IA_TEST_NO_PERSIST", "false").lower() == "true"
-IA_RULES_VERSION = "2026-12-03-v61-apec-fit-priority-event-2027"
+IA_RULES_VERSION = "2026-12-02-v55-missions-apec-analyse-evenement-2027"
 GEMINI_SCORE_MIN = int(os.getenv("SEUIL_GEMINI", "0"))  # V36 : pas de seuil bloquant par défaut
 # V49 : budget local de sécurité inférieur au quota gratuit Gemini 3.1.
 # 450 appels/jour laisse une marge de 50 appels sur une limite annoncée de 500.
@@ -414,11 +413,11 @@ def court(texte, n=70):
 # VERSION ET MÉMOIRE DES DÉCISIONS IA
 # ============================================================
 
-VERSION_PROGRAMME = "2026-12-03-v61-apec-fit-priority-event-2027"
+VERSION_PROGRAMME = "2026-12-02-v55-missions-apec-analyse-evenement-2027"
 
 # À changer quand le prompt de ia.py ou les règles de décision évoluent :
 # toutes les décisions mémorisées avec une autre version sont ignorées.
-REGLES_VERSION = "2026-12-03-v61-apec-fit-priority-event-2027"
+REGLES_VERSION = "2026-12-02-v55-missions-apec-analyse-evenement-2027"
 
 # Durée (jours) pendant laquelle une décision mémorisée est réutilisée.
 MEMOIRE_VALIDITE_JOURS = {
@@ -556,62 +555,46 @@ def get_session():
 # REQUÊTES RSS
 # ============================================================
 
-REQUETES_EMPLOI = [
-    "salon emploi",
-    "forum emploi",
-    "job dating",
-    "forum recrutement",
-    "salon recrutement",
-    "salon formation",
-    "forum formation",
-    "emploi cadre",
-]
-
-REQUETES_SUPERIEUR = [
-    "salon étudiant",
-    "forum étudiant",
-    "enseignement supérieur",
-    "études supérieures",
-    "portes ouvertes supérieur",
-    "journée portes ouvertes université",
-    "alumni",
-    "rencontre entreprises étudiants",
-]
-
-
-# Requêtes supplémentaires réservées à 2027 : formats indirects, annonces
-# de prochaines éditions et recherche par grandes villes.
-# (mot-clé entre guillemets, complément libre). Le complément n'est pas mis
-# entre guillemets : il oriente la recherche vers les annonces d'éditions
-# futures sans exiger une expression exacte. Les termes génériques seuls
-# (« édition 2027 », « save the date ») ramenaient surtout des festivals et
-# de la politique : ils sont toujours associés à un contexte emploi/études.
-REQUETES_2027_EMPLOI = [
-    ("forum entreprises", ""),
-    ("rencontres entreprises", ""),
-    ("career day", ""),
-    ("journée carrières", ""),
-    ("recrutement campus", ""),
-    ("forum alternance", ""),
-    ("semaine de l'emploi", ""),
-    ("forum emploi", "prochaine édition"),
-    ("salon emploi", "prochaine édition"),
-    ("job dating", "prochaine édition"),
-    ("forum entreprises", "prochaine édition"),
-]
-
-REQUETES_2027_SUPERIEUR = [
-    ("salons et forums", ""),
-    ("forum alumni", ""),
-    ("salon étudiant", "prochaine édition"),
-    ("portes ouvertes", "université école"),
-]
-
-# Mots-clés combinés aux deux principales villes de chaque département.
-REQUETES_2027_VILLES = [
-    "forum emploi",
-    "forum entreprises",
-    "salon étudiant",
+# Catalogue RSS V61.1 : requêtes fixes et précises.
+#
+# IMPORTANT : aucune génération automatique de variantes, de villes ou de
+# compléments n'est effectuée. Chaque requête est volontairement explicite
+# et orientée vers les événements susceptibles d'intéresser l'Apec.
+# La géographie et l'année sont ajoutées séparément par le collecteur.
+#
+# 80 % environ : emploi / recrutement / entreprises / formation
+# 20 % environ : enseignement supérieur / alumni / rencontres entreprises
+REQUETES_RSS_PREDEFINIES = [
+    # --- Emploi / recrutement / cadres ---
+    ("emploi", '"forum emploi"'),
+    ("emploi", '"salon emploi"'),
+    ("emploi", '"job dating"'),
+    ("emploi", '"forum recrutement"'),
+    ("emploi", '"salon recrutement"'),
+    ("emploi", '"recrutement cadres"'),
+    ("emploi", '"emploi cadres"'),
+    ("emploi", '"forum emploi cadres"'),
+    ("emploi", '"salon emploi cadres"'),
+    ("emploi", '"job dating cadres"'),
+    ("emploi", '"rencontre entreprises"'),
+    ("emploi", '"forum entreprises"'),
+    ("emploi", '"rencontre entreprises" étudiants'),
+    ("emploi", '"forum entreprises" étudiants'),
+    ("emploi", '"emploi formation"'),
+    ("emploi", '"forum emploi formation"'),
+    ("emploi", '"salon emploi formation"'),
+    ("emploi", '"forum alternance"'),
+    # --- Enseignement supérieur / carrières ---
+    ("superieur", '"salon étudiant" supérieur'),
+    ("superieur", '"forum étudiant" supérieur'),
+    ("superieur", '"enseignement supérieur" "portes ouvertes"'),
+    ("superieur", '"portes ouvertes" université'),
+    ("superieur", '"portes ouvertes" "école d’ingénieurs"'),
+    ("superieur", '"portes ouvertes" "école de commerce"'),
+    ("superieur", '"forum entreprises" étudiants'),
+    ("superieur", '"rencontre entreprises" étudiants'),
+    ("superieur", '"alumni" entreprises'),
+    ("superieur", '"journée carrières" étudiants'),
 ]
 
 
@@ -1221,13 +1204,12 @@ def charger_operateurs_web_v2():
 
 def construire_requetes(departements):
     """
-    V45 — collecte volontairement limitée aux requêtes de base.
+    V61.1 — transforme uniquement le catalogue RSS prédéfini en requêtes
+    géographiques. Il n'y a plus de génération de variantes sémantiques,
+    de requêtes "prochaine édition", ni de recherche ville par ville.
 
-    Principe :
-    - on conserve les listes historiques REQUETES_EMPLOI / REQUETES_SUPERIEUR ;
-    - on ne rajoute aucune variante 2027, ville par ville ou seconde passe ;
-    - la géographie reste portée par le département cible ;
-    - le filtrage Apec et l'IA font ensuite le travail de qualification.
+    La seule expansion autorisée est :
+      requête fixe × département cible × année 2027.
     """
     requetes = []
 
@@ -1238,41 +1220,30 @@ def construire_requetes(departements):
 
         nom_dept = NOMS_DEPARTEMENTS.get(code, nom)
 
-        # Années demandées par la configuration, sans créer de nouvelles
-        # familles de requêtes.
-        annees = [ANNEE_CIBLE]
+        for famille, requete_base in REQUETES_RSS_PREDEFINIES:
+            requete_base = str(requete_base).strip()
+            requetes.append({
+                "requete": requete_base,
+                "mot_cle": requete_base,
+                "departement": code,
+                "nom_departement": nom_dept,
+                "lieu": "",
+                "annee": ANNEE_CIBLE,
+                "famille": famille,
+                "categorie": famille,
+                "complement": "",
+                "geo_recherche": construire_bloc_geo_recherche({
+                    "departement": code,
+                    "lieu": "",
+                }),
+                "id_requete": (
+                    f"{code}|{ANNEE_CIBLE}|{famille}|"
+                    f"{normaliser(requete_base)}"
+                ),
+            })
 
-        for annee in annees:
-            for famille, liste_requetes in (
-                ("emploi", REQUETES_EMPLOI),
-                ("superieur", REQUETES_SUPERIEUR),
-            ):
-                for requete_base in liste_requetes:
-                    requetes.append(
-                        {
-                            "requete": str(requete_base).strip(),
-                            "departement": code,
-                            "nom_departement": nom_dept,
-                            "lieu": "",
-                            "annee": int(annee),
-                            "famille": famille,
-                            "geo_recherche": construire_bloc_geo_recherche(
-                                {
-                                    "departement": code,
-                                    "lieu": "",
-                                }
-                            ),
-                            "id_requete": (
-                                f"{code}|{annee}|{famille}|"
-                                f"{normaliser(str(requete_base))}"
-                            ),
-                        }
-                    )
-
-    # Dédoublonnage final sans modifier l'ordre de génération.
     uniques = []
     vus = set()
-
     for requete in requetes:
         cle = str(requete.get("id_requete", "")).strip()
         if not cle or cle in vus:
@@ -1280,8 +1251,6 @@ def construire_requetes(departements):
         vus.add(cle)
         uniques.append(requete)
 
-    # Validation géographique finale : une requête invalide ne doit jamais
-    # partir vers le moteur RSS.
     valides = []
     for requete in uniques:
         try:
@@ -1291,8 +1260,9 @@ def construire_requetes(departements):
             continue
 
     print(
-        f"Pré-requêtes V45 : {len(requetes)} générées -> "
-        f"{len(valides)} uniques et géographiquement valides"
+        f"Catalogue RSS V61.1 : {len(REQUETES_RSS_PREDEFINIES)} requêtes fixes "
+        f"x {len([c for c in departements['departements'] if str(c).strip() in DEPARTEMENTS_CIBLES])} départements "
+        f"= {len(requetes)} requêtes -> {len(valides)} valides"
     )
     return valides
 
@@ -3944,54 +3914,31 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         else:
             c["filtre_metier_apec_v54"] = "A_VERIFIER"
 
-    # V61 — Apec Fit = priorité, pas barrière.
-    # Les exclusions déterministes ont déjà été appliquées : géographie,
-    # période, type d'événement, exclusions fortes. Tous les candidats
-    # restants peuvent être jugés par Gemini. On limite seulement le volume
-    # afin de respecter le budget quotidien 450 appels (3 tours × 140 = 420).
-    candidats_avant_priorisation = list(a_traiter)
-    candidats_rejetes_v44 = []
-    for candidat in a_traiter:
-        fit = str(candidat.get("apec_fit_v61", "") or "").upper()
-        if not fit:
-            # Score Python + signaux positifs : jamais négatif.
-            score_fit = int(candidat.get("score_cible_apec", candidat.get("score", 0)) or 0)
-            signaux = str(candidat.get("signaux_cible_apec", "") or "")
-            if any(x in signaux.lower() for x in ("cadre", "recrut", "alumni", "entreprise", "bac+5")):
-                score_fit += 15
-            candidat["apec_fit_score_v61"] = max(0, score_fit)
-        else:
-            candidat["apec_fit_score_v61"] = {"FORT":90,"MOYEN":60,"FAIBLE":20}.get(fit, 40)
-        candidat["apec_gate_v61"] = "PRIORITE"
-        candidat["v61_eligible_gemini"] = "OUI"
+    # V54 : barrière Apec renforcée AVANT toute consommation Gemini.
+    candidats_avant_filtre_v44 = list(a_traiter)
+    candidats_rejetes_v44 = [
+        candidat for candidat in candidats_avant_filtre_v44
+        if not filtrer_apec_strict_v44(candidat)
+    ]
+    a_traiter = [
+        candidat for candidat in candidats_avant_filtre_v44
+        if candidat not in candidats_rejetes_v44
+    ]
 
-    a_traiter = sorted(
-        a_traiter,
-        key=lambda r: (
-            int(r.get("apec_fit_score_v61", 0) or 0),
-            1 if "FORTE" in str(r.get("priorite_2027", "")).upper() else 0,
-            int(r.get("score", 0) or 0),
-            1 if str(r.get("preuve_evenement_v42", "")).upper() == "FORTE" else 0,
-        ),
-        reverse=True
+    # Ces candidats ne sont pas "perdus" : V44 les a volontairement rejetés.
+    # On les conserve dans l'objet IA pour l'audit/BDD, mais ils seront
+    # explicitement masqués dans l'affichage du jour.
+    for candidat in candidats_rejetes_v44:
+        candidat["ia_analyse"] = "V44_REJET"
+        candidat["bdd_reutilise"] = False
+        candidat["memoire_ia"] = "NON"
+
+    AUDIT_PIPELINE["rejets_v44"] = len(candidats_rejetes_v44)
+
+    print(
+        f"🛡️ V44/V46 — filtre Apec : {len(a_traiter)} candidats IA / "
+        f"{len(candidats_rejetes_v44)} rejets anti-bruit"
     )
-    si_volume = len(a_traiter)
-    a_traiter = a_traiter[:MAX_IA_31_CANDIDATS]
-    candidats_hors_volume = candidats_avant_priorisation[MAX_IA_31_CANDIDATS:]
-    for candidat in candidats_hors_volume:
-        candidat.update({
-            "decision_ia":"IA_NON_ANALYSE",
-            "confiance_ia":0,
-            "raison_ia":f"Hors volume V61 du jour : priorité Apec Fit plus faible. Retentable au prochain run.",
-            "ia_analyse":"NON",
-            "statut_final":"À vérifier",
-            "v61_eligible_gemini":"NON",
-            "v61_volume_reporte":"OUI",
-        })
-    AUDIT_PIPELINE["candidats_v61_avant_volume"] = si_volume
-    AUDIT_PIPELINE["candidats_v61_envoyes_gemini"] = len(a_traiter)
-    AUDIT_PIPELINE["rejets_v44"] = 0
-    print(f"🧭 V61 — Apec Fit priorité : {len(a_traiter)} candidats envoyés à Gemini / {len(candidats_hors_volume)} reportés")
 
     if IA_TEST_MODE and IA_TEST_MAX_CANDIDATS > 0:
         a_traiter = a_traiter[:IA_TEST_MAX_CANDIDATS]
@@ -4004,7 +3951,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     AUDIT_PIPELINE["preuves_absentes"] = sum(1 for r in preuves if r.get("preuve_evenement_v42") == "ABSENTE")
     AUDIT_PIPELINE["sources_secondaires_trouvees"] = sum(int(r.get("nombre_sources_secondaires_v42", 0) or 0) for r in preuves)
 
-    ia_resultats = list(geo_preexclus) + list(geo_reutilises_bdd) + list(reutilises_bdd) + list(memorises) + list(candidats_hors_volume)
+    ia_resultats = list(geo_preexclus) + list(geo_reutilises_bdd) + list(reutilises_bdd) + list(memorises)
     quota_local = _charger_quota_gemini()
     quota_bloque = bool(quota_local.get("quota_bloque"))
     appels_31 = appels_38 = 0
@@ -4024,7 +3971,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         )
 
     print("\n========================================")
-    print("IA V61 — APEC FIT PRIORITÉ + 3 TOURS 3.1 + TOP 8 EN 3.8")
+    print("IA V54 — 3 TOURS 3.1 + TOP 10 EN 3.8")
     print("========================================")
     print(f"Règles : {IA_RULES_VERSION}")
     print(f"Candidats dans le flux IA : {len(candidats) + len(geo_preexclus)}")
@@ -4210,8 +4157,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         metier_fort = 25 if r.get("metier_apec_fort_v54") == "OUI" else (12 if r.get("metier_apec_v54") == "OUI" else 0)
         oa = int(r.get("openagenda_preuve_v54", 0) or 0)
         oa_bonus = 20 if r.get("openagenda_v54") == "OUI" else 0
-        fit = int(r.get("apec_fit_score_v61", 0) or 0)
-        return (fit + conflit + incert + fort + p2027 + metier + metier_fort + oa + oa_bonus, py, c3)
+        return (conflit + incert + fort + p2027 + metier + metier_fort + oa + oa_bonus, py, c3)
 
     top_38 = [] if quota_bloque else sorted([r for r in t3_ok if r.get("ia_analyse") == "OUI"], key=priorite_38, reverse=True)[:MAX_IA_38]
 
@@ -4641,8 +4587,8 @@ def executer_sorties_v8_v10(delta, stats_operateurs, pertinents, a_verifier, non
     meta.update({
         "gemini_model": "gemini-3.1-flash-lite → gemini-3.8-flash",
         "gemini_score_min": GEMINI_SCORE_MIN,
-        "gemini_max_analyses": "3.1 max 140 candidats / 3.8 max 8",
-        "gemini_cooldown": "3.1: 10 s / 3.8: 60 s | V61 Apec Fit priorité",
+        "gemini_max_analyses": "3.1 illimité / 3.8 max 5",
+        "gemini_cooldown": "3.1: 10 s / 3.8: 60 s",
         "memoire_ia_fichier": str(IA_MEMORY_FILE.relative_to(ROOT)),
         "memoire_ia_reutilisations": sum(1 for r in ia_resultats if r.get("memoire_ia") == "OUI"),
         "memoire_ia_nouveaux": sum(1 for r in ia_resultats if r.get("ia_analyse") == "OUI" and r.get("memoire_ia") != "OUI"),
@@ -4826,13 +4772,11 @@ def sauvegarder(
     candidats_ia = [
         r for r in tous
         if r.get("bdd_reutilise") is not True
-        and r.get("decision_ia") in {"PERTINENT", "A_VERIFIER", "IA_INDISPONIBLE"}
-    ]
-
-    audit_rejets = [
-        r for r in tous
-        if r.get("bdd_reutilise") is not True
-        and r.get("decision_ia") == "NON_PERTINENT"
+        and (
+            r.get("ia_analyse") in ("OUI", "MEMOIRE")
+            or r.get("decision_ia") == "IA_INDISPONIBLE"
+            or r.get("decision_ia") == "IA_NON_ANALYSE"
+        )
     ]
 
     def cle_tri_ia(resultat):
@@ -4858,12 +4802,6 @@ def sauvegarder(
 
     dataframe(candidats_ia).to_csv(
         DATA / "resultats_ia.csv",
-        index=False,
-        encoding="utf-8-sig"
-    )
-
-    dataframe(audit_rejets).to_csv(
-        DATA / "audit_rejets.csv",
         index=False,
         encoding="utf-8-sig"
     )
@@ -4943,9 +4881,7 @@ def _charger_bdd_candidats():
         data = json.loads(CANDIDATS_BDD_FILE.read_text(encoding="utf-8"))
         if not isinstance(data, dict):
             raise ValueError("BDD invalide")
-        if data.get("version") != CANDIDATS_BDD_VERSION:
-            print(f"♻️ V61 — BDD ancienne version ({data.get('version')}) invalidée : {CANDIDATS_BDD_VERSION} requise.")
-            return {"version": CANDIDATS_BDD_VERSION, "updated_at": "", "items": {}}
+        data.setdefault("version", CANDIDATS_BDD_VERSION)
         data.setdefault("updated_at", "")
         data.setdefault("items", {})
         corrections = _sanitiser_scores_non_negatifs(data)
@@ -5018,12 +4954,7 @@ def classifier_candidats_bdd(resultats, bdd):
             continue
 
         ancienne_sig = entree.get("signature_source", "")
-        ancienne_contenu = entree.get("signature_contenu", "")
-        nouvelle_contenu = _signature_contenu_candidat(resultat)
-        ancienne_version = entree.get("engine_version", "")
-        if (ancienne_version == VERSION_PROGRAMME
-                and ancienne_sig == sig_source
-                and (not ancienne_contenu or ancienne_contenu == nouvelle_contenu)):
+        if ancienne_sig == sig_source:
             reutilises.append(_restaurer_resultat_bdd(resultat, entree))
         else:
             resultat["bdd_candidat_connu"] = True
@@ -5068,8 +4999,6 @@ def enregistrer_candidats_bdd(resultats, bdd):
             "signature_source": resultat.get("bdd_signature_source")
                 or _signature_source_candidat(resultat),
             "signature_contenu": _signature_contenu_candidat(resultat),
-            "engine_version": VERSION_PROGRAMME,
-            "analysis_version": IA_RULES_VERSION,
             "first_seen": entree.get("first_seen", now),
             "last_seen": now,
             "last_analyzed": now,
@@ -5870,9 +5799,9 @@ def main():
     # Sorties quotidiennes : uniquement les candidats NOUVEAUX ou MODIFIÉS.
     # La BDD et les mémoires restent complètes, mais elles ne polluent jamais
     # le CSV/Excel/PDF/affichage quotidien.
-    pertinents = [r for r in pertinents_ia if r.get("bdd_reutilise") is not True]
-    a_verifier = [r for r in a_verifier_ia if r.get("bdd_reutilise") is not True]
-    non_pertinents = [r for r in (non_pertinents_python + non_pertinents_ia) if r.get("bdd_reutilise") is not True]
+    pertinents = [r for r in pertinents_ia if r.get("bdd_reutilise") is not True and r.get("ia_analyse") != "MEMOIRE"]
+    a_verifier = [r for r in a_verifier_ia if r.get("bdd_reutilise") is not True and r.get("ia_analyse") != "MEMOIRE"]
+    non_pertinents = [r for r in (non_pertinents_python + non_pertinents_ia) if r.get("bdd_reutilise") is not True and r.get("ia_analyse") != "MEMOIRE"]
 
     AUDIT_PIPELINE["pertinents_final"] = len(pertinents)
     AUDIT_PIPELINE["a_verifier_final"] = len(a_verifier)
