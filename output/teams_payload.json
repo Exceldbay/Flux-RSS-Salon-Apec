@@ -18,7 +18,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "03/12/2026 11:16",
+            "text": "03/12/2026",
             "isSubtle": true,
             "spacing": "None"
           },
@@ -27,7 +27,7 @@
             "facts": [
               {
                 "title": "Nouveaux pertinents",
-                "value": "6"
+                "value": "0"
               },
               {
                 "title": "Promus pertinents",
@@ -35,7 +35,7 @@
               },
               {
                 "title": "Nouveaux 2027 à vérifier",
-                "value": "1"
+                "value": "28"
               },
               {
                 "title": "Évolutions utiles",
@@ -47,11 +47,11 @@
               },
               {
                 "title": "À vérifier actuels",
-                "value": "30"
+                "value": "28"
               },
               {
                 "title": "Tâches terminées",
-                "value": "9/12"
+                "value": "0/0"
               },
               {
                 "title": "Erreurs tâches",
@@ -67,14 +67,14 @@
           },
           {
             "type": "TextBlock",
-            "text": "Portes ouvertes de l’université de Poitiers – le samedi 6 février 2027 – Université de Poitiers",
+            "text": "OPTINERIS | Mes événements France Travail | OpenAgenda",
             "weight": "Bolder",
             "wrap": true,
             "spacing": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "**NOUVEAU PERTINENT** · dép. 86 · score 56 · 2027 FORTE · date non précisée · Université de Poitiers",
+            "text": "**2027 À VÉRIFIER** · dép. 16 · score 7 · date non précisée · OpenAgenda",
             "wrap": true,
             "spacing": "None"
           },
@@ -84,21 +84,21 @@
               {
                 "type": "Action.OpenUrl",
                 "title": "Ouvrir la source",
-                "url": "https://www.univ-poitiers.fr/portes-ouvertes-de-luniversite-de-poitiers/"
+                "url": "https://openagenda.com/fr/francetravail/events/optineris"
               }
             ],
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "Journée Portes Ouvertes - Campus Rodez | 3iL Ingénieurs",
+            "text": "OPTINERIS | Mes événements France Travail | OpenAgenda",
             "weight": "Bolder",
             "wrap": true,
             "spacing": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "**NOUVEAU PERTINENT** · dép. 19 · score 56 · 2027 FORTE · date non précisée · 3iL Ingénieurs",
+            "text": "**2027 À VÉRIFIER** · dép. 16 · score 7 · date non précisée · OpenAgenda",
             "wrap": true,
             "spacing": "None"
           },
@@ -108,21 +108,21 @@
               {
                 "type": "Action.OpenUrl",
                 "title": "Ouvrir la source",
-                "url": "https://www.3il-ingenieurs.fr/agenda/journee-portes-ouvertes-campus-rodez/"
+                "url": "https://openagenda.com/fr/francetravail/events/optineris-6143661"
               }
             ],
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "Salons et forums Archives - ENSIL-ENSCI",
+            "text": "OPTINERIS | Mes événements France Travail | OpenAgenda",
             "weight": "Bolder",
             "wrap": true,
             "spacing": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "**NOUVEAU PERTINENT** · dép. 87 · score 68 · 2027 MOYENNE · date non précisée · ENSIL-ENSCI",
+            "text": "**2027 À VÉRIFIER** · dép. 16 · score 7 · date non précisée · OpenAgenda",
             "wrap": true,
             "spacing": "None"
           },
@@ -132,21 +132,21 @@
               {
                 "type": "Action.OpenUrl",
                 "title": "Ouvrir la source",
-                "url": "https://www.ensil-ensci.unilim.fr/events/category/salons-et-forums/"
+                "url": "https://openagenda.com/fr/francetravail/events/optineris-8865515"
               }
             ],
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "Creuse. \"Découvrir l'industrie\" : forum, job dating et témoignages à Guéret le 1er décembre",
+            "text": "OPTINERIS | Mes événements France Travail | OpenAgenda",
             "weight": "Bolder",
             "wrap": true,
             "spacing": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "**NOUVEAU PERTINENT** · dép. 23 · score 43 · date non précisée · echoduberry.fr",
+            "text": "**2027 À VÉRIFIER** · dép. 16 · score 7 · date non précisée · OpenAgenda",
             "wrap": true,
             "spacing": "None"
           },
@@ -156,21 +156,21 @@
               {
                 "type": "Action.OpenUrl",
                 "title": "Ouvrir la source",
-                "url": "https://www.echoduberry.fr/actualite-38111-creuse-decouvrir-l-industrie-forum-job-dating-et-temoignages-a-gueret-le-1er-decembre"
+                "url": "https://openagenda.com/fr/francetravail/events/optineris-8334531"
               }
             ],
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "\"C'est ce qui m'a fait venir\" : une boîte de nuit accueille un job dating pour des jeunes de Poitiers - ICI",
+            "text": "La Rochelle Congrès | Espace Encan & Georges-Pernoud - La Rochelle Congrès",
             "weight": "Bolder",
             "wrap": true,
             "spacing": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "**NOUVEAU PERTINENT** · dép. 86 · score 39 · date non précisée · ici.fr",
+            "text": "**2027 À VÉRIFIER** · dép. 17 · score 7 · date non précisée · La Rochelle Événements",
             "wrap": true,
             "spacing": "None"
           },
@@ -180,21 +180,21 @@
               {
                 "type": "Action.OpenUrl",
                 "title": "Ouvrir la source",
-                "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-poitou/c-est-ce-qui-m-a-fait-venir-une-boite-de-nuit-accueille-un-job-dating-pour-des-jeunes-de-poitiers-4789877"
+                "url": "https://www.larochelle-congres.fr/fr"
               }
             ],
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "\"Ce rendez-vous illustre bien la vitalité du tissu économique du Haut Val de Sèvre\" : un job dating record avec 260 offres d’emploi à La Crèche",
+            "text": "JU Strasbourg - Journées des Universités 2027 : salon, portes ouvertes - jds.fr",
             "weight": "Bolder",
             "wrap": true,
             "spacing": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "**NOUVEAU PERTINENT** · dép. 79 · score 35 · date non précisée · lanouvellerepublique.fr",
+            "text": "**2027 À VÉRIFIER** · dép. 79 · score 0 · date non précisée · jds.fr",
             "wrap": true,
             "spacing": "None"
           },
@@ -204,21 +204,21 @@
               {
                 "type": "Action.OpenUrl",
                 "title": "Ouvrir la source",
-                "url": "https://www.lanouvellerepublique.fr/deux-sevres/commune/la-creche/un-job-dating-record-avec-260-offres-a-la-creche-1770036368"
+                "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPV2dkRjhUQ1JNU1lmbnlPcDJoeFZnWThZLWNJV182a3NQYklJTU5mcE1mcmlRS2l0M3JUd1A0bkkwUmRrYncyQUE4cHZKYzN5VUt6UUVYRkpZYkh2UTJGUUdmel9zMjVwa3d3enRMdW5ZVzd4eWlDQndDRVpoX3M3bkRKbWYyN190V1BBVW1FMTdKbElhYm5fYTM3UXgyMVdNSzgwZkhfT2wyZERPN0QxMXZucEIwTlhtQVRFbW04c2ZfYWhMbHc?oc=5"
               }
             ],
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "Hagetmau : le Forum de l’emploi industriel a réuni entreprises et candidats",
+            "text": "Salon De L’habitat 2027 Pérols : dates, horaires, tarifs, exposants - jds.fr",
             "weight": "Bolder",
             "wrap": true,
             "spacing": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "**2027 À VÉRIFIER** · dép. 17 · score 35 · 2027 FORTE · date non précisée · Sud Ouest",
+            "text": "**2027 À VÉRIFIER** · dép. 79 · score 0 · date non précisée · jds.fr",
             "wrap": true,
             "spacing": "None"
           },
@@ -228,147 +228,93 @@
               {
                 "type": "Action.OpenUrl",
                 "title": "Ouvrir la source",
-                "url": "https://www.sudouest.fr/landes/hagetmau/hagetmau-le-forum-de-l-emploi-industriel-a-reuni-entreprises-et-candidats-30641107.php"
+                "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOYXZmYWdpcUxOS0p3enBfeHR4WHBtUW9WRlk2MmdYMm1lVllmMEVOWEpfWWgyMlBZcW4xZDNJdktjZFJOUXE1X0JJSkdEX3N3cE5XUkRoT1p5OTlWQjNfcGVEUmxWdDFVN0pqaHZhSUlWbmxYNkpYU1plMEdocXpBVnVNQi02TzBVQWt5NWRMZF9fQQ?oc=5"
               }
             ],
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "Suivi détaillé des tâches",
+            "text": "Le Salon de l’enseignement supérieur à Montpellier. 2027 : dates, horaires, tarifs, exposants - jds.fr",
             "weight": "Bolder",
-            "spacing": "Medium"
-          },
-          {
-            "type": "TextBlock",
-            "text": "✅ T01 — Collecte RSS · 6.0s — 4786 résultats, 6 erreurs",
             "wrap": true,
-            "spacing": "None",
-            "size": "Small"
+            "spacing": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Collecte sources externes · 88.0s — 321 résultats externes",
+            "text": "**2027 À VÉRIFIER** · dép. 79 · score 0 · date non précisée · jds.fr",
             "wrap": true,
-            "spacing": "None",
-            "size": "Small"
+            "spacing": "None"
+          },
+          {
+            "type": "ActionSet",
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Ouvrir la source",
+                "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOeVlKSU10RFczRlZsNVJCRlVhZFNHNW1oLXltTVNpSWc5UXVJeHBjOEltSzR4SWpLbllLVVNNdTdNQjQzcFZPaEdoNEpQd1I4djI1V200ZVRqZS1WUmY5ZGQzT05YWlhRN3ZmeTZVVlU5dGw1RzNrM3NiTElmVHpSNHlJV0dENGdZdkVDaVZlTXJpbnJzNHlUOFg0VUVNY1JLcTlrUy13RE45c0JYbk9xTXJPM3gxZw?oc=5"
+              }
+            ],
+            "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Dédoublonnage · 2.0s — 111 résultats conservés après traitement",
-            "wrap": true,
-            "spacing": "None",
-            "size": "Small"
-          },
-          {
-            "type": "TextBlock",
-            "text": "✅ T01 — Scoring / qualification — 11 pertinents / 89 à vérifier / 11 non pertinents",
-            "wrap": true,
-            "spacing": "None",
-            "size": "Small"
-          },
-          {
-            "type": "TextBlock",
-            "text": "⏳ T01 — Enrichissement pages",
-            "wrap": true,
-            "spacing": "None",
-            "size": "Small"
-          },
-          {
-            "type": "TextBlock",
-            "text": "✅ T01 — Analyse IA · 4332.0s — 100 candidats traités",
-            "wrap": true,
-            "spacing": "None",
-            "size": "Small"
-          },
-          {
-            "type": "TextBlock",
-            "text": "✅ T01 — Delta / historique — 0 évolutions détectées",
-            "wrap": true,
-            "spacing": "None",
-            "size": "Small"
-          },
-          {
-            "type": "TextBlock",
-            "text": "✅ T01 — Statistiques opérateurs — 27 opérateurs mesurés",
-            "wrap": true,
-            "spacing": "None",
-            "size": "Small"
-          },
-          {
-            "type": "TextBlock",
-            "text": "✅ T01 — Sauvegarde CSV — CSV principaux + audits enregistrés",
-            "wrap": true,
-            "spacing": "None",
-            "size": "Small"
-          },
-          {
-            "type": "TextBlock",
-            "text": "✅ T01 — Synchronisation Excel · 1.0s — Classeur Excel mis à jour",
-            "wrap": true,
-            "spacing": "None",
-            "size": "Small"
-          },
-          {
-            "type": "TextBlock",
-            "text": "🔄 T01 — Préparation Teams",
-            "wrap": true,
-            "spacing": "None",
-            "size": "Small"
-          },
-          {
-            "type": "TextBlock",
-            "text": "⏳ T01 — Envoi Teams",
-            "wrap": true,
-            "spacing": "None",
-            "size": "Small"
-          },
-          {
-            "type": "TextBlock",
-            "text": "Opérateurs les plus utiles",
+            "text": "SITEVI 2027 : salon international viticulture, arboriculture et innovation à Montpellier - jds.fr",
             "weight": "Bolder",
-            "spacing": "Medium"
+            "wrap": true,
+            "spacing": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "source:site_officiel — 20 uniques · 3 pertinents · 0 à vérifier",
+            "text": "**2027 À VÉRIFIER** · dép. 79 · score 0 · date non précisée · jds.fr",
             "wrap": true,
             "spacing": "None"
           },
           {
-            "type": "TextBlock",
-            "text": "\"job dating\" — 110 uniques · 2 pertinents · 6 à vérifier",
-            "wrap": true,
+            "type": "ActionSet",
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Ouvrir la source",
+                "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxONktPMUJxajdlU2FXdFdGRzRhWXhUX1BMY0FTeURQNzl0WnVDX1hacU9wOU8yNmJpTnlqb0c5VndHZS1ycVB3WHI3RUFLcTFtZ3N5UUZ3UEw5Y2xfWmE3M204emhuei1aLWpRcHZJWU1SUW5GQjZrSVNfLUloUE9tSkRn?oc=5"
+              }
+            ],
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "\"portes ouvertes\" université — 44 uniques · 1 pertinents · 2 à vérifier",
+            "text": "Portes ouvertes à l'UHA 2027 : université et IUT Mulhouse, Colmar - jds.fr",
+            "weight": "Bolder",
+            "wrap": true,
+            "spacing": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "**2027 À VÉRIFIER** · dép. 79 · score 0 · date non précisée · jds.fr",
             "wrap": true,
             "spacing": "None"
           },
           {
-            "type": "TextBlock",
-            "text": "\"forum emploi\" — 63 uniques · 1 pertinents · 1 à vérifier",
-            "wrap": true,
+            "type": "ActionSet",
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Ouvrir la source",
+                "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOdEtScFhyRElZa29yZ3dTUlRPUV9rZHJuMHBSTGJKMlIzTXRvNkpjd0ZqUFJfWTZYR2VxOVoxY3A1TmlZcWpZX2w4YXFMWXgtdXB3aGVwYzV3Q19YZThjQ0V4ejJZN2pkU1pPeXNtZ2x5MC1mbzBESGZMN3ZKSUs4UzRocFpWZEJELTJlZTRTOA?oc=5"
+              }
+            ],
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "\"salon emploi\" — 50 uniques · 0 pertinents · 3 à vérifier",
-            "wrap": true,
-            "spacing": "None"
-          },
-          {
-            "type": "TextBlock",
-            "text": "Suivi d'exécution : ✅ Toutes les tâches sont terminées · 9/12 terminées",
+            "text": "Suivi d'exécution : ✅ Toutes les tâches sont terminées · 0/0 terminées",
             "wrap": true,
             "spacing": "Medium",
             "weight": "Bolder"
           },
           {
             "type": "TextBlock",
-            "text": "IA : 69 appels · 0 mémoire · 0 non analysés · quota bloqué : NON · modèle : gemini-3.1-flash-lite → gemini-3.8-flash · seuil : 0 · max : 3.1 illimité / 3.8 max 5",
+            "text": "IA : 8 appels · 0 mémoire · 0 non analysés · quota bloqué : NON · modèle : 3.8 + 3.1 · seuil : 0 · max : 8",
             "isSubtle": true,
             "wrap": true,
             "spacing": "Medium"
