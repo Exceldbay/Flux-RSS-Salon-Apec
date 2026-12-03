@@ -55,7 +55,7 @@ import requests
 from requests.adapters import HTTPAdapter
 from bs4 import BeautifulSoup
 
-from ia import (analyser_resultat_31, analyser_resultat_31_tour2, analyser_resultat_31_tour3, analyser_resultat_38, preanalyser_geographie, METIERS_APEC_REFERENTIEL as METIERS_APEC_REFERENTIEL_IA, analyser_pertinence_apec_v54)
+from ia import (analyser_resultat_38_analyste, arbitrer_top_31, preanalyser_geographie, METIERS_APEC_REFERENTIEL as METIERS_APEC_REFERENTIEL_IA, analyser_pertinence_apec_v54)
 from sources_externes import collecter_sources_externes
 from teams import construire_resume_teams, envoyer_teams, sauvegarder_payload
 
@@ -113,13 +113,13 @@ CONFIG = ROOT / "config"
 DATA = ROOT / "data"
 OUTPUT = ROOT / "output"
 IA_MEMORY_FILE = DATA / "ia_memoire.json"
-IA_MEMORY_VERSION = "v2-global"
+IA_MEMORY_VERSION = "v62-38-analyste-31-scoring"
 GLOBAL_MEMORY_FILE = DATA / "memoire_veille_globale.json"
 MEMORY_REFRESH_DAYS = int(os.getenv("MEMORY_REFRESH_DAYS", "7"))
 # BDD persistante des candidats déjà analysés
 CANDIDATS_BDD_DIR = DATA / "bdd"
 CANDIDATS_BDD_FILE = CANDIDATS_BDD_DIR / "candidats_analyses.json"
-CANDIDATS_BDD_VERSION = "v1"
+CANDIDATS_BDD_VERSION = "v62-38-analyste-31-scoring"
 # Historique des runs précédentes : utilisé pour enrichir/amorcer la BDD
 # sans relancer automatiquement les recherches ou Gemini.
 HISTORIQUE_RUNS_DIR = OUTPUT
@@ -135,11 +135,11 @@ TIMEOUT = 10
 MAX_RETRIES = 2
 COOLDOWN_31_SECONDS = int(os.getenv("GEMINI_31_COOLDOWN_SECONDS", "10"))
 COOLDOWN_38_SECONDS = int(os.getenv("GEMINI_38_COOLDOWN_SECONDS", "60"))
-MAX_IA_38 = int(os.getenv("MAX_GEMINI_38_ANALYSES", "10"))
+MAX_IA_38 = int(os.getenv("MAX_GEMINI_38_ANALYSES", "8"))
 IA_TEST_MODE = os.getenv("IA_TEST_MODE", "false").lower() == "true"
 IA_TEST_MAX_CANDIDATS = int(os.getenv("IA_TEST_MAX_CANDIDATS", "5"))
 IA_TEST_NO_PERSIST = os.getenv("IA_TEST_NO_PERSIST", "false").lower() == "true"
-IA_RULES_VERSION = "2026-12-02-v55-missions-apec-analyse-evenement-2027"
+IA_RULES_VERSION = "2026-12-03-v62-38-analyste-31-scoring-pertinence"
 GEMINI_SCORE_MIN = int(os.getenv("SEUIL_GEMINI", "0"))  # V36 : pas de seuil bloquant par défaut
 # V49 : budget local de sécurité inférieur au quota gratuit Gemini 3.1.
 # 450 appels/jour laisse une marge de 50 appels sur une limite annoncée de 500.
@@ -464,7 +464,7 @@ def charger_memoire():
 
 def memoire_valide(entree):
     """Vrai si la décision mémorisée peut être réutilisée sans appeler l'IA."""
-    if not entree:
+    if not entree or entree.get("engine_version") != IA_RULES_VERSION:
         return False
     if entree.get("version_regles") != REGLES_VERSION:
         return False
@@ -555,7 +555,7 @@ def get_session():
 # REQUÊTES RSS
 # ============================================================
 
-# Catalogue RSS V61.1 : requêtes fixes et précises.
+# Catalogue RSS V62 : requêtes fixes et précises.
 #
 # IMPORTANT : aucune génération automatique de variantes, de villes ou de
 # compléments n'est effectuée. Chaque requête est volontairement explicite
@@ -1204,7 +1204,7 @@ def charger_operateurs_web_v2():
 
 def construire_requetes(departements):
     """
-    V61.1 — transforme uniquement le catalogue RSS prédéfini en requêtes
+    V62 — transforme uniquement le catalogue RSS prédéfini en requêtes
     géographiques. Il n'y a plus de génération de variantes sémantiques,
     de requêtes "prochaine édition", ni de recherche ville par ville.
 
@@ -1260,7 +1260,7 @@ def construire_requetes(departements):
             continue
 
     print(
-        f"Catalogue RSS V61.1 : {len(REQUETES_RSS_PREDEFINIES)} requêtes fixes "
+        f"Catalogue RSS V62 : {len(REQUETES_RSS_PREDEFINIES)} requêtes fixes "
         f"x {len([c for c in departements['departements'] if str(c).strip() in DEPARTEMENTS_CIBLES])} départements "
         f"= {len(requetes)} requêtes -> {len(valides)} valides"
     )
@@ -1713,6 +1713,7 @@ def sauvegarder_memoire_ia(resultats, ancienne_memoire=None):
             continue
         item = {
             "signature": _signature_memoire(r),
+            "engine_version": IA_RULES_VERSION,
             "date_memorisation": datetime.now().isoformat(),
             "titre": r.get("titre", ""),
             "url": r.get("url", ""),
@@ -1750,7 +1751,7 @@ def appliquer_memoire_ia(candidats, memoire):
         key = _cle_memoire_evenement(r)
         item = memoire.get(key) if key else None
         signature = _signature_memoire(r)
-        if item and item.get("signature") == signature:
+        if item and item.get("engine_version") == IA_RULES_VERSION and item.get("signature") == signature:
             for k, v in (item.get("page") or {}).items():
                 if v not in ("", None):
                     r[k] = v
@@ -3914,30 +3915,30 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         else:
             c["filtre_metier_apec_v54"] = "A_VERIFIER"
 
-    # V54 : barrière Apec renforcée AVANT toute consommation Gemini.
+    # V62 : l'Apec Fit n'est plus une barrière avant Gemini.
+    # Les règles déterministes (2027, géographie, vrai événement, exclusions)
+    # restent bloquantes. Le cadrage Apec sert uniquement à PRIORISER les candidats.
     candidats_avant_filtre_v44 = list(a_traiter)
-    candidats_rejetes_v44 = [
-        candidat for candidat in candidats_avant_filtre_v44
-        if not filtrer_apec_strict_v44(candidat)
-    ]
-    a_traiter = [
-        candidat for candidat in candidats_avant_filtre_v44
-        if candidat not in candidats_rejetes_v44
-    ]
-
-    # Ces candidats ne sont pas "perdus" : V44 les a volontairement rejetés.
-    # On les conserve dans l'objet IA pour l'audit/BDD, mais ils seront
-    # explicitement masqués dans l'affichage du jour.
-    for candidat in candidats_rejetes_v44:
-        candidat["ia_analyse"] = "V44_REJET"
-        candidat["bdd_reutilise"] = False
-        candidat["memoire_ia"] = "NON"
-
-    AUDIT_PIPELINE["rejets_v44"] = len(candidats_rejetes_v44)
-
+    candidats_rejetes_v44 = []
+    for candidat in candidats_avant_filtre_v44:
+        if candidat.get("metier_apec_fort_v54") == "OUI":
+            candidat["priorite_apec_fit_v62"] = "FORTE"
+        elif candidat.get("metier_apec_v54") == "OUI" or candidat.get("cadrage_apec_v43") == "POTENTIEL_APEC_FORT":
+            candidat["priorite_apec_fit_v62"] = "MOYENNE"
+        else:
+            candidat["priorite_apec_fit_v62"] = "A_EVALUER"
+    a_traiter = sorted(
+        candidats_avant_filtre_v44,
+        key=lambda c: (
+            {"FORTE": 2, "MOYENNE": 1, "A_EVALUER": 0}.get(c.get("priorite_apec_fit_v62"), 0),
+            int(c.get("score", 0) or 0)
+        ),
+        reverse=True,
+    )
+    AUDIT_PIPELINE["rejets_v44"] = 0
     print(
-        f"🛡️ V44/V46 — filtre Apec : {len(a_traiter)} candidats IA / "
-        f"{len(candidats_rejetes_v44)} rejets anti-bruit"
+        f"🎯 V62 — Apec Fit = priorité : {len(a_traiter)} candidats transmis à Gemini 3.8 "
+        f"(aucun rejet sur le seul critère Apec Fit)"
     )
 
     if IA_TEST_MODE and IA_TEST_MAX_CANDIDATS > 0:
@@ -3971,7 +3972,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         )
 
     print("\n========================================")
-    print("IA V54 — 3 TOURS 3.1 + TOP 10 EN 3.8")
+    print("IA V62 — 3.8 ANALYSTE + TOP 8 ARBITRAGE 3.1")
     print("========================================")
     print(f"Règles : {IA_RULES_VERSION}")
     print(f"Candidats dans le flux IA : {len(candidats) + len(geo_preexclus)}")
@@ -3980,7 +3981,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     print(f"BDD : {len(reutilises_bdd)} réutilisés / {len(nouveaux_bdd)} nouveaux / {len(modifies_bdd)} modifiés")
     print(f"Mémoire IA : {len(memorises)} réutilisés")
     print(f"À analyser : {len(a_traiter)}" + (f" | MODE TEST, max {IA_TEST_MAX_CANDIDATS}" if IA_TEST_MODE else ""))
-    print(f"3.1 : 3 tours, cooldown {COOLDOWN_31_SECONDS}s | budget {GEMINI_31_BUDGET_JOUR}/jour | 3.8 : TOP {MAX_IA_38}, cooldown {COOLDOWN_38_SECONDS}s")
+    print(f"3.8 : analyste unique | 3.1 : arbitre TOP {MAX_IA_38}")
 
     def appel_avec_cooldown(fn, args, cooldown, dernier):
         if dernier:
@@ -3989,231 +3990,89 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         resultat = fn(*args)
         return resultat, time.time()
 
-    # PHASE 1 — 3.1 TOUR 1
-    t1_ok = []
-    dernier = 0.0
-    for i, r in enumerate(a_traiter, 1):
-        if not _quota_31_autorise(quota_local):
-            quota_bloque = True
-            _bloquer_quota_31(quota_local, "Budget local Gemini 3.1 atteint avant nouvel appel.")
-            candidats_non_analyses_quota += max(0, len(a_traiter) - i + 1)
-            print(
-                f"🛑 V49 — budget local atteint ({quota_local.get('appels_31', 0)}/"
-                f"{GEMINI_31_BUDGET_JOUR}). {candidats_non_analyses_quota} candidat(s) non analysé(s)."
-            )
-            break
-
-        print(f"[PHASE 1/4 — 3.1 T1] {i}/{len(a_traiter)} — {court(r.get('titre',''))}", flush=True)
-        _enregistrer_appel_31_quota(quota_local)
-        analyse, dernier = appel_avec_cooldown(analyser_resultat_31, (r,), COOLDOWN_31_SECONDS, dernier)
-        appels_31 += 1
-        r.update(analyse)
-        r["ia_analyse"] = "OUI"; r["memoire_ia"] = "NON"
-        r["decision_ia_1"] = analyse.get("decision_ia_1", "IA_INDISPONIBLE")
-        r["confiance_ia_1"] = analyse.get("confiance_ia_1", 0)
-        r["raison_ia_1"] = analyse.get("raison_ia_1", analyse.get("raison_ia", ""))
-        if r["decision_ia_1"] == "IA_INDISPONIBLE":
-            if _erreur_ia_est_quota(r):
-                erreurs_429 += 1
-                quota_bloque = True
-                _bloquer_quota_31(quota_local, r.get("raison_ia_1") or r.get("raison_ia"))
-                print(
-                    f"🛑 Quota Gemini 3.1 détecté immédiatement : "
-                    f"{court(r.get('raison_ia_1', ''), 180)}"
-                )
-                candidats_non_analyses_quota += max(0, len(a_traiter) - i + 1)
-                break
-            elif _erreur_ia_est_503(r):
-                erreurs_503 += 1
-            else:
-                erreurs_ia_autres += 1
-        t1_ok.append(r)
-
-    # Le candidat ayant déclenché un 429 / budget ne doit pas être présenté
-    # comme analysé : il reste explicitement indisponible.
-    if quota_bloque:
-        deja_t1 = {id(x) for x in t1_ok}
-        non_analyses = [r for r in a_traiter if id(r) not in deja_t1]
-        _marquer_cascade_indisponible(
-            non_analyses,
-            "Gemini 3.1 indisponible : quota/budget bloqué. Le candidat sera retenté lors d'un prochain run.",
-            "HTTP_429_QUOTA" if quota_local.get("source_blocage") == "HTTP_429_QUOTA" else "QUOTA_SERVICE_BLOQUE"
-        )
-        ia_resultats.extend(non_analyses)
-
-    # PHASE 2 — 3.1 TOUR 2 : contre-analyse
-    t2_ok = []
-    dernier = 0.0
-    if not quota_bloque:
-        for i, r in enumerate(t1_ok, 1):
-            if not _quota_31_autorise(quota_local):
-                quota_bloque = True
-                _bloquer_quota_31(quota_local, "Budget local Gemini 3.1 atteint avant le tour 2.")
-                _marquer_cascade_indisponible(
-                    t1_ok[i-1:],
-                    "Gemini 3.1 indisponible : budget quotidien atteint avant la contre-analyse.",
-                    "QUOTA_SERVICE_BLOQUE"
-                )
-                ia_resultats.extend(t1_ok[i-1:])
-                break
-
-            print(f"[PHASE 2/4 — 3.1 T2] {i}/{len(t1_ok)} — {court(r.get('titre',''))}", flush=True)
-            t1 = {k:v for k,v in r.items() if k.endswith('_31') or k in {"decision_ia_1","confiance_ia_1","raison_ia_1","preuves_31","public_cible_31","type_evenement_31"}}
-            _enregistrer_appel_31_quota(quota_local)
-            analyse, dernier = appel_avec_cooldown(analyser_resultat_31_tour2, (r, t1), COOLDOWN_31_SECONDS, dernier)
-            appels_31 += 1; r.update(analyse)
-            if analyse.get("decision_ia_31_t2") == "IA_INDISPONIBLE":
-                r["raison_ia_31_t2"] = analyse.get("raison_ia", "") or "Tour 2 indisponible."
-                if _erreur_ia_est_quota(r):
-                    erreurs_429 += 1
-                    quota_bloque = True
-                    _bloquer_quota_31(quota_local, r.get("raison_ia_31_t2"))
-                    _marquer_cascade_indisponible(
-                        t1_ok[i-1:],
-                        "Gemini 3.1 indisponible : quota quotidien atteint pendant le tour 2.",
-                        "HTTP_429_QUOTA"
-                    )
-                    ia_resultats.extend(t1_ok[i-1:])
-                    print("🛑 Quota 3.1 bloqué pendant T2 : arrêt immédiat de la cascade.")
-                    break
-                elif _erreur_ia_est_503(r):
-                    erreurs_503 += 1
-                else:
-                    erreurs_ia_autres += 1
-            t2_ok.append(r)
-
-
-    # PHASE 3 — 3.1 TOUR 3 : tranche
+    # PHASE 1 — GEMINI 3.8 : ANALYSTE PRINCIPAL
+    # Un seul passage IA par candidat. Le Python reste le filtre/prioriseur.
     t3_ok = []
     dernier = 0.0
-    if not quota_bloque:
-        for i, r in enumerate(t2_ok, 1):
-            if not _quota_31_autorise(quota_local):
-                quota_bloque = True
-                _bloquer_quota_31(quota_local, "Budget local Gemini 3.1 atteint avant le tour 3.")
-                _marquer_cascade_indisponible(
-                    t2_ok[i-1:],
-                    "Gemini 3.1 indisponible : budget quotidien atteint avant l'arbitrage T3.",
-                    "QUOTA_SERVICE_BLOQUE"
-                )
-                ia_resultats.extend(t2_ok[i-1:])
-                break
+    print("\n========================================")
+    print("IA V62 — 3.8 ANALYSTE + 3.1 ARBITRE FINAL")
+    print("========================================")
+    print(f"Règles : {IA_RULES_VERSION}")
+    print(f"Candidats dans le flux IA : {len(candidats) + len(geo_preexclus)}")
+    print(f"À analyser par Gemini 3.8 : {len(a_traiter)}")
+    print(f"3.8 : 1 analyse/candidat, cooldown {COOLDOWN_38_SECONDS}s | TOP {MAX_IA_38} pour arbitrage 3.1")
+    print(f"3.1 : arbitre unique du TOP {MAX_IA_38} | budget journalier suivi : {GEMINI_31_BUDGET_JOUR}")
 
-            print(f"[PHASE 3/4 — 3.1 T3] {i}/{len(t2_ok)} — {court(r.get('titre',''))}", flush=True)
-            t1 = {k:v for k,v in r.items() if k.endswith('_31') or k in {"decision_ia_1","confiance_ia_1","raison_ia_1","preuves_31","public_cible_31"}}
-            t2 = {k:v for k,v in r.items() if '31_t2' in k}
+    for i, r in enumerate(a_traiter, 1):
+        print(f"[PHASE 1/2 — 3.8 ANALYSTE] {i}/{len(a_traiter)} — {court(r.get('titre',''))}", flush=True)
+        analyse38, dernier = appel_avec_cooldown(analyser_resultat_38_analyste, (r,), COOLDOWN_38_SECONDS, dernier)
+        appels_38 += 1
+        r.update(analyse38)
+        r["ia_analyse"] = "OUI" if analyse38.get("decision_ia_38") != "IA_INDISPONIBLE" else "NON"
+        r["memoire_ia"] = "NON"
+        r["modele_ia"] = MODEL_38 if 'MODEL_38' in globals() else "gemini-3.8-flash"
+        r["decision_ia"] = analyse38.get("decision_ia_38", "A_VERIFIER")
+        r["confiance_ia"] = analyse38.get("confiance_ia_38", 0)
+        r["raison_ia"] = analyse38.get("raison_ia_38", "")
+        r["analyse_humaine"] = analyse38.get("analyse_humaine_38", "")
+        r["action_recommandee"] = analyse38.get("action_recommandee_38", "")
+        r["resume_evenement"] = analyse38.get("resume_evenement_38", "")
+        r["informations_importantes"] = analyse38.get("informations_importantes_38", {})
+        r["comparaison_apec"] = analyse38.get("comparaison_apec_38", "")
+        r["ce_que_apec_fait"] = analyse38.get("ce_que_apec_fait_38", "")
+        r["ecarts_apec"] = analyse38.get("ecarts_apec_38", "")
+        r["opportunite_apec"] = analyse38.get("opportunite_apec_38", "")
+        r["preuve_decisive_38"] = analyse38.get("preuve_38", "")
+        r["mission_apec_1_evolution"] = analyse38.get("mission_apec_1_evolution", "")
+        r["mission_apec_2_recrutement"] = analyse38.get("mission_apec_2_recrutement", "")
+        r["mission_apec_3_eclairage"] = analyse38.get("mission_apec_3_eclairage", "")
+        classer_statut_final(r, r["decision_ia"])
+        t3_ok.append(r)
+
+    # Priorisation pour l'arbitrage : pertinence 3.8 + confiance + Apec Fit Python.
+    def priorite_arbitre(r):
+        d = r.get("decision_ia_38", r.get("decision_ia", "A_VERIFIER"))
+        c = int(r.get("confiance_ia_38", 0) or 0)
+        fit = int(r.get("score_apec_fit", r.get("score_metier_apec_v54", r.get("score", 0))) or 0)
+        bonus = 40 if d == "PERTINENT" else (25 if d == "A_VERIFIER" else 0)
+        missions = sum(20 if str(r.get(k, "")).upper() == "FORTE" else 10 if str(r.get(k, "")).upper() == "MOYENNE" else 0 for k in ("mission_apec_1_evolution", "mission_apec_2_recrutement", "mission_apec_3_eclairage"))
+        return (bonus + c + fit + missions, c, fit)
+
+    top_38 = sorted([r for r in t3_ok if r.get("ia_analyse") == "OUI"], key=priorite_arbitre, reverse=True)[:MAX_IA_38]
+
+    # PHASE 2 — GEMINI 3.1 : ARBITRE FINAL DU TOP
+    print(f"[PHASE 2/2 — 3.1 ARBITRE] TOP {len(top_38)}", flush=True)
+    if top_38:
+        quota_local = _charger_quota_gemini()
+        if _quota_31_autorise(quota_local):
             _enregistrer_appel_31_quota(quota_local)
-            analyse, dernier = appel_avec_cooldown(analyser_resultat_31_tour3, (r, t1, t2), COOLDOWN_31_SECONDS, dernier)
-            appels_31 += 1; r.update(analyse)
-            decision = analyse.get("decision_ia_31_t3", "A_VERIFIER")
-            if decision == "IA_INDISPONIBLE":
-                if _erreur_ia_est_quota(r):
-                    erreurs_429 += 1
-                    quota_bloque = True
-                    _bloquer_quota_31(quota_local, r.get("raison_ia", "Quota Gemini 3.1 atteint."))
-                    _marquer_cascade_indisponible(
-                        t2_ok[i-1:],
-                        "Gemini 3.1 indisponible : quota quotidien atteint pendant le tour 3.",
-                        "HTTP_429_QUOTA"
-                    )
-                    ia_resultats.extend(t2_ok[i-1:])
-                    print("🛑 Quota 3.1 bloqué pendant T3 : arrêt immédiat de la cascade.")
-                    break
-                if _erreur_ia_est_503(r):
-                    erreurs_503 += 1
-                else:
-                    erreurs_ia_autres += 1
-                decision = r.get("decision_ia_1", "A_VERIFIER")
-                r["raison_ia_31_t3"] = r.get("raison_ia", "Tour 3 indisponible : décision Tour 1 conservée.")
-            r["decision_ia"] = decision
-            r["confiance_ia"] = analyse.get("confiance_ia_31_t3", r.get("confiance_ia_1", 0))
-            r["raison_ia"] = analyse.get("raison_ia_31_t3", r.get("raison_ia_1", ""))
-            r["modele_ia"] = MODEL_31 if 'MODEL_31' in globals() else "gemini-3.1-flash-lite"
-            r["analyse_humaine"] = r.get("raison_ia_31_t3", "")
-            r["resume_evenement"] = r.get("resume_evenement", "")
-            r["comparaison_apec"] = r.get("comparaison_apec", "")
-            r["ce_que_apec_fait"] = r.get("ce_que_apec_fait", "")
-            r["ecarts_apec"] = r.get("ecarts_apec", "")
-            r["opportunite_apec"] = r.get("opportunite_apec", "")
-            decision_coherente, motif_coherence = arbitrer_coherence_decision(r, r["decision_ia"])
-            r["decision_ia_brute_31_t3"] = r["decision_ia"]
-            r["decision_ia"] = decision_coherente
-            r["arbitrage_coherence"] = motif_coherence
-            classer_statut_final(r, r["decision_ia"])
-            appliquer_grille_decision_apec_v44(r)
-            t3_ok.append(r)
-
-
-    # Sélection intelligente : pertinence + incertitude + désaccord, pas score Python seul.
-    def priorite_38(r):
-        d1 = r.get("decision_ia_1", ""); d2 = r.get("decision_ia_31_t2", ""); d3 = r.get("decision_ia_31_t3", r.get("decision_ia", ""))
-        c3 = int(r.get("confiance_ia_31_t3", 0) or 0)
-        py = int(r.get("score", 0) or 0)
-        conflit = 35 if len({d1,d2,d3}) > 1 else (15 if d1 != d3 or d2 != d3 else 0)
-        incert = max(0, 100-c3)
-        fort = 20 if d3 == "PERTINENT" else (12 if d3 == "A_VERIFIER" else 0)
-        p2027 = 15 if "FORTE" in str(r.get("priorite_2027", "")).upper() else 0
-        metier = int(r.get("score_metier_apec_v54", 0) or 0)
-        metier_fort = 25 if r.get("metier_apec_fort_v54") == "OUI" else (12 if r.get("metier_apec_v54") == "OUI" else 0)
-        oa = int(r.get("openagenda_preuve_v54", 0) or 0)
-        oa_bonus = 20 if r.get("openagenda_v54") == "OUI" else 0
-        return (conflit + incert + fort + p2027 + metier + metier_fort + oa + oa_bonus, py, c3)
-
-    top_38 = [] if quota_bloque else sorted([r for r in t3_ok if r.get("ia_analyse") == "OUI"], key=priorite_38, reverse=True)[:MAX_IA_38]
-
-    # PHASE 4 — 3.8 : expertise senior sur TOP 10
-    dernier = 0.0
-    for i, r in enumerate(top_38, 1):
-        print(f"[PHASE 4/4 — 3.8] {i}/{len(top_38)} — {court(r.get('titre',''))}", flush=True)
-        analyse38, dernier = appel_avec_cooldown(analyser_resultat_38, (r, r), COOLDOWN_38_SECONDS, dernier)
-        appels_38 += 1; r.update(analyse38); r["escalade_38"] = "OUI"; r["motif_escalade_38"] = "Top candidat après 3 tours Gemini 3.1"
-        if analyse38.get("decision_ia_38") != "IA_INDISPONIBLE":
-            # 3.8 est un arbitre senior, pas un remplacement aveugle de 3.1.
-            # La décision T3 reste la base ; l'arbitrage 3.8 détermine comment
-            # elle évolue. La sortie JSON de 3.8 est conservée pour audit.
-            decision_t3 = r.get("decision_ia_31_t3", r.get("decision_ia", "A_VERIFIER"))
-            arbitrage = str(analyse38.get("arbitrage_38", "AUCUN")).upper()
-            if arbitrage == "CONFIRMER":
-                decision_finale = decision_t3
-            elif arbitrage == "RETROGRADER":
-                decision_finale = "A_VERIFIER" if decision_t3 == "PERTINENT" else decision_t3
-            elif arbitrage == "REJETER":
-                decision_finale = "NON_PERTINENT"
-            else:
-                # Si l'arbitrage est absent/incohérent, on ne laisse pas 3.8
-                # écraser T3 par sa seule décision textuelle.
-                decision_finale = decision_t3
-            r["decision_ia_31_finale"] = decision_t3
-            r["arbitrage_38"] = arbitrage
-            r["decision_ia_38_brute"] = analyse38.get("decision_ia_38", "")
-            r["decision_ia"] = decision_finale
-            decision_coherente, motif_coherence = arbitrer_coherence_decision(r, r["decision_ia"])
-            r["decision_ia_brute_38_arbitrage"] = r["decision_ia"]
-            r["decision_ia"] = decision_coherente
-            if motif_coherence:
-                r["arbitrage_coherence"] = motif_coherence
-            r["confiance_ia"] = analyse38.get("confiance_ia_38", r.get("confiance_ia", 0))
-            r["raison_ia"] = analyse38.get("raison_ia_38", r.get("raison_ia", ""))
-            r["analyse_humaine"] = analyse38.get("analyse_humaine_38", r.get("analyse_humaine", ""))
-            r["action_recommandee"] = analyse38.get("action_recommandee_38", r.get("action_recommandee_31_t3", ""))
-            r["preuve_decisive_38"] = analyse38.get("preuve_decisive_38", "")
-            r["apport_38"] = analyse38.get("apport_38", "")
-            r["resume_evenement"] = analyse38.get("resume_evenement_38", r.get("resume_evenement", ""))
-            r["informations_importantes"] = analyse38.get("informations_importantes_38", r.get("informations_importantes", {}))
-            r["comparaison_apec"] = analyse38.get("comparaison_apec_38", r.get("comparaison_apec", ""))
-            r["ce_que_apec_fait"] = analyse38.get("ce_que_apec_fait_38", r.get("ce_que_apec_fait", ""))
-            r["missions_apec_correspondantes"] = analyse38.get("missions_apec_correspondantes_38", r.get("missions_apec_correspondantes", ""))
-            r["niveau_correspondance_missions"] = analyse38.get("niveau_correspondance_missions_38", r.get("niveau_correspondance_missions", ""))
-            r["mission_apec_1_evolution"] = analyse38.get("mission_apec_1_evolution", r.get("mission_apec_1_evolution", ""))
-            r["mission_apec_2_recrutement"] = analyse38.get("mission_apec_2_recrutement", r.get("mission_apec_2_recrutement", ""))
-            r["mission_apec_3_eclairage"] = analyse38.get("mission_apec_3_eclairage", r.get("mission_apec_3_eclairage", ""))
-            r["mission_apec_correspondance"] = analyse38.get("mission_apec_correspondance", r.get("mission_apec_correspondance", ""))
-            r["ecarts_apec"] = analyse38.get("ecarts_apec_38", r.get("ecarts_apec", ""))
-            r["opportunite_apec"] = analyse38.get("opportunite_apec_38", r.get("opportunite_apec", ""))
-            r["modele_ia"] = "gemini-3.1-flash-lite ×3 + gemini-3.8-flash"
-            classer_statut_final(r, r["decision_ia"])
+            arbitrage = arbitrer_top_31(top_38)
+            appels_31 += 1
+            classement = arbitrage.get("classement", []) if isinstance(arbitrage, dict) else []
+            by_rank = {int(x.get("rang_source", 0)): x for x in classement if isinstance(x, dict)}
+            for idx, r in enumerate(top_38, 1):
+                arb = by_rank.get(idx, {})
+                r["modele_arbitre_31"] = arbitrage.get("modele_arbitre_31", "gemini-3.1-flash-lite")
+                r["priorite_arbitre_31"] = arb.get("priorite", "")
+                r["score_arbitre_31"] = arb.get("score_final", "")
+                r["raison_arbitre_31"] = arb.get("raison", "")
+                r["decision_ia_31_finale"] = arb.get("decision_finale", r.get("decision_ia"))
+                if r.get("decision_ia_31_finale") in {"PERTINENT", "A_VERIFIER", "NON_PERTINENT"}:
+                    r["decision_ia"] = r["decision_ia_31_finale"]
+                    r["confiance_ia"] = int(r.get("score_arbitre_31") or r.get("confiance_ia", 0) or 0)
+                    r["raison_ia"] = r.get("raison_arbitre_31") or r.get("raison_ia", "")
+                r["arbitrage_31"] = "OUI"
+                classer_statut_final(r, r["decision_ia"])
+            print(f"3.1 arbitre : {appels_31} appel | {len(classement)} décisions reçues")
         else:
-            r["escalade_38"] = "ECHEC"; r["raison_ia"] = str(r.get("raison_ia", "")) + " | 3.8 indisponible, décision 3.1 T3 conservée."
+            print("⚠️ Budget Gemini 3.1 indisponible : TOP conservé avec les décisions 3.8.")
+            for r in top_38:
+                r["arbitrage_31"] = "NON_QUOTA"
+    
+    # Les candidats hors TOP restent classés sur l'analyse 3.8.
+    for r in t3_ok:
+        if r not in top_38:
+            r["arbitrage_31"] = "NON_APPLIQUE"
 
     # ------------------------------------------------------------
     # CONTRÔLE GÉOGRAPHIQUE FINAL — INVIOLABLE
@@ -4254,8 +4113,8 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     nouveaux_a_verifier = sorted([r for r in ia_resultats if r.get("decision_ia") == "A_VERIFIER"], key=lambda x:x.get("score",0), reverse=True)
 
     print(f"\nAnalyses Gemini 3.1 : {appels_31} ({len(t3_ok)} candidats × 3 si complet)")
-    print(f"Gemini 3.8 : {appels_38}/{MAX_IA_38}")
-    print(f"Top 10 sélectionné : {len(top_38)}")
+    print(f"Gemini 3.8 analyste : {appels_38} | Gemini 3.1 arbitre : {appels_31}")
+    print(f"Top 8 sélectionné : {len(top_38)}")
     print(f"Réutilisations BDD : {len(reutilises_bdd)} | mémoire IA : {len(memorises)}")
     print(f"Pré-exclusions géographiques : {len(geo_preexclus)}")
     print(f"Blocage run 3.1 : {'OUI' if quota_bloque else 'NON'}")
@@ -4946,7 +4805,7 @@ def classifier_candidats_bdd(resultats, bdd):
         resultat["bdd_cle"] = cle
         resultat["bdd_signature_source"] = sig_source
 
-        if not entree:
+        if not entree or entree.get("engine_version") != IA_RULES_VERSION:
             resultat["bdd_candidat_connu"] = False
             resultat["bdd_reutilise"] = False
             resultat["bdd_modifie"] = False
@@ -4996,6 +4855,7 @@ def enregistrer_candidats_bdd(resultats, bdd):
         # Ne pas stocker de références internes ou données de contrôle inutiles
         resultat_stocke = dict(resultat)
         entree.update({
+            "engine_version": IA_RULES_VERSION,
             "signature_source": resultat.get("bdd_signature_source")
                 or _signature_source_candidat(resultat),
             "signature_contenu": _signature_contenu_candidat(resultat),
