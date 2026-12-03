@@ -742,7 +742,7 @@ Réponds UNIQUEMENT en JSON :
  "confiance":0,
  "raison":"décision finale courte et factuelle",
  "resume_evenement":"résumé final factuel de l'événement 2027",
- "informations_importantes":{"date":"","lieu":"","organisateur":"","public":"","type":"","entreprises_recruteurs":"","modalites":""},
+ "informations_importantes":{{"date":"","lieu":"","organisateur":"","public":"","type":"","entreprises_recruteurs":"","modalites":""}},
  "comparaison_apec":"comparaison structurée avec les 3 missions Apec",
  "ce_que_apec_fait":"actions/services Apec réellement mobilisables",
  "missions_apec_correspondantes":"missions 1/2/3 concernées",
