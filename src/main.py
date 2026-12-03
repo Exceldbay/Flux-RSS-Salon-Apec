@@ -113,13 +113,13 @@ CONFIG = ROOT / "config"
 DATA = ROOT / "data"
 OUTPUT = ROOT / "output"
 IA_MEMORY_FILE = DATA / "ia_memoire.json"
-IA_MEMORY_VERSION = "v2-global"
+IA_MEMORY_VERSION = "v61"
 GLOBAL_MEMORY_FILE = DATA / "memoire_veille_globale.json"
 MEMORY_REFRESH_DAYS = int(os.getenv("MEMORY_REFRESH_DAYS", "7"))
 # BDD persistante des candidats déjà analysés
 CANDIDATS_BDD_DIR = DATA / "bdd"
 CANDIDATS_BDD_FILE = CANDIDATS_BDD_DIR / "candidats_analyses.json"
-CANDIDATS_BDD_VERSION = "v1"
+CANDIDATS_BDD_VERSION = "v61"
 # Historique des runs précédentes : utilisé pour enrichir/amorcer la BDD
 # sans relancer automatiquement les recherches ou Gemini.
 HISTORIQUE_RUNS_DIR = OUTPUT
@@ -133,13 +133,14 @@ SUIVI_TACHES_CSV = DATA / "suivi_taches.csv"
 MAX_WORKERS = 16
 TIMEOUT = 10
 MAX_RETRIES = 2
-COOLDOWN_31_SECONDS = int(os.getenv("GEMINI_31_COOLDOWN_SECONDS", "2"))
-COOLDOWN_38_SECONDS = int(os.getenv("GEMINI_38_COOLDOWN_SECONDS", "15"))
+COOLDOWN_31_SECONDS = int(os.getenv("GEMINI_31_COOLDOWN_SECONDS", "10"))
+COOLDOWN_38_SECONDS = int(os.getenv("GEMINI_38_COOLDOWN_SECONDS", "60"))
 MAX_IA_38 = int(os.getenv("MAX_GEMINI_38_ANALYSES", "8"))
+MAX_IA_31_CANDIDATS = int(os.getenv("MAX_GEMINI_31_CANDIDATS", "140"))
 IA_TEST_MODE = os.getenv("IA_TEST_MODE", "false").lower() == "true"
 IA_TEST_MAX_CANDIDATS = int(os.getenv("IA_TEST_MAX_CANDIDATS", "5"))
 IA_TEST_NO_PERSIST = os.getenv("IA_TEST_NO_PERSIST", "false").lower() == "true"
-IA_RULES_VERSION = "2026-12-02-v60-rebuild-haute-precision-apec"
+IA_RULES_VERSION = "2026-12-03-v61-apec-fit-priority-event-2027"
 GEMINI_SCORE_MIN = int(os.getenv("SEUIL_GEMINI", "0"))  # V36 : pas de seuil bloquant par défaut
 # V49 : budget local de sécurité inférieur au quota gratuit Gemini 3.1.
 # 450 appels/jour laisse une marge de 50 appels sur une limite annoncée de 500.
@@ -413,11 +414,11 @@ def court(texte, n=70):
 # VERSION ET MÉMOIRE DES DÉCISIONS IA
 # ============================================================
 
-VERSION_PROGRAMME = "2026-12-02-v55-missions-apec-analyse-evenement-2027"
+VERSION_PROGRAMME = "2026-12-03-v61-apec-fit-priority-event-2027"
 
 # À changer quand le prompt de ia.py ou les règles de décision évoluent :
 # toutes les décisions mémorisées avec une autre version sont ignorées.
-REGLES_VERSION = "2026-12-02-v55-missions-apec-analyse-evenement-2027"
+REGLES_VERSION = "2026-12-03-v61-apec-fit-priority-event-2027"
 
 # Durée (jours) pendant laquelle une décision mémorisée est réutilisée.
 MEMOIRE_VALIDITE_JOURS = {
@@ -3080,7 +3081,7 @@ def filtrer_candidats_avant_scoring(resultats):
 
     IMPORTANT : l'absence de signal Apec explicite n'est PLUS un motif de
     rejet. Un événement réel mais ambigu est conservé comme candidat et sera
-    évalué par le gate V60 puis par un seul passage Gemini 3.1.
+    évalué par le scoring puis par les 3 tours Gemini 3.1.
     """
     acceptes = []
     rejetes = []
@@ -3795,223 +3796,569 @@ def _marquer_cascade_indisponible(candidats, raison, erreur_type):
     return candidats
 
 
-def gate_apec_v60(candidat):
-    """Barrière haute précision, gratuite et déterministe.
-
-    Objectif V60 : ne jamais consommer Gemini pour un événement simplement
-    "emploi/recrutement/job dating". Le passage exige une preuve exploitable
-    d'au moins une des trois missions Apec : évolution professionnelle,
-    recrutement de cadres, éclairage du marché de l'emploi cadre.
-    """
-    texte = normaliser(" ".join(str(candidat.get(k, "") or "") for k in (
-        "titre", "description", "titre_page", "description_page", "extrait_page",
-        "lieu_page", "organisateur_page", "date_evenement_page"
-    )))
-    titre = normaliser(candidat.get("titre_page") or candidat.get("titre", ""))
-
-    fort = {
-        "cadre", "cadres", "emploi cadre", "marche de l'emploi cadre",
-        "marché de l'emploi cadre", "recrutement de cadres", "recruter des cadres",
-        "ingenieur", "ingénieur", "ingenieurs", "ingénieurs", "manager", "managers",
-        "dirigeant", "dirigeants", "expert", "experts", "bac+5", "master",
-        "jeune diplome", "jeunes diplomes", "jeune diplômé", "jeunes diplômés",
-        "alumni", "anciens eleves", "anciens élèves", "graduate recruitment",
-        "mobilite professionnelle", "mobilité professionnelle", "evolution professionnelle",
-        "évolution professionnelle", "carriere", "carrière", "management",
-        "fonctions support", "metiers cadres", "métiers cadres", "emploi des cadres",
-        "tensions de recrutement cadre", "marche du travail cadre", "marché du travail cadre",
-    }
-    moyen = {
-        "ecole d'ingénieurs", "école d'ingénieurs", "ecole d ingenieurs",
-        "ecole de commerce", "école de commerce", "grande ecole", "grande école",
-        "universite", "université", "iaE", "doctorat", "docteur", "master 2",
-        "relations entreprises", "relations entreprises", "entreprises recruteuses",
-        "recrutement de diplômés", "recrutement de diplomes", "insertion professionnelle",
-        "career", "carrières", "carriere professionnelle", "orientation professionnelle",
-    }
-    generiques = {
-        "emploi", "recrutement", "job dating", "forum emploi", "salon emploi",
-        "forum recrutement", "salon recrutement", "formation", "entreprises",
-        "forum", "salon", "portes ouvertes", "orientation", "recherche d'emploi",
-    }
-    exclusions = {
-        "job étudiant", "job etudiant", "emploi saisonnier", "jobs saisonniers",
-        "lycéen", "lycéens", "lycee", "lycée", "collégien", "collégiens",
-        "college", "collège", "post-3e", "post 3e", "alternance bac", "apprentissage bac",
-    }
-
-    strong = sorted({x for x in fort if normaliser(x) in texte})
-    medium = sorted({x for x in moyen if normaliser(x) in texte})
-    generic = sorted({x for x in generiques if normaliser(x) in texte})
-    excl = sorted({x for x in exclusions if normaliser(x) in texte})
-
-    # 1. Un contenu éditorial/archive sans date d'événement concret n'est pas
-    # un candidat : le système doit surveiller des événements, pas des articles.
-    date_2027 = bool(re.search(r"(?<!\d)2027(?!\d)", texte))
-    date_page = str(candidat.get("date_evenement_page", "") or "").strip()
-    evenement = str(candidat.get("evenement_detecte", "") or "").upper()
-    if evenement in {"NON", "FAUX", "ARTICLE", "EDITORIAL"}:
-        return False, "PAS_UN_EVENEMENT", "Le contenu ne décrit pas un événement exploitable."
-    if not date_2027 and not date_page:
-        return False, "DATE_2027_ABSENTE", "Aucune preuve exploitable d'une édition 2027."
-
-    # 2. Publics explicitement hors cible.
-    if excl and not strong:
-        return False, "PUBLIC_HORS_CIBLE", "; ".join(excl[:8])
-
-    # 3. Le signal générique ne peut jamais, à lui seul, déclencher Gemini.
-    if not strong and not (len(medium) >= 2 and any(x in texte for x in ("bac+5", "master", "alumni", "ecole", "école", "université", "universite"))):
-        return False, "SIGNAL_APEC_INSUFFISANT", "Événement emploi/formation trop généraliste sans preuve de cible Apec."
-
-    # 4. Les job datings/forums généralistes doivent comporter un marqueur
-    # cadre/qualifié explicite ou un contexte supérieur professionnel très fort.
-    if any(x in generic for x in ("job dating", "forum emploi", "salon emploi", "recrutement")) and not strong:
-        return False, "RECRUTEMENT_GENERALISTE", "Recrutement détecté sans cible cadres/qualifiée explicite."
-
-    # 5. Enseignement supérieur : autorisé uniquement si la finalité est
-    # professionnelle (entreprises, alumni, diplômés, carrière, recrutement).
-    if any(x in texte for x in ("portes ouvertes", "salon étudiant", "enseignement supérieur", "université", "universite", "école", "ecole")):
-        professionnel = any(x in texte for x in (
-            "recrut", "entreprise", "alumni", "diplôm", "diplom", "carrière", "carriere",
-            "insertion professionnelle", "relations entreprises", "cadre", "ingénieur", "ingenieur"
-        ))
-        if not professionnel:
-            return False, "SUPERIEUR_NON_PROFESSIONNEL", "Événement supérieur sans finalité professionnelle Apec démontrée."
-
-    candidat["gate_apec_v60"] = "PASS"
-    candidat["gate_apec_v60_forts"] = "; ".join(strong)
-    candidat["gate_apec_v60_moyens"] = "; ".join(medium)
-    candidat["gate_apec_v60_generiques"] = "; ".join(generic)
-    candidat["gate_apec_v60_motif"] = "Preuve Apec suffisante avant IA."
-    return True, "PASS", candidat["gate_apec_v60_motif"]
-
-
 def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
-    """V60 : pipeline IA court, hiérarchique et à haute précision.
+    """Cascade conservatrice : 3 tours Gemini 3.1, puis TOP 10 en 3.8.
 
-    Flux : gate déterministe -> enrichissement des seuls survivants ->
-    Gemini 3.1 une fois -> TOP 8 Gemini 3.8 senior. La BDD/mémoire évite les
-    appels répétés sur les candidats inchangés.
+    La BDD/mémoire reste prioritaire : les candidats inchangés déjà analysés
+    ne repassent pas par Gemini. En mode test, le volume peut être limité et
+    la persistance désactivée.
     """
     memoire_ia = memoire_ia or {}
     bdd_candidats = bdd_candidats or preparer_bdd_candidats()
-    tous = pertinents + a_verifier
-    ia_resultats = []
-    candidats = []
+    tous_candidats = pertinents + a_verifier
+    candidats, non_eligibles, hors_perimetre = [], [], []
 
-    # Sécurité géographique + nouveau gate Apec AVANT enrichissement.
-    for r in tous:
-        r["score"] = max(0, int(r.get("score", 0) or 0))
-        geo = preanalyser_geographie(r)
-        r.update(geo)
+    for candidat in tous_candidats:
+        score = max(0, int(candidat.get("score", 0) or 0))
+        candidat["score"] = score
+        dept = str(candidat.get("departement", "")).strip()
+        erreur_geo = str(candidat.get("erreur_geographique", "")).strip()
+        if dept and dept not in DEPARTEMENTS_CIBLES:
+            candidat.update({"erreur_geographique":"ERREUR_GEOGRAPHIQUE","decision_ia":"IA_NON_REQUISE","confiance_ia":0,"raison_ia":f"Hors périmètre géographique : département {dept}.","ia_analyse":"NON","statut_final":"Non pertinent"})
+            hors_perimetre.append(candidat); continue
+        if erreur_geo == "ERREUR_GEOGRAPHIQUE":
+            candidat.update({"decision_ia":"IA_NON_REQUISE","confiance_ia":0,"raison_ia":"Hors périmètre géographique : exclu avant analyse IA.","ia_analyse":"NON","statut_final":"Non pertinent"})
+            hors_perimetre.append(candidat); continue
+        # V36 : après le filtre événementiel dur, tout candidat encore éligible
+        # est envoyé à Gemini 3.1. Le score Python ne sert plus de barrière
+        # métier : il reste un signal explicable pour l'arbitrage.
+        candidats.append(candidat)
+
+    # ------------------------------------------------------------
+    # PRÉ-ANALYSE GÉOGRAPHIQUE IA
+    # ------------------------------------------------------------
+    # Étape locale, gratuite et conservatrice : elle inspecte le lieu de
+    # l'événement avant toute consommation Gemini. Une localisation
+    # explicitement hors 16/17/19/23/79/86/87 est pré-exclue.
+    geo_preexclus = []
+    candidats_geo_ok = []
+    for candidat in candidats:
+        geo = preanalyser_geographie(candidat)
+        candidat.update(geo)
+        candidat["ia_preanalyse"] = "OUI"
         if geo.get("geo_preanalyse") == "GEO_HORS_CIBLE":
-            r.update({"decision_ia":"NON_PERTINENT", "confiance_ia":100,
-                      "raison_ia":"Hors périmètre géographique.", "ia_analyse":"GEO_PREEXCLUSION",
-                      "statut_final":"Non pertinent", "motif_exclusion":"HORS_GEOGRAPHIE"})
-            ia_resultats.append(r); continue
-        ok, code, motif = gate_apec_v60(r)
-        r["gate_apec_v60"] = "PASS" if ok else "FAIL"
-        r["gate_apec_v60_code"] = code
-        r["gate_apec_v60_motif"] = motif
-        if not ok:
-            r.update({"decision_ia":"NON_PERTINENT", "confiance_ia":95,
-                      "raison_ia":f"Gate V60 : {motif}", "ia_analyse":"V60_REJET",
-                      "statut_final":"Non pertinent", "motif_exclusion":code})
-            ia_resultats.append(r); continue
-        candidats.append(r)
-
-    print(f"🛡️ V60 gate Apec : {len(candidats)} candidats / {len(ia_resultats)} rejets locaux")
-
-    # Enrichissement coûteux uniquement pour les candidats qui ont passé le gate.
-    enrichir_candidats_ia(candidats)
-
-    # Contrôle géographique après enrichissement.
-    survivants = []
-    for r in candidats:
-        geo = preanalyser_geographie(r); r.update(geo)
-        geo_ok, motif_geo, _ = verifier_geographie_inviolable(r)
-        if not geo_ok:
-            r.update({"decision_ia":"NON_PERTINENT", "confiance_ia":100,
-                      "raison_ia":f"Hors périmètre après enrichissement : {motif_geo}",
-                      "ia_analyse":"GEO_PREEXCLUSION", "statut_final":"Non pertinent",
-                      "motif_exclusion":"HORS_GEOGRAPHIE"})
-            ia_resultats.append(r)
+            candidat.update({
+                "ia_preexclusion_geo": "OUI",
+                "decision_ia": "NON_PERTINENT",
+                "confiance_ia": int(geo.get("geo_confiance", 0) or 0),
+                "raison_ia": geo.get("geo_motif", "Hors périmètre géographique."),
+                "motif_exclusion": "HORS_GEOGRAPHIE",
+                "ia_analyse": "GEO_PREEXCLUSION",
+                "statut_final": "Non pertinent",
+            })
+            geo_preexclus.append(candidat)
         else:
-            survivants.append(r)
-    candidats = survivants
+            candidat["ia_preexclusion_geo"] = "NON"
+            candidats_geo_ok.append(candidat)
 
-    # BDD : inchangé => réutilisation, nouveau/modifié => IA.
-    nouveaux, modifies, reutilises = classifier_candidats_bdd(candidats, bdd_candidats)
-    a_analyser, memorises = appliquer_memoire_ia(nouveaux + modifies, memoire_ia)
-    for r in reutilises + memorises:
-        r["ia_analyse"] = "MEMOIRE"
-        ia_resultats.append(r)
+    # Même les exclusions géographiques sont identifiées par la BDD :
+    # une exclusion déjà connue ne ressort pas comme « nouvelle » chaque jour.
+    geo_nouveaux_bdd, geo_modifies_bdd, geo_reutilises_bdd = classifier_candidats_bdd(geo_preexclus, bdd_candidats) if geo_preexclus else ([], [], [])
+    geo_preexclus = geo_nouveaux_bdd + geo_modifies_bdd
 
-    # Gemini 3.1 : un seul passage de triage approfondi.
-    quota = _charger_quota_gemini()
-    dernier = 0.0
-    for i, r in enumerate(a_analyser, 1):
-        if not _quota_31_autorise(quota):
-            r.update({"decision_ia":"IA_INDISPONIBLE", "confiance_ia":0,
-                      "raison_ia":"Budget Gemini 3.1 atteint.", "ia_analyse":"NON"})
-            ia_resultats.append(r); continue
+    candidats = sorted(candidats_geo_ok, key=lambda x: (str(ANNEE_PRIORITAIRE) in str(x.get("annee_detectee", "")), x.get("score", 0)), reverse=True)
+    nouveaux_bdd, modifies_bdd, reutilises_bdd = classifier_candidats_bdd(candidats, bdd_candidats)
+    a_analyser_bdd = nouveaux_bdd + modifies_bdd
+    # V41 : la mémoire globale est un cache de scoring, pas une mémoire IA.
+    # Un candidat NOUVEAU ou MODIFIÉ selon la BDD doit impérativement
+    # continuer vers la couche IA. Le scoring global est déjà géré dans
+    # traiter(); il ne doit donc pas retirer de candidats du flux IA.
+    memoire_globale = charger_memoire_globale()
+    a_verifier_memoire = a_analyser_bdd
+    a_traiter, memorises = appliquer_memoire_ia(a_verifier_memoire, memoire_ia)
+
+    # ------------------------------------------------------------
+    # SECOND VERROU GÉOGRAPHIQUE — APRÈS ENRICHISSEMENT DE PAGE
+    # ------------------------------------------------------------
+    # La première pré-analyse est volontairement rapide. Ici, on attend
+    # d'avoir récupéré lieu_page/adresse_page/titre_page/contenu_page avant
+    # de consommer le moindre appel Gemini. Cela corrige notamment les cas
+    # du type « Campus Nantes » qui ne sont pas présents dans le RSS brut.
+    enrichir_candidats_ia(a_traiter)
+    geo_preexclus_apres_enrichissement = []
+    a_traiter_geo_ok = []
+    for c in a_traiter:
+        geo2 = preanalyser_geographie(c)
+        c.update(geo2)
+        geo_fort_ok, geo_fort_motif, geo_fort_code = verifier_geographie_inviolable(c)
+        c["ia_preanalyse"] = "OUI"
+        # V40 : la pré-analyse géographique IA est informative. Le seul verrou
+        # dur ici est la vérification géographique indépendante et explicite.
+        if not geo_fort_ok:
+            c.update({
+                "ia_preexclusion_geo": "OUI",
+                "decision_ia": "NON_PERTINENT",
+                "confiance_ia": int(geo2.get("geo_confiance", 0) or 0),
+                "raison_ia": "Pré-exclusion géographique après enrichissement : " + (
+                    geo_fort_motif if not geo_fort_ok else geo2.get("geo_motif", "hors périmètre")
+                ),
+                "motif_exclusion": "HORS_GEOGRAPHIE",
+                "ia_analyse": "GEO_PREEXCLUSION",
+                "statut_final": "Non pertinent",
+                "geo_controle_final": "BLOQUE_AVANT_GEMINI",
+            })
+            geo_preexclus_apres_enrichissement.append(c)
+        else:
+            c["ia_preexclusion_geo"] = "NON"
+            a_traiter_geo_ok.append(c)
+    a_traiter = a_traiter_geo_ok
+    geo_preexclus.extend(geo_preexclus_apres_enrichissement)
+
+    # V54 : lecture OpenAgenda + référentiel métiers cadres Apec.
+    for c in a_traiter:
+        analyser_openagenda_v54(c)
+        analyser_metiers_apec(c)
+
+    for c in a_traiter:
+        try: c.update(calculer_score(c))
+        except Exception: pass
+
+    # ------------------------------------------------------------
+    # V42 — PREUVES MULTI-SOURCES
+    # ------------------------------------------------------------
+    # Cette couche intervient après le contrôle géographique et avant Gemini.
+    # Elle n'élimine aucun candidat : elle documente la solidité de la preuve.
+    if a_traiter:
+        print(f"🔎 V42 — vérification des preuves : {len(a_traiter)} candidats")
+        verifier_preuves_multisources(a_traiter)
+
+    if a_traiter:
+        print(f"🧭 V43 — cadrage mission Apec : {len(a_traiter)} candidats")
+        for candidat in a_traiter:
+            cadrer_apec_avant_ia(candidat)
+
+    # V54.1 : analyse de pertinence Apec après lecture du site / cadrage.
+    for c in a_traiter:
+        analyser_pertinence_apec_v54(c)
+
+    # V54 : filtre positif métiers Apec. Un événement sans métier explicite
+    # n'est pas supprimé automatiquement : il reste À vérifier si le cadrage
+    # Apec est autrement solide, afin de limiter les faux négatifs.
+    for c in a_traiter:
+        if c.get("metier_apec_fort_v54") == "OUI":
+            c["filtre_metier_apec_v54"] = "FORT"
+        elif c.get("metier_apec_v54") == "OUI":
+            c["filtre_metier_apec_v54"] = "POSITIF"
+        elif c.get("cadrage_apec_v43") == "POTENTIEL_APEC_FORT":
+            c["filtre_metier_apec_v54"] = "APEC_FORT_SANS_METIER_EXPLICITE"
+        else:
+            c["filtre_metier_apec_v54"] = "A_VERIFIER"
+
+    # V61 — Apec Fit = priorité, pas barrière.
+    # Les exclusions déterministes ont déjà été appliquées : géographie,
+    # période, type d'événement, exclusions fortes. Tous les candidats
+    # restants peuvent être jugés par Gemini. On limite seulement le volume
+    # afin de respecter le budget quotidien 450 appels (3 tours × 140 = 420).
+    candidats_avant_priorisation = list(a_traiter)
+    candidats_rejetes_v44 = []
+    for candidat in a_traiter:
+        fit = str(candidat.get("apec_fit_v61", "") or "").upper()
+        if not fit:
+            # Score Python + signaux positifs : jamais négatif.
+            score_fit = int(candidat.get("score_cible_apec", candidat.get("score", 0)) or 0)
+            signaux = str(candidat.get("signaux_cible_apec", "") or "")
+            if any(x in signaux.lower() for x in ("cadre", "recrut", "alumni", "entreprise", "bac+5")):
+                score_fit += 15
+            candidat["apec_fit_score_v61"] = max(0, score_fit)
+        else:
+            candidat["apec_fit_score_v61"] = {"FORT":90,"MOYEN":60,"FAIBLE":20}.get(fit, 40)
+        candidat["apec_gate_v61"] = "PRIORITE"
+        candidat["v61_eligible_gemini"] = "OUI"
+
+    a_traiter = sorted(
+        a_traiter,
+        key=lambda r: (
+            int(r.get("apec_fit_score_v61", 0) or 0),
+            1 if "FORTE" in str(r.get("priorite_2027", "")).upper() else 0,
+            int(r.get("score", 0) or 0),
+            1 if str(r.get("preuve_evenement_v42", "")).upper() == "FORTE" else 0,
+        ),
+        reverse=True
+    )
+    si_volume = len(a_traiter)
+    a_traiter = a_traiter[:MAX_IA_31_CANDIDATS]
+    candidats_hors_volume = candidats_avant_priorisation[MAX_IA_31_CANDIDATS:]
+    for candidat in candidats_hors_volume:
+        candidat.update({
+            "decision_ia":"IA_NON_ANALYSE",
+            "confiance_ia":0,
+            "raison_ia":f"Hors volume V61 du jour : priorité Apec Fit plus faible. Retentable au prochain run.",
+            "ia_analyse":"NON",
+            "statut_final":"À vérifier",
+            "v61_eligible_gemini":"NON",
+            "v61_volume_reporte":"OUI",
+        })
+    AUDIT_PIPELINE["candidats_v61_avant_volume"] = si_volume
+    AUDIT_PIPELINE["candidats_v61_envoyes_gemini"] = len(a_traiter)
+    AUDIT_PIPELINE["rejets_v44"] = 0
+    print(f"🧭 V61 — Apec Fit priorité : {len(a_traiter)} candidats envoyés à Gemini / {len(candidats_hors_volume)} reportés")
+
+    if IA_TEST_MODE and IA_TEST_MAX_CANDIDATS > 0:
+        a_traiter = a_traiter[:IA_TEST_MAX_CANDIDATS]
+
+    preuves = [r for r in a_traiter if r.get("niveau_preuve") is not None]
+    AUDIT_PIPELINE["preuves_verifiees"] = len(preuves)
+    AUDIT_PIPELINE["preuves_fortes"] = sum(1 for r in preuves if r.get("preuve_evenement_v42") == "FORTE")
+    AUDIT_PIPELINE["preuves_moyennes"] = sum(1 for r in preuves if r.get("preuve_evenement_v42") == "MOYENNE")
+    AUDIT_PIPELINE["preuves_faibles"] = sum(1 for r in preuves if r.get("preuve_evenement_v42") == "FAIBLE")
+    AUDIT_PIPELINE["preuves_absentes"] = sum(1 for r in preuves if r.get("preuve_evenement_v42") == "ABSENTE")
+    AUDIT_PIPELINE["sources_secondaires_trouvees"] = sum(int(r.get("nombre_sources_secondaires_v42", 0) or 0) for r in preuves)
+
+    ia_resultats = list(geo_preexclus) + list(geo_reutilises_bdd) + list(reutilises_bdd) + list(memorises) + list(candidats_hors_volume)
+    quota_local = _charger_quota_gemini()
+    quota_bloque = bool(quota_local.get("quota_bloque"))
+    appels_31 = appels_38 = 0
+    erreurs_429 = erreurs_503 = erreurs_ia_autres = 0
+    candidats_non_analyses_quota = 0
+
+    if quota_bloque:
+        print(
+            f"🛑 V49 — Gemini 3.1 déjà bloqué pour le jour {_date_quota_gemini()} "
+            f"({quota_local.get('source_blocage', 'BUDGET_LOCAL')}). "
+            f"Aucun nouvel appel 3.1 ne sera tenté."
+        )
+    else:
+        print(
+            f"🧮 V49 — budget Gemini 3.1 : {quota_local.get('appels_31', 0)}/"
+            f"{GEMINI_31_BUDGET_JOUR} appels utilisés aujourd'hui."
+        )
+
+    print("\n========================================")
+    print("IA V61 — APEC FIT PRIORITÉ + 3 TOURS 3.1 + TOP 8 EN 3.8")
+    print("========================================")
+    print(f"Règles : {IA_RULES_VERSION}")
+    print(f"Candidats dans le flux IA : {len(candidats) + len(geo_preexclus)}")
+    print(f"Candidats nouveaux/modifiés avant V44 : {len(a_traiter) + len(candidats_rejetes_v44)}")
+    print(f"Pré-exclusions géographiques IA : {len(geo_preexclus)} nouvelles/modifiées | {len(geo_reutilises_bdd)} anciennes masquées")
+    print(f"BDD : {len(reutilises_bdd)} réutilisés / {len(nouveaux_bdd)} nouveaux / {len(modifies_bdd)} modifiés")
+    print(f"Mémoire IA : {len(memorises)} réutilisés")
+    print(f"À analyser : {len(a_traiter)}" + (f" | MODE TEST, max {IA_TEST_MAX_CANDIDATS}" if IA_TEST_MODE else ""))
+    print(f"3.1 : 3 tours, cooldown {COOLDOWN_31_SECONDS}s | budget {GEMINI_31_BUDGET_JOUR}/jour | 3.8 : TOP {MAX_IA_38}, cooldown {COOLDOWN_38_SECONDS}s")
+
+    def appel_avec_cooldown(fn, args, cooldown, dernier):
         if dernier:
-            attente = COOLDOWN_31_SECONDS - (time.time() - dernier)
+            attente = cooldown - (time.time() - dernier)
             if attente > 0: time.sleep(attente)
-        _enregistrer_appel_31_quota(quota)
-        analyse = analyser_resultat_31(r)
-        dernier = time.time()
+        resultat = fn(*args)
+        return resultat, time.time()
+
+    # PHASE 1 — 3.1 TOUR 1
+    t1_ok = []
+    dernier = 0.0
+    for i, r in enumerate(a_traiter, 1):
+        if not _quota_31_autorise(quota_local):
+            quota_bloque = True
+            _bloquer_quota_31(quota_local, "Budget local Gemini 3.1 atteint avant nouvel appel.")
+            candidats_non_analyses_quota += max(0, len(a_traiter) - i + 1)
+            print(
+                f"🛑 V49 — budget local atteint ({quota_local.get('appels_31', 0)}/"
+                f"{GEMINI_31_BUDGET_JOUR}). {candidats_non_analyses_quota} candidat(s) non analysé(s)."
+            )
+            break
+
+        print(f"[PHASE 1/4 — 3.1 T1] {i}/{len(a_traiter)} — {court(r.get('titre',''))}", flush=True)
+        _enregistrer_appel_31_quota(quota_local)
+        analyse, dernier = appel_avec_cooldown(analyser_resultat_31, (r,), COOLDOWN_31_SECONDS, dernier)
+        appels_31 += 1
         r.update(analyse)
-        r["ia_analyse"] = "OUI"
-        ia_resultats.append(r)
-        print(f"[3.1 {i}/{len(a_analyser)}] {court(r.get('titre',''))} -> {r.get('decision_ia','')}", flush=True)
+        r["ia_analyse"] = "OUI"; r["memoire_ia"] = "NON"
+        r["decision_ia_1"] = analyse.get("decision_ia_1", "IA_INDISPONIBLE")
+        r["confiance_ia_1"] = analyse.get("confiance_ia_1", 0)
+        r["raison_ia_1"] = analyse.get("raison_ia_1", analyse.get("raison_ia", ""))
+        if r["decision_ia_1"] == "IA_INDISPONIBLE":
+            if _erreur_ia_est_quota(r):
+                erreurs_429 += 1
+                quota_bloque = True
+                _bloquer_quota_31(quota_local, r.get("raison_ia_1") or r.get("raison_ia"))
+                print(
+                    f"🛑 Quota Gemini 3.1 détecté immédiatement : "
+                    f"{court(r.get('raison_ia_1', ''), 180)}"
+                )
+                candidats_non_analyses_quota += max(0, len(a_traiter) - i + 1)
+                break
+            elif _erreur_ia_est_503(r):
+                erreurs_503 += 1
+            else:
+                erreurs_ia_autres += 1
+        t1_ok.append(r)
 
-    # Senior 3.8 : seulement les dossiers les plus solides et les plus proches
-    # des missions Apec. 8 dossiers = maximum 8 minutes de cooldown au pire,
-    # contre 10 précédemment.
-    eligibles_38 = [r for r in ia_resultats if r.get("ia_analyse") == "OUI" and r.get("decision_ia") != "NON_PERTINENT"]
-    eligibles_38.sort(key=lambda r: (
-        1 if r.get("decision_ia") == "PERTINENT" else 0,
-        int(r.get("confiance_ia", 0) or 0),
-        int(r.get("score_cible_apec", r.get("score", 0)) or 0)
-    ), reverse=True)
-    top38 = eligibles_38[:MAX_IA_38]
-    print(f"🧠 Gemini 3.8 senior : TOP {len(top38)}")
+    # Le candidat ayant déclenché un 429 / budget ne doit pas être présenté
+    # comme analysé : il reste explicitement indisponible.
+    if quota_bloque:
+        deja_t1 = {id(x) for x in t1_ok}
+        non_analyses = [r for r in a_traiter if id(r) not in deja_t1]
+        _marquer_cascade_indisponible(
+            non_analyses,
+            "Gemini 3.1 indisponible : quota/budget bloqué. Le candidat sera retenté lors d'un prochain run.",
+            "HTTP_429_QUOTA" if quota_local.get("source_blocage") == "HTTP_429_QUOTA" else "QUOTA_SERVICE_BLOQUE"
+        )
+        ia_resultats.extend(non_analyses)
+
+    # PHASE 2 — 3.1 TOUR 2 : contre-analyse
+    t2_ok = []
     dernier = 0.0
-    for i, r in enumerate(top38, 1):
-        if dernier:
-            attente = COOLDOWN_38_SECONDS - (time.time() - dernier)
-            if attente > 0: time.sleep(attente)
-        dossier = {
-            "decision_31": r.get("decision_ia"),
-            "confiance_31": r.get("confiance_ia", 0),
-            "raison_31": r.get("raison_ia", ""),
-            "gate_v60": r.get("gate_apec_v60_motif", ""),
-        }
-        analyse38 = analyser_resultat_38(r, dossier)
-        dernier = time.time()
-        r.update(analyse38)
-        decision38 = analyse38.get("decision_ia_38", "")
-        if decision38 in {"PERTINENT", "A_VERIFIER", "NON_PERTINENT"}:
-            r["decision_ia"] = decision38
+    if not quota_bloque:
+        for i, r in enumerate(t1_ok, 1):
+            if not _quota_31_autorise(quota_local):
+                quota_bloque = True
+                _bloquer_quota_31(quota_local, "Budget local Gemini 3.1 atteint avant le tour 2.")
+                _marquer_cascade_indisponible(
+                    t1_ok[i-1:],
+                    "Gemini 3.1 indisponible : budget quotidien atteint avant la contre-analyse.",
+                    "QUOTA_SERVICE_BLOQUE"
+                )
+                ia_resultats.extend(t1_ok[i-1:])
+                break
+
+            print(f"[PHASE 2/4 — 3.1 T2] {i}/{len(t1_ok)} — {court(r.get('titre',''))}", flush=True)
+            t1 = {k:v for k,v in r.items() if k.endswith('_31') or k in {"decision_ia_1","confiance_ia_1","raison_ia_1","preuves_31","public_cible_31","type_evenement_31"}}
+            _enregistrer_appel_31_quota(quota_local)
+            analyse, dernier = appel_avec_cooldown(analyser_resultat_31_tour2, (r, t1), COOLDOWN_31_SECONDS, dernier)
+            appels_31 += 1; r.update(analyse)
+            if analyse.get("decision_ia_31_t2") == "IA_INDISPONIBLE":
+                r["raison_ia_31_t2"] = analyse.get("raison_ia", "") or "Tour 2 indisponible."
+                if _erreur_ia_est_quota(r):
+                    erreurs_429 += 1
+                    quota_bloque = True
+                    _bloquer_quota_31(quota_local, r.get("raison_ia_31_t2"))
+                    _marquer_cascade_indisponible(
+                        t1_ok[i-1:],
+                        "Gemini 3.1 indisponible : quota quotidien atteint pendant le tour 2.",
+                        "HTTP_429_QUOTA"
+                    )
+                    ia_resultats.extend(t1_ok[i-1:])
+                    print("🛑 Quota 3.1 bloqué pendant T2 : arrêt immédiat de la cascade.")
+                    break
+                elif _erreur_ia_est_503(r):
+                    erreurs_503 += 1
+                else:
+                    erreurs_ia_autres += 1
+            t2_ok.append(r)
+
+
+    # PHASE 3 — 3.1 TOUR 3 : tranche
+    t3_ok = []
+    dernier = 0.0
+    if not quota_bloque:
+        for i, r in enumerate(t2_ok, 1):
+            if not _quota_31_autorise(quota_local):
+                quota_bloque = True
+                _bloquer_quota_31(quota_local, "Budget local Gemini 3.1 atteint avant le tour 3.")
+                _marquer_cascade_indisponible(
+                    t2_ok[i-1:],
+                    "Gemini 3.1 indisponible : budget quotidien atteint avant l'arbitrage T3.",
+                    "QUOTA_SERVICE_BLOQUE"
+                )
+                ia_resultats.extend(t2_ok[i-1:])
+                break
+
+            print(f"[PHASE 3/4 — 3.1 T3] {i}/{len(t2_ok)} — {court(r.get('titre',''))}", flush=True)
+            t1 = {k:v for k,v in r.items() if k.endswith('_31') or k in {"decision_ia_1","confiance_ia_1","raison_ia_1","preuves_31","public_cible_31"}}
+            t2 = {k:v for k,v in r.items() if '31_t2' in k}
+            _enregistrer_appel_31_quota(quota_local)
+            analyse, dernier = appel_avec_cooldown(analyser_resultat_31_tour3, (r, t1, t2), COOLDOWN_31_SECONDS, dernier)
+            appels_31 += 1; r.update(analyse)
+            decision = analyse.get("decision_ia_31_t3", "A_VERIFIER")
+            if decision == "IA_INDISPONIBLE":
+                if _erreur_ia_est_quota(r):
+                    erreurs_429 += 1
+                    quota_bloque = True
+                    _bloquer_quota_31(quota_local, r.get("raison_ia", "Quota Gemini 3.1 atteint."))
+                    _marquer_cascade_indisponible(
+                        t2_ok[i-1:],
+                        "Gemini 3.1 indisponible : quota quotidien atteint pendant le tour 3.",
+                        "HTTP_429_QUOTA"
+                    )
+                    ia_resultats.extend(t2_ok[i-1:])
+                    print("🛑 Quota 3.1 bloqué pendant T3 : arrêt immédiat de la cascade.")
+                    break
+                if _erreur_ia_est_503(r):
+                    erreurs_503 += 1
+                else:
+                    erreurs_ia_autres += 1
+                decision = r.get("decision_ia_1", "A_VERIFIER")
+                r["raison_ia_31_t3"] = r.get("raison_ia", "Tour 3 indisponible : décision Tour 1 conservée.")
+            r["decision_ia"] = decision
+            r["confiance_ia"] = analyse.get("confiance_ia_31_t3", r.get("confiance_ia_1", 0))
+            r["raison_ia"] = analyse.get("raison_ia_31_t3", r.get("raison_ia_1", ""))
+            r["modele_ia"] = MODEL_31 if 'MODEL_31' in globals() else "gemini-3.1-flash-lite"
+            r["analyse_humaine"] = r.get("raison_ia_31_t3", "")
+            r["resume_evenement"] = r.get("resume_evenement", "")
+            r["comparaison_apec"] = r.get("comparaison_apec", "")
+            r["ce_que_apec_fait"] = r.get("ce_que_apec_fait", "")
+            r["ecarts_apec"] = r.get("ecarts_apec", "")
+            r["opportunite_apec"] = r.get("opportunite_apec", "")
+            decision_coherente, motif_coherence = arbitrer_coherence_decision(r, r["decision_ia"])
+            r["decision_ia_brute_31_t3"] = r["decision_ia"]
+            r["decision_ia"] = decision_coherente
+            r["arbitrage_coherence"] = motif_coherence
+            classer_statut_final(r, r["decision_ia"])
+            appliquer_grille_decision_apec_v44(r)
+            t3_ok.append(r)
+
+
+    # Sélection intelligente : pertinence + incertitude + désaccord, pas score Python seul.
+    def priorite_38(r):
+        d1 = r.get("decision_ia_1", ""); d2 = r.get("decision_ia_31_t2", ""); d3 = r.get("decision_ia_31_t3", r.get("decision_ia", ""))
+        c3 = int(r.get("confiance_ia_31_t3", 0) or 0)
+        py = int(r.get("score", 0) or 0)
+        conflit = 35 if len({d1,d2,d3}) > 1 else (15 if d1 != d3 or d2 != d3 else 0)
+        incert = max(0, 100-c3)
+        fort = 20 if d3 == "PERTINENT" else (12 if d3 == "A_VERIFIER" else 0)
+        p2027 = 15 if "FORTE" in str(r.get("priorite_2027", "")).upper() else 0
+        metier = int(r.get("score_metier_apec_v54", 0) or 0)
+        metier_fort = 25 if r.get("metier_apec_fort_v54") == "OUI" else (12 if r.get("metier_apec_v54") == "OUI" else 0)
+        oa = int(r.get("openagenda_preuve_v54", 0) or 0)
+        oa_bonus = 20 if r.get("openagenda_v54") == "OUI" else 0
+        fit = int(r.get("apec_fit_score_v61", 0) or 0)
+        return (fit + conflit + incert + fort + p2027 + metier + metier_fort + oa + oa_bonus, py, c3)
+
+    top_38 = [] if quota_bloque else sorted([r for r in t3_ok if r.get("ia_analyse") == "OUI"], key=priorite_38, reverse=True)[:MAX_IA_38]
+
+    # PHASE 4 — 3.8 : expertise senior sur TOP 10
+    dernier = 0.0
+    for i, r in enumerate(top_38, 1):
+        print(f"[PHASE 4/4 — 3.8] {i}/{len(top_38)} — {court(r.get('titre',''))}", flush=True)
+        analyse38, dernier = appel_avec_cooldown(analyser_resultat_38, (r, r), COOLDOWN_38_SECONDS, dernier)
+        appels_38 += 1; r.update(analyse38); r["escalade_38"] = "OUI"; r["motif_escalade_38"] = "Top candidat après 3 tours Gemini 3.1"
+        if analyse38.get("decision_ia_38") != "IA_INDISPONIBLE":
+            # 3.8 est un arbitre senior, pas un remplacement aveugle de 3.1.
+            # La décision T3 reste la base ; l'arbitrage 3.8 détermine comment
+            # elle évolue. La sortie JSON de 3.8 est conservée pour audit.
+            decision_t3 = r.get("decision_ia_31_t3", r.get("decision_ia", "A_VERIFIER"))
+            arbitrage = str(analyse38.get("arbitrage_38", "AUCUN")).upper()
+            if arbitrage == "CONFIRMER":
+                decision_finale = decision_t3
+            elif arbitrage == "RETROGRADER":
+                decision_finale = "A_VERIFIER" if decision_t3 == "PERTINENT" else decision_t3
+            elif arbitrage == "REJETER":
+                decision_finale = "NON_PERTINENT"
+            else:
+                # Si l'arbitrage est absent/incohérent, on ne laisse pas 3.8
+                # écraser T3 par sa seule décision textuelle.
+                decision_finale = decision_t3
+            r["decision_ia_31_finale"] = decision_t3
+            r["arbitrage_38"] = arbitrage
+            r["decision_ia_38_brute"] = analyse38.get("decision_ia_38", "")
+            r["decision_ia"] = decision_finale
+            decision_coherente, motif_coherence = arbitrer_coherence_decision(r, r["decision_ia"])
+            r["decision_ia_brute_38_arbitrage"] = r["decision_ia"]
+            r["decision_ia"] = decision_coherente
+            if motif_coherence:
+                r["arbitrage_coherence"] = motif_coherence
             r["confiance_ia"] = analyse38.get("confiance_ia_38", r.get("confiance_ia", 0))
             r["raison_ia"] = analyse38.get("raison_ia_38", r.get("raison_ia", ""))
-        r["ia_analyse"] = "OUI"
-        print(f"[3.8 {i}/{len(top38)}] {court(r.get('titre',''))} -> {r.get('decision_ia','')}", flush=True)
+            r["analyse_humaine"] = analyse38.get("analyse_humaine_38", r.get("analyse_humaine", ""))
+            r["action_recommandee"] = analyse38.get("action_recommandee_38", r.get("action_recommandee_31_t3", ""))
+            r["preuve_decisive_38"] = analyse38.get("preuve_decisive_38", "")
+            r["apport_38"] = analyse38.get("apport_38", "")
+            r["resume_evenement"] = analyse38.get("resume_evenement_38", r.get("resume_evenement", ""))
+            r["informations_importantes"] = analyse38.get("informations_importantes_38", r.get("informations_importantes", {}))
+            r["comparaison_apec"] = analyse38.get("comparaison_apec_38", r.get("comparaison_apec", ""))
+            r["ce_que_apec_fait"] = analyse38.get("ce_que_apec_fait_38", r.get("ce_que_apec_fait", ""))
+            r["missions_apec_correspondantes"] = analyse38.get("missions_apec_correspondantes_38", r.get("missions_apec_correspondantes", ""))
+            r["niveau_correspondance_missions"] = analyse38.get("niveau_correspondance_missions_38", r.get("niveau_correspondance_missions", ""))
+            r["mission_apec_1_evolution"] = analyse38.get("mission_apec_1_evolution", r.get("mission_apec_1_evolution", ""))
+            r["mission_apec_2_recrutement"] = analyse38.get("mission_apec_2_recrutement", r.get("mission_apec_2_recrutement", ""))
+            r["mission_apec_3_eclairage"] = analyse38.get("mission_apec_3_eclairage", r.get("mission_apec_3_eclairage", ""))
+            r["mission_apec_correspondance"] = analyse38.get("mission_apec_correspondance", r.get("mission_apec_correspondance", ""))
+            r["ecarts_apec"] = analyse38.get("ecarts_apec_38", r.get("ecarts_apec", ""))
+            r["opportunite_apec"] = analyse38.get("opportunite_apec_38", r.get("opportunite_apec", ""))
+            r["modele_ia"] = "gemini-3.1-flash-lite ×3 + gemini-3.8-flash"
+            classer_statut_final(r, r["decision_ia"])
+        else:
+            r["escalade_38"] = "ECHEC"; r["raison_ia"] = str(r.get("raison_ia", "")) + " | 3.8 indisponible, décision 3.1 T3 conservée."
 
-    # Tout candidat non passé par 3.8 conserve sa décision 3.1.
+    # ------------------------------------------------------------
+    # CONTRÔLE GÉOGRAPHIQUE FINAL — INVIOLABLE
+    # ------------------------------------------------------------
+    # Même si Gemini a retenu un candidat, une localisation d'événement
+    # explicitement hors périmètre reprend la main. Les mentions d'autres
+    # territoires dans le public/organisateur ne sont pas utilisées ici.
+    for r in t3_ok:
+        geo_final = preanalyser_geographie(r)
+        geo_fort_ok, geo_fort_motif, geo_fort_code = verifier_geographie_inviolable(r)
+        r.update({k: v for k, v in geo_final.items() if k.startswith("geo_")})
+        if (not geo_fort_ok) or geo_final.get("geo_preanalyse") == "GEO_HORS_CIBLE":
+            r.update({
+                "decision_ia": "NON_PERTINENT",
+                "confiance_ia": int(geo_final.get("geo_confiance", 0) or 0),
+                "raison_ia": "Contrôle géographique final : " + (
+                    geo_fort_motif if not geo_fort_ok else geo_final.get("geo_motif", "hors périmètre")
+                ),
+                "motif_exclusion": "HORS_GEOGRAPHIE",
+                "statut_final": "Non pertinent",
+                "geo_controle_final": "BLOQUE",
+            })
+        else:
+            r["geo_controle_final"] = "OK"
+
+    # V47 : les rejets V44 sont conservés pour l'audit/BDD,
+    # mais ils ne doivent jamais être consommés par Gemini.
+    # Ils sont ajoutés ici, dans appliquer_ia(), où la variable existe.
+    ia_resultats.extend(candidats_rejetes_v44)
+    ia_resultats.extend(t3_ok)
+    ia_resultats.extend(non_eligibles)
     for r in ia_resultats:
-        if r.get("decision_ia") == "PERTINENT":
-            r["statut_final"] = "Pertinent"
-        elif r.get("decision_ia") == "A_VERIFIER":
-            r["statut_final"] = "À vérifier"
-        elif r.get("decision_ia") == "NON_PERTINENT":
-            r["statut_final"] = "Non pertinent"
-        r["modele_ia"] = "gemini-3.1 ×1 + gemini-3.8 senior"
+        if r.get("memoire_ia") == "OUI":
+            r["decision_ia"] = r.get("decision_ia") or r.get("decision_ia_1", "A_VERIFIER")
+            classer_statut_final(r, r["decision_ia"])
 
-    pertinents_finaux = sorted([r for r in ia_resultats if r.get("decision_ia") == "PERTINENT"], key=lambda x:int(x.get("confiance_ia",0) or 0), reverse=True)
-    verifier_finaux = sorted([r for r in ia_resultats if r.get("decision_ia") == "A_VERIFIER"], key=lambda x:int(x.get("confiance_ia",0) or 0), reverse=True)
-    return pertinents_finaux, verifier_finaux, ia_resultats
+    nouveaux_pertinents = sorted([r for r in ia_resultats if r.get("decision_ia") == "PERTINENT"], key=lambda x:x.get("confiance_ia",0), reverse=True)
+    nouveaux_a_verifier = sorted([r for r in ia_resultats if r.get("decision_ia") == "A_VERIFIER"], key=lambda x:x.get("score",0), reverse=True)
+
+    print(f"\nAnalyses Gemini 3.1 : {appels_31} ({len(t3_ok)} candidats × 3 si complet)")
+    print(f"Gemini 3.8 : {appels_38}/{MAX_IA_38}")
+    print(f"Top 10 sélectionné : {len(top_38)}")
+    print(f"Réutilisations BDD : {len(reutilises_bdd)} | mémoire IA : {len(memorises)}")
+    print(f"Pré-exclusions géographiques : {len(geo_preexclus)}")
+    print(f"Blocage run 3.1 : {'OUI' if quota_bloque else 'NON'}")
+    print(f"Quota journalier bloqué : {'OUI' if quota_local.get('quota_bloque') else 'NON'}")
+    print(f"Quota local 3.1 : {quota_local.get('appels_31', 0)}/{GEMINI_31_BUDGET_JOUR} | source blocage : {quota_local.get('source_blocage', '') or '-'}")
+    print(f"Erreurs Gemini : 429={erreurs_429} | 503={erreurs_503} | autres={erreurs_ia_autres}")
+    if erreurs_ia_autres or erreurs_503:
+        diagnostics = []
+        for rr in ia_resultats:
+            if rr.get("decision_ia") == "IA_INDISPONIBLE" or rr.get("ia_analyse") == "IA_INDISPONIBLE":
+                err = str(rr.get("raison_ia_1") or rr.get("raison_ia") or "").strip()
+                typ = str(rr.get("erreur_ia_type") or "").strip()
+                if err:
+                    diagnostics.append(f"{typ or 'ERREUR'}: {err[:350]}")
+                if len(diagnostics) >= 5:
+                    break
+        for d in diagnostics:
+            print(f"   🔍 Diagnostic Gemini : {d}")
+    print(f"Candidats non analysés pour quota réel : {candidats_non_analyses_quota}")
+
+    global LAST_IA_STATS
+    LAST_IA_STATS = {
+        "appels_31": appels_31,
+        "appels_38": appels_38,
+        "candidats_analyzes": len(t3_ok),
+        "a_traiter_reellement": len(a_traiter),
+        "bdd_reutilises": len(reutilises_bdd) + len(geo_reutilises_bdd),
+        "memoire_reutilisee": len(memorises),
+        "memoire_globale_bypass_ia": 0,
+        "geo_bloques": len(geo_preexclus),
+        "quota_bloque": quota_bloque,
+        "erreurs_429": erreurs_429,
+        "erreurs_503": erreurs_503,
+        "erreurs_ia_autres": erreurs_ia_autres,
+        "budget_31_jour": GEMINI_31_BUDGET_JOUR,
+        "quota_31_utilise": quota_local.get("appels_31", 0),
+        "quota_source_blocage": quota_local.get("source_blocage", ""),
+        "candidats_non_analyses_quota": candidats_non_analyses_quota,
+        "candidats_non_analyses_quota": candidats_non_analyses_quota,
+    }
+
+    if not (IA_TEST_MODE and IA_TEST_NO_PERSIST):
+        a_persister = [r for r in ia_resultats if r.get("bdd_reutilise") is not True and r.get("ia_analyse") in {"OUI", "GEO_PREEXCLUSION"}]
+        if a_persister:
+            enregistrer_candidats_bdd(a_persister, bdd_candidats)
+    else:
+        print("🧪 MODE TEST : aucune persistance BDD pour cette phase.")
+
+    return nouveaux_pertinents, nouveaux_a_verifier, ia_resultats
 
 def _nouvelle_tache(nom, description=""):
     return {
@@ -4284,7 +4631,7 @@ def executer_sorties_v8_v10(delta, stats_operateurs, pertinents, a_verifier, non
         "ia_non_analyse": sum(1 for r in ia_resultats if r.get("decision_ia") == "IA_NON_ANALYSE"),
         "gemini_31": sum(1 for r in ia_resultats if str(r.get("modele_ia_31", "")).strip()),
         "gemini_38": sum(1 for r in ia_resultats if str(r.get("modele_ia_38", "")).strip()),
-        "gemini_31_cooldown": COOLDOWN_31_SECONDS,
+        "gemini_31_cooldown": 10,
         "gemini_38_cooldown": 60,
         "quota_bloque": "OUI" if any(str(r.get("decision_ia", "")) == "IA_INDISPONIBLE" for r in ia_resultats) else "NON",
         "taches_terminees": resume_taches["terminees"],
@@ -4294,8 +4641,8 @@ def executer_sorties_v8_v10(delta, stats_operateurs, pertinents, a_verifier, non
     meta.update({
         "gemini_model": "gemini-3.1-flash-lite → gemini-3.8-flash",
         "gemini_score_min": GEMINI_SCORE_MIN,
-        "gemini_max_analyses": "3.1 illimité / 3.8 max 5",
-        "gemini_cooldown": f"3.1: {COOLDOWN_31_SECONDS} s / 3.8: {COOLDOWN_38_SECONDS} s",
+        "gemini_max_analyses": "3.1 max 140 candidats / 3.8 max 8",
+        "gemini_cooldown": "3.1: 10 s / 3.8: 60 s | V61 Apec Fit priorité",
         "memoire_ia_fichier": str(IA_MEMORY_FILE.relative_to(ROOT)),
         "memoire_ia_reutilisations": sum(1 for r in ia_resultats if r.get("memoire_ia") == "OUI"),
         "memoire_ia_nouveaux": sum(1 for r in ia_resultats if r.get("ia_analyse") == "OUI" and r.get("memoire_ia") != "OUI"),
@@ -4400,11 +4747,6 @@ def sauvegarder(
         "hors_periode",
         "hors_perimetre",
         "hors_geographie",
-        "gate_apec_v60",
-        "gate_apec_v60_code",
-        "gate_apec_v60_forts",
-        "gate_apec_v60_moyens",
-        "gate_apec_v60_motif",
         "decision_ia",
         "confiance_ia",
         "raison_ia",
@@ -4416,23 +4758,6 @@ def sauvegarder(
         "ia_analyse",
         "memoire_ia",
         "date_ia_memoire",
-        "mission_apec_1_evolution",
-        "mission_apec_2_recrutement",
-        "mission_apec_3_eclairage",
-        "mission_apec_correspondance",
-        "opportunite_apec_38",
-        "ce_que_apec_fait_38",
-        "ecarts_apec_38",
-        "preuve_38",
-        "analyse_evenement_38",
-        "analyse_evenement_type_38",
-        "analyse_evenement_objectif_38",
-        "analyse_evenement_public_38",
-        "analyse_evenement_entreprises_38",
-        "analyse_evenement_date_2027_38",
-        "analyse_evenement_lieu_38",
-        "analyse_evenement_organisateur_38",
-        "analyse_evenement_modalites_38",
         "statut_final",
         "date_collecte",
     ]
@@ -4501,11 +4826,13 @@ def sauvegarder(
     candidats_ia = [
         r for r in tous
         if r.get("bdd_reutilise") is not True
-        and (
-            r.get("ia_analyse") in ("OUI", "MEMOIRE")
-            or r.get("decision_ia") == "IA_INDISPONIBLE"
-            or r.get("decision_ia") == "IA_NON_ANALYSE"
-        )
+        and r.get("decision_ia") in {"PERTINENT", "A_VERIFIER", "IA_INDISPONIBLE"}
+    ]
+
+    audit_rejets = [
+        r for r in tous
+        if r.get("bdd_reutilise") is not True
+        and r.get("decision_ia") == "NON_PERTINENT"
     ]
 
     def cle_tri_ia(resultat):
@@ -4531,6 +4858,12 @@ def sauvegarder(
 
     dataframe(candidats_ia).to_csv(
         DATA / "resultats_ia.csv",
+        index=False,
+        encoding="utf-8-sig"
+    )
+
+    dataframe(audit_rejets).to_csv(
+        DATA / "audit_rejets.csv",
         index=False,
         encoding="utf-8-sig"
     )
@@ -4610,7 +4943,9 @@ def _charger_bdd_candidats():
         data = json.loads(CANDIDATS_BDD_FILE.read_text(encoding="utf-8"))
         if not isinstance(data, dict):
             raise ValueError("BDD invalide")
-        data.setdefault("version", CANDIDATS_BDD_VERSION)
+        if data.get("version") != CANDIDATS_BDD_VERSION:
+            print(f"♻️ V61 — BDD ancienne version ({data.get('version')}) invalidée : {CANDIDATS_BDD_VERSION} requise.")
+            return {"version": CANDIDATS_BDD_VERSION, "updated_at": "", "items": {}}
         data.setdefault("updated_at", "")
         data.setdefault("items", {})
         corrections = _sanitiser_scores_non_negatifs(data)
@@ -4683,7 +5018,12 @@ def classifier_candidats_bdd(resultats, bdd):
             continue
 
         ancienne_sig = entree.get("signature_source", "")
-        if ancienne_sig == sig_source:
+        ancienne_contenu = entree.get("signature_contenu", "")
+        nouvelle_contenu = _signature_contenu_candidat(resultat)
+        ancienne_version = entree.get("engine_version", "")
+        if (ancienne_version == VERSION_PROGRAMME
+                and ancienne_sig == sig_source
+                and (not ancienne_contenu or ancienne_contenu == nouvelle_contenu)):
             reutilises.append(_restaurer_resultat_bdd(resultat, entree))
         else:
             resultat["bdd_candidat_connu"] = True
@@ -4728,6 +5068,8 @@ def enregistrer_candidats_bdd(resultats, bdd):
             "signature_source": resultat.get("bdd_signature_source")
                 or _signature_source_candidat(resultat),
             "signature_contenu": _signature_contenu_candidat(resultat),
+            "engine_version": VERSION_PROGRAMME,
+            "analysis_version": IA_RULES_VERSION,
             "first_seen": entree.get("first_seen", now),
             "last_seen": now,
             "last_analyzed": now,
@@ -5278,7 +5620,7 @@ def main():
     print(f"Version du programme : {VERSION_PROGRAMME} | règles IA : {REGLES_VERSION}")
     print(
         f"Année : {ANNEE_CIBLE} uniquement | "
-        f"Gemini : gate V60 | 3.1: 1 passage/{COOLDOWN_31_SECONDS}s | 3.8: TOP {MAX_IA_38}/{COOLDOWN_38_SECONDS}s | mémoire globale"
+        f"Gemini : tous les candidats V36 | 3.1: illimité/10s | 3.8: max {MAX_IA_38}/60s | mémoire globale"
     )
 
     initialiser_suivi_taches()
@@ -5528,9 +5870,9 @@ def main():
     # Sorties quotidiennes : uniquement les candidats NOUVEAUX ou MODIFIÉS.
     # La BDD et les mémoires restent complètes, mais elles ne polluent jamais
     # le CSV/Excel/PDF/affichage quotidien.
-    pertinents = [r for r in pertinents_ia if r.get("bdd_reutilise") is not True and r.get("ia_analyse") != "MEMOIRE"]
-    a_verifier = [r for r in a_verifier_ia if r.get("bdd_reutilise") is not True and r.get("ia_analyse") != "MEMOIRE"]
-    non_pertinents = [r for r in (non_pertinents_python + non_pertinents_ia) if r.get("bdd_reutilise") is not True and r.get("ia_analyse") != "MEMOIRE"]
+    pertinents = [r for r in pertinents_ia if r.get("bdd_reutilise") is not True]
+    a_verifier = [r for r in a_verifier_ia if r.get("bdd_reutilise") is not True]
+    non_pertinents = [r for r in (non_pertinents_python + non_pertinents_ia) if r.get("bdd_reutilise") is not True]
 
     AUDIT_PIPELINE["pertinents_final"] = len(pertinents)
     AUDIT_PIPELINE["a_verifier_final"] = len(a_verifier)
