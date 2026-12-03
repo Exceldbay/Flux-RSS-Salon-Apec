@@ -1,6 +1,6 @@
 {
   "version": "v2-global",
-  "updated_at": "2026-12-02T14:35:33.570751",
+  "updated_at": "2026-12-03T06:16:58.406869",
   "items": {
     "url:https://www.unilim.fr/formation/jpo": {
       "signature": "ded29228bf794dbd6df4b0919a4cdf96dc7e52412e6919f0fe1356d93b9cfb1a",
@@ -40,7 +40,7 @@
     },
     "url:https://www.3il-ingenieurs.fr/agenda/journee-portes-ouvertes-campus-rodez": {
       "signature": "245f63a80fb968f92e7cb173a4a972fe2e6fc450e235e357a039fd00a2fd8fa9",
-      "date_memorisation": "2026-12-02T11:21:03.721038",
+      "date_memorisation": "2026-12-03T06:16:58.406714",
       "titre": "Journée Portes Ouvertes - Campus Rodez | 3iL Ingénieurs",
       "url": "https://www.3il-ingenieurs.fr/agenda/journee-portes-ouvertes-campus-rodez/",
       "departement": "19",
@@ -76,7 +76,7 @@
     },
     "url:https://www.3il-ingenieurs.fr/agenda/journee-portes-ouvertes-2": {
       "signature": "2cfa074fa08d742e323e3ce3fd0f539e322fe4bb9300c86416e933645475c88b",
-      "date_memorisation": "2026-12-02T14:35:33.570703",
+      "date_memorisation": "2026-12-03T06:16:58.406809",
       "titre": "Journée Portes Ouvertes - campus Limoges | 3iL Ingénieurs",
       "url": "https://www.3il-ingenieurs.fr/agenda/journee-portes-ouvertes-2/",
       "departement": "87",
@@ -6405,7 +6405,7 @@
     },
     "url:https://www.ensil-ensci.unilim.fr/events/category/salons-et-forums": {
       "signature": "4a441ed056e47b3c79a97536c090af3a84aeee8dabfc209207da68fe958bd894",
-      "date_memorisation": "2026-12-02T14:35:33.570596",
+      "date_memorisation": "2026-12-03T06:16:58.406614",
       "titre": "Salons et forums Archives - ENSIL-ENSCI",
       "url": "https://www.ensil-ensci.unilim.fr/events/category/salons-et-forums/",
       "departement": "87",

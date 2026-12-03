@@ -1,13 +1,13 @@
 ﻿operateur,famille,resultats_bruts,uniques,pertinents,a_verifier,non_pertinents,utiles,taux_utilite,taux_pertinent
-source:site_officiel,legacy,18,17,0,0,8,0,0.0,0.0
-salon formation,legacy,4,4,0,0,2,0,0.0,0.0
-forum emploi,legacy,23,22,0,0,8,0,0.0,0.0
-alumni,legacy,1,1,0,0,0,0,0.0,0.0
-salon étudiant,legacy,3,2,0,0,0,0,0.0,0.0
-job dating,legacy,134,123,0,0,37,0,0.0,0.0
+source:site_officiel,legacy,21,20,0,0,9,0,0.0,0.0
 forum recrutement,legacy,2,2,0,0,0,0,0.0,0.0
-études supérieures,legacy,2,2,0,0,0,0,0.0,0.0
-enseignement supérieur,legacy,4,4,0,0,1,0,0.0,0.0
-forum étudiant,legacy,2,2,0,0,0,0,0.0,0.0
+salon formation,legacy,4,4,0,0,2,0,0.0,0.0
+forum emploi,legacy,25,24,0,0,9,0,0.0,0.0
+salon étudiant,legacy,3,2,0,0,0,0,0.0,0.0
+alumni,legacy,1,1,0,0,0,0,0.0,0.0
+études supérieures,legacy,1,1,0,0,0,0,0.0,0.0
+job dating,legacy,131,122,0,0,36,0,0.0,0.0
+enseignement supérieur,legacy,5,5,0,0,2,0,0.0,0.0
 forum formation,legacy,1,1,0,0,1,0,0.0,0.0
-source:openagenda,legacy,138,138,0,0,5,0,0.0,0.0
+forum étudiant,legacy,2,2,0,0,0,0,0.0,0.0
+source:openagenda,legacy,124,124,0,0,5,0,0.0,0.0
