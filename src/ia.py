@@ -31,7 +31,8 @@ def log_temps(message):
 MODEL_31 = os.getenv("GEMINI_MODEL_31", "gemini-3.1-flash-lite")
 MODEL_38 = os.getenv("GEMINI_MODEL_38", "gemini-3.8-flash")
 MODEL = MODEL_31
-IA_PATCH_VERSION = "2026-12-03-v62-38-analyste-31-arbitre"
+# Architecture V62 : Gemini 3.8 = analyste ; Gemini 3.1 = scoring/pertinence final.
+IA_PATCH_VERSION = "2026-12-03-v62-38-analyste-31-scoring-pertinence"
 
 # Sécurité réseau :
 # - aucune requête Gemini ne doit pouvoir bloquer indéfiniment le workflow ;
@@ -742,7 +743,7 @@ Réponds UNIQUEMENT en JSON :
  "confiance":0,
  "raison":"décision finale courte et factuelle",
  "resume_evenement":"résumé final factuel de l'événement 2027",
- "informations_importantes":{{"date":"","lieu":"","organisateur":"","public":"","type":"","entreprises_recruteurs":"","modalites":""}},
+ "informations_importantes":{"date":"","lieu":"","organisateur":"","public":"","type":"","entreprises_recruteurs":"","modalites":""},
  "comparaison_apec":"comparaison structurée avec les 3 missions Apec",
  "ce_que_apec_fait":"actions/services Apec réellement mobilisables",
  "missions_apec_correspondantes":"missions 1/2/3 concernées",
