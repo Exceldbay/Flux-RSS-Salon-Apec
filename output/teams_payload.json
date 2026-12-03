@@ -18,7 +18,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "03/12/2026",
+            "text": "03/12/2026 15:53",
             "isSubtle": true,
             "spacing": "None"
           },
@@ -35,7 +35,7 @@
               },
               {
                 "title": "Nouveaux 2027 à vérifier",
-                "value": "28"
+                "value": "0"
               },
               {
                 "title": "Évolutions utiles",
@@ -47,11 +47,11 @@
               },
               {
                 "title": "À vérifier actuels",
-                "value": "28"
+                "value": "0"
               },
               {
                 "title": "Tâches terminées",
-                "value": "0/0"
+                "value": "9/12"
               },
               {
                 "title": "Erreurs tâches",
@@ -61,260 +61,146 @@
           },
           {
             "type": "TextBlock",
-            "text": "À regarder en priorité",
+            "text": "Aucun nouveau signal suffisamment utile depuis la dernière veille.",
+            "wrap": true,
+            "spacing": "Medium"
+          },
+          {
+            "type": "TextBlock",
+            "text": "Suivi détaillé des tâches",
             "weight": "Bolder",
             "spacing": "Medium"
           },
           {
             "type": "TextBlock",
-            "text": "OPTINERIS | Mes événements France Travail | OpenAgenda",
+            "text": "✅ T01 — Collecte RSS · 7.0s — 5113 résultats, 1 erreurs",
+            "wrap": true,
+            "spacing": "None",
+            "size": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "✅ T01 — Collecte sources externes · 124.0s — 306 résultats externes",
+            "wrap": true,
+            "spacing": "None",
+            "size": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "✅ T01 — Dédoublonnage · 3.0s — 111 résultats conservés après traitement",
+            "wrap": true,
+            "spacing": "None",
+            "size": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "✅ T01 — Scoring / qualification — 9 pertinents / 92 à vérifier / 10 non pertinents",
+            "wrap": true,
+            "spacing": "None",
+            "size": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "⏳ T01 — Enrichissement pages",
+            "wrap": true,
+            "spacing": "None",
+            "size": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "✅ T01 — Analyse IA · 2560.0s — 101 candidats traités",
+            "wrap": true,
+            "spacing": "None",
+            "size": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "✅ T01 — Delta / historique — 0 évolutions détectées",
+            "wrap": true,
+            "spacing": "None",
+            "size": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "✅ T01 — Statistiques opérateurs — 27 opérateurs mesurés",
+            "wrap": true,
+            "spacing": "None",
+            "size": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "✅ T01 — Sauvegarde CSV — CSV principaux + audits enregistrés",
+            "wrap": true,
+            "spacing": "None",
+            "size": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "✅ T01 — Synchronisation Excel · 2.0s — Classeur Excel mis à jour",
+            "wrap": true,
+            "spacing": "None",
+            "size": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "🔄 T01 — Préparation Teams",
+            "wrap": true,
+            "spacing": "None",
+            "size": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "⏳ T01 — Envoi Teams",
+            "wrap": true,
+            "spacing": "None",
+            "size": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "Opérateurs les plus utiles",
             "weight": "Bolder",
-            "wrap": true,
-            "spacing": "Small"
+            "spacing": "Medium"
           },
           {
             "type": "TextBlock",
-            "text": "**2027 À VÉRIFIER** · dép. 16 · score 7 · date non précisée · OpenAgenda",
-            "wrap": true,
-            "spacing": "None"
-          },
-          {
-            "type": "ActionSet",
-            "actions": [
-              {
-                "type": "Action.OpenUrl",
-                "title": "Ouvrir la source",
-                "url": "https://openagenda.com/fr/francetravail/events/optineris"
-              }
-            ],
-            "spacing": "None"
-          },
-          {
-            "type": "TextBlock",
-            "text": "OPTINERIS | Mes événements France Travail | OpenAgenda",
-            "weight": "Bolder",
-            "wrap": true,
-            "spacing": "Small"
-          },
-          {
-            "type": "TextBlock",
-            "text": "**2027 À VÉRIFIER** · dép. 16 · score 7 · date non précisée · OpenAgenda",
+            "text": "source:site_officiel — 17 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
-            "type": "ActionSet",
-            "actions": [
-              {
-                "type": "Action.OpenUrl",
-                "title": "Ouvrir la source",
-                "url": "https://openagenda.com/fr/francetravail/events/optineris-6143661"
-              }
-            ],
-            "spacing": "None"
-          },
-          {
             "type": "TextBlock",
-            "text": "OPTINERIS | Mes événements France Travail | OpenAgenda",
-            "weight": "Bolder",
-            "wrap": true,
-            "spacing": "Small"
-          },
-          {
-            "type": "TextBlock",
-            "text": "**2027 À VÉRIFIER** · dép. 16 · score 7 · date non précisée · OpenAgenda",
+            "text": "\"forum entreprises\" — 40 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
-            "type": "ActionSet",
-            "actions": [
-              {
-                "type": "Action.OpenUrl",
-                "title": "Ouvrir la source",
-                "url": "https://openagenda.com/fr/francetravail/events/optineris-8865515"
-              }
-            ],
-            "spacing": "None"
-          },
-          {
             "type": "TextBlock",
-            "text": "OPTINERIS | Mes événements France Travail | OpenAgenda",
-            "weight": "Bolder",
-            "wrap": true,
-            "spacing": "Small"
-          },
-          {
-            "type": "TextBlock",
-            "text": "**2027 À VÉRIFIER** · dép. 16 · score 7 · date non précisée · OpenAgenda",
+            "text": "\"forum emploi cadres\" — 23 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
-            "type": "ActionSet",
-            "actions": [
-              {
-                "type": "Action.OpenUrl",
-                "title": "Ouvrir la source",
-                "url": "https://openagenda.com/fr/francetravail/events/optineris-8334531"
-              }
-            ],
-            "spacing": "None"
-          },
-          {
             "type": "TextBlock",
-            "text": "La Rochelle Congrès | Espace Encan & Georges-Pernoud - La Rochelle Congrès",
-            "weight": "Bolder",
-            "wrap": true,
-            "spacing": "Small"
-          },
-          {
-            "type": "TextBlock",
-            "text": "**2027 À VÉRIFIER** · dép. 17 · score 7 · date non précisée · La Rochelle Événements",
+            "text": "\"job dating\" — 99 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
-            "type": "ActionSet",
-            "actions": [
-              {
-                "type": "Action.OpenUrl",
-                "title": "Ouvrir la source",
-                "url": "https://www.larochelle-congres.fr/fr"
-              }
-            ],
-            "spacing": "None"
-          },
-          {
             "type": "TextBlock",
-            "text": "JU Strasbourg - Journées des Universités 2027 : salon, portes ouvertes - jds.fr",
-            "weight": "Bolder",
-            "wrap": true,
-            "spacing": "Small"
-          },
-          {
-            "type": "TextBlock",
-            "text": "**2027 À VÉRIFIER** · dép. 79 · score 0 · date non précisée · jds.fr",
+            "text": "\"salon emploi\" — 42 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
-            "type": "ActionSet",
-            "actions": [
-              {
-                "type": "Action.OpenUrl",
-                "title": "Ouvrir la source",
-                "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPV2dkRjhUQ1JNU1lmbnlPcDJoeFZnWThZLWNJV182a3NQYklJTU5mcE1mcmlRS2l0M3JUd1A0bkkwUmRrYncyQUE4cHZKYzN5VUt6UUVYRkpZYkh2UTJGUUdmel9zMjVwa3d3enRMdW5ZVzd4eWlDQndDRVpoX3M3bkRKbWYyN190V1BBVW1FMTdKbElhYm5fYTM3UXgyMVdNSzgwZkhfT2wyZERPN0QxMXZucEIwTlhtQVRFbW04c2ZfYWhMbHc?oc=5"
-              }
-            ],
-            "spacing": "None"
-          },
-          {
             "type": "TextBlock",
-            "text": "Salon De L’habitat 2027 Pérols : dates, horaires, tarifs, exposants - jds.fr",
-            "weight": "Bolder",
-            "wrap": true,
-            "spacing": "Small"
-          },
-          {
-            "type": "TextBlock",
-            "text": "**2027 À VÉRIFIER** · dép. 79 · score 0 · date non précisée · jds.fr",
-            "wrap": true,
-            "spacing": "None"
-          },
-          {
-            "type": "ActionSet",
-            "actions": [
-              {
-                "type": "Action.OpenUrl",
-                "title": "Ouvrir la source",
-                "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOYXZmYWdpcUxOS0p3enBfeHR4WHBtUW9WRlk2MmdYMm1lVllmMEVOWEpfWWgyMlBZcW4xZDNJdktjZFJOUXE1X0JJSkdEX3N3cE5XUkRoT1p5OTlWQjNfcGVEUmxWdDFVN0pqaHZhSUlWbmxYNkpYU1plMEdocXpBVnVNQi02TzBVQWt5NWRMZF9fQQ?oc=5"
-              }
-            ],
-            "spacing": "None"
-          },
-          {
-            "type": "TextBlock",
-            "text": "Le Salon de l’enseignement supérieur à Montpellier. 2027 : dates, horaires, tarifs, exposants - jds.fr",
-            "weight": "Bolder",
-            "wrap": true,
-            "spacing": "Small"
-          },
-          {
-            "type": "TextBlock",
-            "text": "**2027 À VÉRIFIER** · dép. 79 · score 0 · date non précisée · jds.fr",
-            "wrap": true,
-            "spacing": "None"
-          },
-          {
-            "type": "ActionSet",
-            "actions": [
-              {
-                "type": "Action.OpenUrl",
-                "title": "Ouvrir la source",
-                "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOeVlKSU10RFczRlZsNVJCRlVhZFNHNW1oLXltTVNpSWc5UXVJeHBjOEltSzR4SWpLbllLVVNNdTdNQjQzcFZPaEdoNEpQd1I4djI1V200ZVRqZS1WUmY5ZGQzT05YWlhRN3ZmeTZVVlU5dGw1RzNrM3NiTElmVHpSNHlJV0dENGdZdkVDaVZlTXJpbnJzNHlUOFg0VUVNY1JLcTlrUy13RE45c0JYbk9xTXJPM3gxZw?oc=5"
-              }
-            ],
-            "spacing": "None"
-          },
-          {
-            "type": "TextBlock",
-            "text": "SITEVI 2027 : salon international viticulture, arboriculture et innovation à Montpellier - jds.fr",
-            "weight": "Bolder",
-            "wrap": true,
-            "spacing": "Small"
-          },
-          {
-            "type": "TextBlock",
-            "text": "**2027 À VÉRIFIER** · dép. 79 · score 0 · date non précisée · jds.fr",
-            "wrap": true,
-            "spacing": "None"
-          },
-          {
-            "type": "ActionSet",
-            "actions": [
-              {
-                "type": "Action.OpenUrl",
-                "title": "Ouvrir la source",
-                "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxONktPMUJxajdlU2FXdFdGRzRhWXhUX1BMY0FTeURQNzl0WnVDX1hacU9wOU8yNmJpTnlqb0c5VndHZS1ycVB3WHI3RUFLcTFtZ3N5UUZ3UEw5Y2xfWmE3M204emhuei1aLWpRcHZJWU1SUW5GQjZrSVNfLUloUE9tSkRn?oc=5"
-              }
-            ],
-            "spacing": "None"
-          },
-          {
-            "type": "TextBlock",
-            "text": "Portes ouvertes à l'UHA 2027 : université et IUT Mulhouse, Colmar - jds.fr",
-            "weight": "Bolder",
-            "wrap": true,
-            "spacing": "Small"
-          },
-          {
-            "type": "TextBlock",
-            "text": "**2027 À VÉRIFIER** · dép. 79 · score 0 · date non précisée · jds.fr",
-            "wrap": true,
-            "spacing": "None"
-          },
-          {
-            "type": "ActionSet",
-            "actions": [
-              {
-                "type": "Action.OpenUrl",
-                "title": "Ouvrir la source",
-                "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOdEtScFhyRElZa29yZ3dTUlRPUV9rZHJuMHBSTGJKMlIzTXRvNkpjd0ZqUFJfWTZYR2VxOVoxY3A1TmlZcWpZX2w4YXFMWXgtdXB3aGVwYzV3Q19YZThjQ0V4ejJZN2pkU1pPeXNtZ2x5MC1mbzBESGZMN3ZKSUs4UzRocFpWZEJELTJlZTRTOA?oc=5"
-              }
-            ],
-            "spacing": "None"
-          },
-          {
-            "type": "TextBlock",
-            "text": "Suivi d'exécution : ✅ Toutes les tâches sont terminées · 0/0 terminées",
+            "text": "Suivi d'exécution : ✅ Toutes les tâches sont terminées · 9/12 terminées",
             "wrap": true,
             "spacing": "Medium",
             "weight": "Bolder"
           },
           {
             "type": "TextBlock",
-            "text": "IA : 8 appels · 0 mémoire · 0 non analysés · quota bloqué : NON · modèle : 3.8 + 3.1 · seuil : 0 · max : 8",
+            "text": "IA : 0 appels · 0 mémoire · 0 non analysés · quota bloqué : OUI · modèle : gemini-3.5-flash-lite → gemini-3.8-flash · seuil : 0 · max : 3.1 illimité / 3.8 max 5",
             "isSubtle": true,
             "wrap": true,
             "spacing": "Medium"
