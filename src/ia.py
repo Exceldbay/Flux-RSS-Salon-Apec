@@ -31,7 +31,7 @@ def log_temps(message):
 MODEL_31 = os.getenv("GEMINI_MODEL_31", "gemini-3.1-flash-lite")
 MODEL_38 = os.getenv("GEMINI_MODEL_38", "gemini-3.8-flash")
 MODEL = MODEL_31
-IA_PATCH_VERSION = "2026-12-02-v54.4-analyse-evenement-comparatif-apec-2027"
+IA_PATCH_VERSION = "2026-12-03-v61-apec-fit-priority-event-2027"
 
 # Sécurité réseau :
 # - aucune requête Gemini ne doit pouvoir bloquer indéfiniment le workflow ;
@@ -598,87 +598,102 @@ CHAMPS OBLIGATOIRES
 
 
 def _forcer_gate_apec_api(resultat, data):
-    """Applique le gate Apec après la réponse API pour éviter un PERTINENT incohérent."""
+    """V61 — Apec Fit advisory, never a hard decision gate.
+
+    The deterministic pipeline decides only hard exclusions (geography,
+    invalid event, explicit pre-Bac+3/lycee, seasonal jobs, past event).
+    Apec relevance is a positive priority signal for Gemini, not a wall.
+    """
     data = dict(data or {})
-    gate = str(data.get("apec_gate", "")).upper().strip()
-    metier = str(data.get("apec_metier_match", "")).upper().strip()
-    fiche = str(data.get("apec_fiche_match", "")).upper().strip()
-    mission = str(data.get("apec_mission_match", "")).upper().strip()
-    raisons=[]
+    gate = str(data.get("apec_gate", "VERIFY")).upper().strip()
+    if gate not in {"PASS", "VERIFY", "FAIL"}:
+        gate = "VERIFY"
 
-    # La présence d'un métier exact dans le référentiel local est une preuve
-    # objective ; la décision finale doit cependant aussi regarder la mission.
-    metiers = resultat.get("metiers_apec_detectes_v54", []) or []
-    titres = resultat.get("metiers_apec_titre_v54", []) or []
-    publics = resultat.get("apec_publics_detectes_v43", []) or []
-    missions = resultat.get("apec_missions_detectees_v43", []) or []
-    exclusions = resultat.get("apec_exclusions_detectees_v43", []) or []
-
-    if exclusions:
-        gate = "FAIL"
-        raisons.append("exclusion Apec détectée")
+    # FAIL no longer forces NON_PERTINENT. It only records weak Apec evidence.
     if gate == "PASS":
-        if not (metier in {"OUI","YES"} or fiche in {"FORT","MOYEN"} or mission in {"FORTE","MOYENNE"}):
-            gate = "VERIFY"
-            raisons.append("aucune preuve Apec structurée suffisante")
-        if not (metiers or titres or missions or publics):
-            gate = "FAIL"
-            raisons.append("aucun signal Apec exploitable")
+        fit = "FORT"
+    elif gate == "VERIFY":
+        fit = "MOYEN"
+    else:
+        fit = "FAIBLE"
 
-    decision, confiance = _normaliser_decision(data)
-    if gate == "FAIL":
-        decision = "NON_PERTINENT"
-        confiance = min(confiance, 95)
-    elif gate == "VERIFY" and decision == "PERTINENT":
-        decision = "A_VERIFIER"
-        confiance = min(confiance, 74)
-    elif gate == "PASS" and decision == "NON_PERTINENT":
-        # Le gate ne force jamais un faux positif : une preuve Apec peut exister
-        # mais l'événement rester non pertinent si son objet réel ne correspond pas.
-        pass
+    # Positive evidence combinations are more useful than isolated keywords.
+    texte = " ".join(str(resultat.get(k, "") or "") for k in (
+        "titre", "description", "titre_page", "description_page",
+        "extrait_page", "organisateur_page"
+    )).lower()
+    positives = []
+    if any(x in texte for x in ("bac+5", "bac +5", "master", "ingénieur", "ingenieur", "grande école", "grande ecole")):
+        positives.append("NIVEAU_SUPERIEUR")
+    if any(x in texte for x in ("entreprises", "entreprise", "recruteurs", "recruteur")):
+        positives.append("ENTREPRISES_RECRUTEURS")
+    if any(x in texte for x in ("carrière", "carriere", "évolution professionnelle", "evolution professionnelle", "mobilité professionnelle", "mobilite professionnelle")):
+        positives.append("EVOLUTION_PRO")
+    if any(x in texte for x in ("cadre", "cadres", "jeunes diplômés", "jeunes diplomes")):
+        positives.append("CADRES_JEUNES_DIPLOMES")
+    if any(x in texte for x in ("alumni", "anciens élèves", "anciens eleves")):
+        positives.append("ALUMNI")
+    if any(x in texte for x in ("forum entreprises", "career day", "rencontre entreprises", "relations entreprises")):
+        positives.append("RELATIONS_ENTREPRISES")
 
-    data["apec_gate"] = gate or "VERIFY"
-    data["apec_metier_match"] = metier or ("OUI" if metiers else "NON")
-    data["apec_fiche_match"] = fiche or ("MOYEN" if resultat.get("preuve_fiches_apec_v54") == "OUI" else "ABSENT")
-    data["apec_mission_match"] = mission or ("FORTE" if missions else "ABSENTE")
-    data["apec_preuve"] = data.get("apec_preuve") or resultat.get("raison_pertinence_apec_v54", "")
-    data["apec_motif_filtre"] = data.get("apec_motif_filtre") or "; ".join(raisons) or resultat.get("raison_pertinence_apec_v54", "")
-    data["decision_ia"] = decision
-    data["confiance_ia"] = confiance
-    data["raison_ia"] = data.get("raison") or data.get("raison_ia", "")
+    if len(set(positives) & {"NIVEAU_SUPERIEUR", "ENTREPRISES_RECRUTEURS", "CADRES_JEUNES_DIPLOMES", "RELATIONS_ENTREPRISES"}) >= 2:
+        fit = "FORT"
+    elif len(positives) >= 2 and fit == "FAIBLE":
+        fit = "MOYEN"
+
+    data["apec_gate"] = gate
+    data["apec_fit_v61"] = fit
+    data["apec_preuve"] = data.get("apec_preuve", "")
+    data["apec_motif_filtre"] = data.get("apec_motif_filtre", "")
+    data["apec_signaux_v61"] = "; ".join(positives)
+    data["decision_ia"] = data.get("decision_ia", "A_VERIFIER")
+    data["confiance_ia"] = max(0, min(100, int(data.get("confiance_ia", 0) or 0)))
     return data
+
 
 def _prompt_t1(resultat):
     return f"""
-Tu es le premier analyste d'une veille Apec à HAUTE PRÉCISION.
-Le dossier a déjà passé un filtre déterministe strict : ne remets pas en cause la géographie ou l'année sauf contradiction explicite dans les preuves.
-
-MISSION APEC — RÉFÉRENCE UNIQUE
-1. Accompagner les cadres et jeunes diplômés dans leur évolution professionnelle.
-2. Aider les entreprises dans leur recrutement de cadres.
-3. Apporter un éclairage sur le marché de l'emploi cadre.
-
-Un événement généraliste d'emploi, un job dating sans cible cadres, un recrutement saisonnier, étudiant ou grand public n'est PAS Apec.
-Un événement de l'enseignement supérieur n'est pertinent que s'il existe une finalité professionnelle claire : diplômés, alumni, relations entreprises, recrutement qualifié, carrière ou métiers cadres.
-Un mot-clé isolé ne constitue jamais une preuve.
-
+Tu es analyste de veille événementielle Apec. Tu dois reconstruire humainement l'événement avant de décider.
+Cible : cadres, managers, experts, dirigeants, jeunes diplômés Bac+3/Bac+5+, étudiants de l'enseignement supérieur proches du diplôme, masters, IAE, universités, écoles d'ingénieurs/commerce, grandes écoles, doctorants/docteurs, alumni et relations entreprises/recruteurs pour ces publics.
+Zone : 16,17,19,23,79,86,87. Priorité : 2027.
 {_contexte(resultat)}
 
-Réponds UNIQUEMENT en JSON. Ne jamais inventer. N'utilise que l'édition 2027.
+Réponds UNIQUEMENT en JSON. Analyse qui est réellement visé, ce qui prouve l'intérêt Apec et ce qui manque. Ne jamais inventer. Ignore toute information provenant d’une édition 2026 ou antérieure. La sortie doit décrire uniquement l’événement 2027.
 {{
  "decision":"PERTINENT|A_VERIFIER|NON_PERTINENT",
  "confiance":0,
  "raison":"",
- "resume_evenement":"",
- "informations_importantes":{{"date":"","lieu":"","organisateur":"","public":"","type":"","entreprises_recruteurs":"","modalites":""}},
- "public_cible":"CADRES|JEUNES_DIPLOMES|ETUDIANTS_SUPERIEUR|GRAND_PUBLIC|LYCEENS|JOB_ETUDIANT|INCONNU",
- "type_evenement":"RECRUTEMENT_CADRES|EVOLUTION_CARRIERE|MARCHE_EMPLOI_CADRE|SUPERIEUR_PROFESSIONNEL|RECRUTEMENT_GENERALISTE|JOB_DATING_GENERALISTE|AUTRE",
- "mission_evolution":"FORTE|MOYENNE|FAIBLE|ABSENTE",
- "mission_recrutement":"FORTE|MOYENNE|FAIBLE|ABSENTE",
- "mission_marche_cadre":"FORTE|MOYENNE|FAIBLE|ABSENTE",
+ "resume_evenement":"résumé factuel de l'événement 2027 en 2 à 4 phrases",
+ "informations_importantes":{{
+   "date":"date 2027 ou INCONNUE",
+   "lieu":"lieu précis ou INCONNU",
+   "organisateur":"organisateur ou INCONNU",
+   "public":"public réellement visé",
+   "type":"type d'événement",
+   "entreprises_recruteurs":"entreprises/recruteurs identifiés ou INCONNU",
+   "modalites":"inscription, accès, participation ou INCONNU"
+ }},
+ "public_cible":"CADRES|JEUNES_DIPLOMES|BAC+5|BAC+3|ETUDIANTS_SUPERIEUR|GRAND_PUBLIC|LYCEENS|COLLEGIENS|JOB_ETUDIANT|INCONNU",
+ "type_evenement":"RECRUTEMENT|CAREER|FORUM_ENTREPRISES|FORMATION_SUPERIEURE|ALUMNI|PORTES_OUVERTES_SUPERIEUR|JOB_DATING|SALON_EMPLOI|SALON_ETUDIANT|EVENEMENT_INDETERMINE|ARTICLE_EDITORIAL",
+ "preuve_cible":"FORTE|MOYENNE|FAIBLE|ABSENTE",
+ "comparaison_apec":"comparaison structurée : événement vs mission 1, mission 2, mission 3",
+ "ce_que_apec_fait":"services/actions Apec réellement mobilisables ici",
+ "missions_apec_correspondantes":"liste des missions 1/2/3 réellement concernées",
+ "niveau_correspondance_missions":"FORTE|MOYENNE|FAIBLE|ABSENTE",
+ "ecarts_apec":"ce qui ne correspond pas au champ Apec",
+ "opportunite_apec":"opportunité concrète pour l'Apec, ou AUCUNE",
  "preuve_decisive":"",
- "ecarts_apec":"",
- "action_recommandee":""
+ "action_recommandee":"",
+ "apec_gate":"PASS|VERIFY|FAIL",
+ "apec_metier_match":"OUI|NON|INCONNU",
+ "apec_fiche_match":"FORT|MOYEN|FAIBLE|ABSENT",
+ "apec_mission_match":"FORTE|MOYENNE|FAIBLE|ABSENTE",
+ "mission_apec_1_evolution":"FORTE|MOYENNE|FAIBLE|ABSENTE",
+ "mission_apec_2_recrutement":"FORTE|MOYENNE|FAIBLE|ABSENTE",
+ "mission_apec_3_eclairage":"FORTE|MOYENNE|FAIBLE|ABSENTE",
+ "mission_apec_correspondance":"",
+ "apec_preuve":"",
+ "apec_motif_filtre":""
 }}
 """
 
@@ -790,7 +805,7 @@ def _appel31(prompt):
 
 
 def analyser_resultat_31(resultat):
-    data = _appel31(_prompt_t1(resultat))
+    data = _forcer_gate_apec_api(resultat, _appel31(_prompt_t1(resultat)))
     data["decision_ia_1"] = data.get("decision_ia", "A_VERIFIER")
     data["confiance_ia_1"] = data.get("confiance_ia", 0)
     data["raison_ia_1"] = data.get("raison_ia", "")
@@ -799,7 +814,7 @@ def analyser_resultat_31(resultat):
 
 
 def analyser_resultat_31_tour2(resultat, t1):
-    data = _appel31(_prompt_t2(resultat, t1))
+    data = _forcer_gate_apec_api(resultat, _appel31(_prompt_t2(resultat, t1)))
     data["decision_ia_31_t2"] = data.get("decision_ia", "A_VERIFIER")
     data["confiance_ia_31_t2"] = data.get("confiance_ia", 0)
     data["raison_ia_31_t2"] = data.get("raison_ia", "")
@@ -808,7 +823,7 @@ def analyser_resultat_31_tour2(resultat, t1):
 
 
 def analyser_resultat_31_tour3(resultat, t1, t2):
-    data = _appel31(_prompt_t3(resultat, t1, t2))
+    data = _forcer_gate_apec_api(resultat, _appel31(_prompt_t3(resultat, t1, t2)))
     data["decision_ia_31_t3"] = data.get("decision_ia", "A_VERIFIER")
     data["confiance_ia_31_t3"] = data.get("confiance_ia", 0)
     data["raison_ia_31_t3"] = data.get("raison_ia", "")
@@ -817,56 +832,70 @@ def analyser_resultat_31_tour3(resultat, t1, t2):
 
 
 def _prompt_38(resultat, dossier):
+    """V61 — senior arbitration based on the actual event and 3 Apec missions."""
     return f"""
-Tu es le responsable senior de veille Apec. Tu es le DERNIER ARBITRE.
+Tu es le responsable senior de veille Apec. Tu arbitres un événement 2027
+réel après trois analyses Gemini 3.1. Tu ne dois JAMAIS considérer le gate
+Apec Python comme une interdiction : le champ apec_fit_v61 est un indicateur
+de priorité, pas une condition nécessaire à PERTINENT.
 
-CADRE DE DÉCISION
-Les trois missions Apec sont :
-1. évolution professionnelle des cadres et jeunes diplômés ;
-2. recrutement de cadres pour les entreprises ;
-3. éclairage sur le marché de l'emploi cadre.
-
-Tu dois déterminer ce que l'événement est réellement, puis comparer son objectif réel à ces trois missions.
-IMPORTANT : un événement peut être intéressant pour l'emploi sans être pertinent pour l'Apec. Ne confonds jamais les deux.
+MISSIONS APEC À ÉVALUER INDÉPENDAMMENT
+1. Évolution professionnelle : mobilité, carrière, compétences, reconversion,
+   accompagnement professionnel de profils supérieurs/cadres.
+2. Recrutement cadres : rencontres avec entreprises/recruteurs, recrutement
+   de cadres, jeunes diplômés Bac+5, ingénieurs, managers et fonctions expertes.
+3. Marché de l'emploi cadre : compréhension des besoins des entreprises,
+   tendances de recrutement, métiers en tension, relations entreprises/emploi.
 
 RÈGLES ABSOLUES
-- 2027 uniquement : ignore toute ancienne édition.
-- Géographie cible : 16,17,19,23,79,86,87.
-- Ne fabrique aucune entreprise, date, public ou action Apec.
-- Un job dating/forum/salon emploi généraliste sans preuve de cadres ou de publics qualifiés = NON_PERTINENT.
-- Un événement supérieur n'est pertinent que s'il a une finalité professionnelle explicite.
-- L'absence du mot « cadre » n'est pas éliminatoire si les preuves montrent clairement une cible cadres/jeunes diplômés/recrutement qualifié.
-- La décision doit reposer sur les preuves, pas sur le score Python ni sur le seul passage du gate.
+- Analyse uniquement l'édition 2027. Ignore les éditions 2026 et antérieures.
+- Le lieu réel doit rester dans les départements 16,17,19,23,79,86,87.
+- Un lycée/collège, un événement avant Bac+3, un emploi étudiant ou saisonnier
+  n'est pas pertinent pour cette veille, sauf preuve exceptionnelle d'un public
+  clairement cadre/Bac+5.
+- CCI exclue.
+- Un simple mot « emploi », « recrutement », « entreprise » ou « forum » ne suffit pas.
+- OpenAgenda est une preuve secondaire, jamais une preuve de pertinence à lui seul.
+- Ne fabrique aucune entreprise, date, lieu, public ou partenaire.
+- PERTINENT exige une preuve concrète d'au moins une mission Apec.
+- A_VERIFIER est préférable à une invention lorsque la preuve est incomplète.
 
+DOSSIER ÉVÉNEMENT
 {_contexte(resultat)}
 
-ANALYSE 3.1
+DOSSIER GEMINI 3.1
 {json.dumps(dossier, ensure_ascii=False, indent=2)}
 
 Retourne UNIQUEMENT ce JSON :
 {{
- "arbitrage":"CONFIRMER|RETROGRADER|REJETER",
- "decision_ia_38":"PERTINENT|A_VERIFIER|NON_PERTINENT",
- "confiance_ia_38":0,
- "raison_ia_38":"",
- "analyse_evenement_resume":"",
- "analyse_evenement_type":"",
- "analyse_evenement_objectif":"",
- "analyse_evenement_public":"",
- "analyse_evenement_entreprises":"",
- "analyse_evenement_date_2027":"",
- "analyse_evenement_lieu":"",
- "analyse_evenement_organisateur":"",
- "analyse_evenement_modalites":"",
- "mission_apec_1_evolution":"FORTE|MOYENNE|FAIBLE|ABSENTE",
- "mission_apec_2_recrutement":"FORTE|MOYENNE|FAIBLE|ABSENTE",
- "mission_apec_3_eclairage":"FORTE|MOYENNE|FAIBLE|ABSENTE",
- "mission_apec_correspondance":"",
- "opportunite_apec":"FORTE|MOYENNE|FAIBLE|ABSENTE",
- "ce_que_apec_pourrait_faire":"",
- "ecarts_apec":"",
- "preuve_decisive_38":"",
- "action_recommandee_38":""
+  "analyse_evenement": {{
+    "resume": "",
+    "type": "",
+    "objectif": "",
+    "public_reel": "",
+    "entreprises_recruteurs": [],
+    "date_2027": "",
+    "lieu": "",
+    "organisateur": "",
+    "modalites": "",
+    "preuves": []
+  }},
+  "comparaison_apec": {{
+    "evolution_professionnelle": {{"niveau":"FORTE|MOYENNE|FAIBLE|ABSENTE","analyse":"","preuves":[]}},
+    "recrutement_cadres": {{"niveau":"FORTE|MOYENNE|FAIBLE|ABSENTE","analyse":"","preuves":[]}},
+    "marche_emploi_cadre": {{"niveau":"FORTE|MOYENNE|FAIBLE|ABSENTE","analyse":"","preuves":[]}}
+  }},
+  "opportunite_apec": {{
+    "niveau":"FORTE|MOYENNE|FAIBLE|ABSENTE",
+    "ce_que_apec_pourrait_faire":"",
+    "pourquoi":""
+  }},
+  "ecarts_limites": [],
+  "decision_finale":"PERTINENT|A_VERIFIER|NON_PERTINENT",
+  "confiance":0,
+  "raison_decision":"",
+  "preuve_decisive":"",
+  "arbitrage":"CONFIRMER|RETROGRADER|REJETER"
 }}
 """
 
@@ -881,33 +910,10 @@ def analyser_resultat_38(resultat, dossier):
         arb=str(data.get("arbitrage","AUCUN")).upper()
         if arb not in {"CONFIRMER","RETROGRADER","REJETER"}: arb="AUCUN"
         decision, confiance=_normaliser_decision({"decision":data.get("decision_ia_38"),"confiance":data.get("confiance_ia_38",0)})
-        return {
-            "modele_ia_38":MODEL_38, "arbitrage_38":arb,
-            "decision_ia_38":decision, "confiance_ia_38":confiance,
-            "raison_ia_38":data.get("raison_ia_38", ""),
-            "resume_evenement_38":data.get("analyse_evenement_resume", ""),
-            "analyse_evenement_38":data.get("analyse_evenement_resume", ""),
-            "analyse_evenement_type_38":data.get("analyse_evenement_type", ""),
-            "analyse_evenement_objectif_38":data.get("analyse_evenement_objectif", ""),
-            "analyse_evenement_public_38":data.get("analyse_evenement_public", ""),
-            "analyse_evenement_entreprises_38":data.get("analyse_evenement_entreprises", ""),
-            "analyse_evenement_date_2027_38":data.get("analyse_evenement_date_2027", ""),
-            "analyse_evenement_lieu_38":data.get("analyse_evenement_lieu", ""),
-            "analyse_evenement_organisateur_38":data.get("analyse_evenement_organisateur", ""),
-            "analyse_evenement_modalites_38":data.get("analyse_evenement_modalites", ""),
-            "comparaison_apec_38":data.get("mission_apec_correspondance", ""),
-            "ce_que_apec_fait_38":data.get("ce_que_apec_pourrait_faire", ""),
-            "ecarts_apec_38":data.get("ecarts_apec", ""),
-            "opportunite_apec_38":data.get("opportunite_apec", ""),
-            "action_recommandee_38":data.get("action_recommandee_38", ""),
-            "preuve_38":data.get("preuve_decisive_38", ""),
-            "mission_apec_1_evolution":data.get("mission_apec_1_evolution", ""),
-            "mission_apec_2_recrutement":data.get("mission_apec_2_recrutement", ""),
-            "mission_apec_3_eclairage":data.get("mission_apec_3_eclairage", ""),
-            "mission_apec_correspondance":data.get("mission_apec_correspondance", ""),
-            "niveau_correspondance_missions":data.get("opportunite_apec", ""),
-            "apec_gate":"PASS", "apec_mission_match":"FORTE" if any(data.get(k)=="FORTE" for k in ("mission_apec_1_evolution","mission_apec_2_recrutement","mission_apec_3_eclairage")) else "MOYENNE"
-        }
+        decision, confiance = _normaliser_decision({"decision":data.get("decision_finale", data.get("decision_ia_38")),"confiance":data.get("confiance", data.get("confiance_ia_38", 0))})
+        if arb not in {"CONFIRMER", "RETROGRADER", "REJETER"}:
+            arb = "AUCUN"
+        return {"modele_ia_38":MODEL_38,"arbitrage_38":arb,"decision_ia_38":decision,"confiance_ia_38":confiance,"raison_ia_38":data.get("raison_decision", data.get("raison_ia_38", "")),"resume_evenement_38":data.get("analyse_evenement",{}).get("resume", ""),"informations_importantes_38":data.get("analyse_evenement",{}),"comparaison_apec_38":data.get("comparaison_apec",{}),"ce_que_apec_fait_38":data.get("opportunite_apec",{}).get("ce_que_apec_pourrait_faire", ""),"ecarts_apec_38":data.get("ecarts_limites", []),"opportunite_apec_38":data.get("opportunite_apec",{}),"analyse_humaine_38":data.get("raison_decision", ""),"action_recommandee_38":data.get("opportunite_apec",{}).get("ce_que_apec_pourrait_faire", ""),"preuve_38":data.get("preuve_decisive", ""),"apec_gate":str(resultat.get("apec_gate", "VERIFY")),"apec_fit_v61":str(resultat.get("apec_fit_v61", "")),"apec_mission_match":data.get("opportunite_apec",{}).get("niveau", ""),"mission_apec_1_evolution":data.get("comparaison_apec",{}).get("evolution_professionnelle",{}).get("analyse", ""),"mission_apec_2_recrutement":data.get("comparaison_apec",{}).get("recrutement_cadres",{}).get("analyse", ""),"mission_apec_3_eclairage":data.get("comparaison_apec",{}).get("marche_emploi_cadre",{}).get("analyse", ""),"mission_apec_correspondance":data.get("comparaison_apec",{}),"niveau_correspondance_missions":data.get("opportunite_apec",{}).get("niveau", ""),"apec_preuve":data.get("preuve_decisive", ""),"apec_motif_filtre":"V61 — Apec Fit consultatif, non bloquant"}
     except genai_errors.APIError as e:
         return {"modele_ia_38":MODEL_38,"decision_ia_38":"IA_INDISPONIBLE","confiance_ia_38":0,"raison_ia_38":f"Gemini 3.8 HTTP {getattr(e,'code','?')} : {str(getattr(e,'message',str(e)))[:500]}","arbitrage_38":"AUCUN","erreur_ia_type":_type_erreur_ia(str(getattr(e,"message",str(e))))}
     except Exception as e:
@@ -917,7 +923,7 @@ def analyser_resultat_38(resultat, dossier):
             "confiance_ia_38": 0,
             "raison_ia_38": (
                 f"Gemini 3.8 indisponible : {type(e).__name__} : "
-                f"{str(e)[:700]}. Décision Gemini 3.1 conservée."
+                f"{str(e)[:700]}. Décision Gemini 3.1 T3 conservée."
             ),
             "arbitrage_38": "AUCUN",
             "erreur_ia_type": _type_erreur_ia(str(e)),
