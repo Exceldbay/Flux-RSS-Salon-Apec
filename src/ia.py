@@ -33,7 +33,7 @@ MODEL_38 = os.getenv("GEMINI_MODEL_38", "gemini-3.8-flash")
 # Alias de compatibilité : le code historique appelait encore ce modèle MODEL_31.
 MODEL_31 = MODEL_35
 MODEL = MODEL_35
-IA_PATCH_VERSION = "2026-12-04-v66-diagnostic-3.8-top4-propre"
+IA_PATCH_VERSION = "2026-12-04-v68-fallback-35-si-38-indisponible"
 
 # Sécurité réseau :
 # - aucune requête Gemini ne doit pouvoir bloquer indéfiniment le workflow ;
