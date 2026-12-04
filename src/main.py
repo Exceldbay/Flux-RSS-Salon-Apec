@@ -141,7 +141,7 @@ MAX_IA_38 = int(os.getenv("MAX_GEMINI_38_ANALYSES", "4"))
 IA_TEST_MODE = os.getenv("IA_TEST_MODE", "false").lower() == "true"
 IA_TEST_MAX_CANDIDATS = int(os.getenv("IA_TEST_MAX_CANDIDATS", "5"))
 IA_TEST_NO_PERSIST = os.getenv("IA_TEST_NO_PERSIST", "false").lower() == "true"
-IA_RULES_VERSION = "2026-12-04-v64-fiabilite-geographie-date-preuves-memoire"
+IA_RULES_VERSION = "2026-12-04-v65-verrou-2027-geo-avant-gemini"
 GEMINI_SCORE_MIN = int(os.getenv("SEUIL_GEMINI", "0"))  # V36 : pas de seuil bloquant par défaut
 # V49 : budget local de sécurité inférieur au quota gratuit Gemini 3.1.
 # 450 appels/jour laisse une marge de 50 appels sur une limite annoncée de 500.
@@ -3839,6 +3839,104 @@ def controles_finaux_inviolables(resultat):
     return True
 
 
+def verifier_eligibilite_avant_gemini(resultat):
+    """V65 — verrou déterministe avant toute consommation Gemini.
+
+    Un candidat ne doit atteindre Gemini 3.8 que si :
+      1) l'événement est démontré ;
+      2) l'année 2027 est explicitement démontrée ;
+      3) le lieu réel est suffisamment localisé dans l'un des 7 départements.
+
+    Aucune pénalité de score n'est utilisée. Les candidats rejetés sont
+    conservés pour l'audit et la BDD, mais ne consomment aucun appel IA.
+    """
+    texte = " ".join(str(resultat.get(k, "") or "") for k in (
+        "titre", "description", "titre_page", "description_page",
+        "contenu_page", "extrait_page", "date_evenement_page",
+        "lieu_page", "adresse_page", "lieu"
+    ))
+    texte_norm = _normaliser_geo_fort(texte)
+
+    # DATE : une date structurée 2027 ou une mention explicite de 2027 est
+    # obligatoire. Une autre année seule est insuffisante.
+    date_evt = parser_date_evenement(resultat.get("date_evenement_page", ""))
+    annees = set(re.findall(r"\b20\d{2}\b", texte))
+    date_2027_ok = bool(date_evt and date_evt.year == ANNEE_CIBLE) or (str(ANNEE_CIBLE) in annees)
+    if not date_2027_ok:
+        resultat.update({
+            "decision_ia": "NON_PERTINENT",
+            "confiance_ia": 100,
+            "raison_ia": "Verrou avant Gemini : événement 2027 non confirmé.",
+            "motif_exclusion": "DATE_2027_NON_CONFIRME",
+            "ia_analyse": "PREEXCLUSION_DETERMINISTE",
+            "statut_final": "Non pertinent",
+            "controle_date_avant_gemini": "BLOQUE",
+        })
+        return False
+
+    # ÉVÉNEMENT : on exige un signal déjà établi par le traitement Python ou
+    # une preuve événementielle concrète (date/lieu/qualification).
+    evenement_ok = (
+        str(resultat.get("evenement_detecte", "")).upper() in {"OUI", "TRUE", "1"}
+        or str(resultat.get("preuve_evenement", "")).upper() in {"OUI", "TRUE", "1"}
+        or bool(resultat.get("date_evenement_page") and resultat.get("lieu_page"))
+    )
+    if not evenement_ok:
+        resultat.update({
+            "decision_ia": "NON_PERTINENT",
+            "confiance_ia": 100,
+            "raison_ia": "Verrou avant Gemini : événement concret insuffisamment démontré.",
+            "motif_exclusion": "EVENEMENT_NON_DEMONTRE",
+            "ia_analyse": "PREEXCLUSION_DETERMINISTE",
+            "statut_final": "Non pertinent",
+            "controle_evenement_avant_gemini": "BLOQUE",
+        })
+        return False
+
+    # GÉOGRAPHIE : on ne se contente plus du département porté par la requête.
+    # Le lieu/titre doit fournir une preuve d'appartenance à la cible, et une
+    # preuve hors zone explicite bloque immédiatement.
+    geo = preanalyser_geographie(resultat)
+    resultat.update(geo)
+    geo_ok, geo_motif, geo_code = verifier_geographie_inviolable(resultat)
+    resultat["geo_controle_code"] = geo_code
+    resultat["geo_controle_motif"] = geo_motif
+
+    preuve_geo_cible = (
+        geo.get("geo_preanalyse") == "GEO_CIBLE_CONFIRMEE"
+        or bool(geo.get("geo_departements_detectes"))
+        or bool(geo.get("geo_zones_detectees"))
+    )
+    if not geo_ok:
+        resultat.update({
+            "decision_ia": "NON_PERTINENT",
+            "confiance_ia": 100,
+            "raison_ia": "Verrou avant Gemini : " + geo_motif,
+            "motif_exclusion": "HORS_GEOGRAPHIE",
+            "ia_analyse": "PREEXCLUSION_DETERMINISTE",
+            "statut_final": "Non pertinent",
+            "controle_geographie_avant_gemini": "BLOQUE",
+        })
+        return False
+
+    if not preuve_geo_cible:
+        resultat.update({
+            "decision_ia": "NON_PERTINENT",
+            "confiance_ia": 100,
+            "raison_ia": "Verrou avant Gemini : localisation réelle dans les 7 départements non suffisamment démontrée.",
+            "motif_exclusion": "GEOGRAPHIE_NON_DEMONTEE",
+            "ia_analyse": "PREEXCLUSION_DETERMINISTE",
+            "statut_final": "Non pertinent",
+            "controle_geographie_avant_gemini": "BLOQUE",
+        })
+        return False
+
+    resultat["controle_date_avant_gemini"] = "OK"
+    resultat["controle_evenement_avant_gemini"] = "OK"
+    resultat["controle_geographie_avant_gemini"] = "OK"
+    return True
+
+
 def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     """Cascade conservatrice : 3 tours Gemini 3.1, puis TOP 10 en 3.8.
 
@@ -3947,6 +4045,23 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     a_traiter = a_traiter_geo_ok
     geo_preexclus.extend(geo_preexclus_apres_enrichissement)
 
+    # V65 — VERROU DÉTERMINISTE AVANT GEMINI
+    # Date 2027 + événement réel + lieu réel cible doivent être démontrés
+    # avant toute analyse Gemini 3.8. Cela évite de consommer des appels sur
+    # des articles 2025/2026, des pages éditoriales ou des événements hors zone.
+    preexclus_avant_gemini = []
+    candidats_avant_gemini = []
+    for c in a_traiter:
+        if verifier_eligibilite_avant_gemini(c):
+            candidats_avant_gemini.append(c)
+        else:
+            preexclus_avant_gemini.append(c)
+    a_traiter = candidats_avant_gemini
+    print(
+        f"🔒 V65 — verrou avant Gemini : {len(a_traiter)} candidats éligibles | "
+        f"{len(preexclus_avant_gemini)} pré-exclus (date/géo/événement)"
+    )
+
     # V54 : lecture OpenAgenda + référentiel métiers cadres Apec.
     for c in a_traiter:
         analyser_openagenda_v54(c)
@@ -4024,7 +4139,13 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     AUDIT_PIPELINE["preuves_absentes"] = sum(1 for r in preuves if r.get("preuve_evenement_v42") == "ABSENTE")
     AUDIT_PIPELINE["sources_secondaires_trouvees"] = sum(int(r.get("nombre_sources_secondaires_v42", 0) or 0) for r in preuves)
 
-    ia_resultats = list(geo_preexclus) + list(geo_reutilises_bdd) + list(reutilises_bdd) + list(memorises)
+    ia_resultats = (
+        list(geo_preexclus)
+        + list(preexclus_avant_gemini)
+        + list(geo_reutilises_bdd)
+        + list(reutilises_bdd)
+        + list(memorises)
+    )
     quota_local = _charger_quota_gemini()
     quota_bloque = bool(quota_local.get("quota_bloque"))
     appels_31 = appels_38 = 0
@@ -4110,10 +4231,10 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         missions = sum(20 if str(r.get(k, "")).upper() == "FORTE" else 10 if str(r.get(k, "")).upper() == "MOYENNE" else 0 for k in ("mission_apec_1_evolution", "mission_apec_2_recrutement", "mission_apec_3_eclairage"))
         return (bonus + c + fit + missions, c, fit)
 
-    top_38 = sorted([r for r in t3_ok if r.get("ia_analyse") == "OUI"], key=priorite_arbitre, reverse=True)[:MAX_IA_38]
+    top_38 = sorted([r for r in t3_ok if r.get("ia_analyse") == "OUI" and r.get("decision_ia_38") != "IA_INDISPONIBLE"], key=priorite_arbitre, reverse=True)[:MAX_IA_38]
 
-    # PHASE 2 — GEMINI 3.1 : ARBITRE FINAL DU TOP
-    print(f"[PHASE 2/2 — 3.1 ARBITRE] TOP {len(top_38)}", flush=True)
+    # PHASE 2 — GEMINI 3.5 FLASH-LITE : ARBITRE FINAL DU TOP
+    print(f"[PHASE 2/2 — 3.5 FLASH-LITE ARBITRE] TOP {len(top_38)}", flush=True)
     if top_38:
         quota_local = _charger_quota_gemini()
         if _quota_31_autorise(quota_local):
@@ -4135,9 +4256,9 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
                     r["raison_ia"] = r.get("raison_arbitre_31") or r.get("raison_ia", "")
                 r["arbitrage_31"] = "OUI"
                 classer_statut_final(r, r["decision_ia"])
-            print(f"3.1 arbitre : {appels_31} appel | {len(classement)} décisions reçues")
+            print(f"3.5 Flash-Lite arbitre : {appels_31} appel | {len(classement)} décisions reçues")
         else:
-            print("⚠️ Budget Gemini 3.1 indisponible : TOP conservé avec les décisions 3.8.")
+            print("⚠️ Budget Gemini 3.5 Flash-Lite indisponible : TOP conservé avec les décisions 3.8.")
             for r in top_38:
                 r["arbitrage_31"] = "NON_QUOTA"
     
@@ -4174,9 +4295,9 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     print(f"Top 10 sélectionné : {len(top_38)}")
     print(f"Réutilisations BDD : {len(reutilises_bdd)} | mémoire IA : {len(memorises)}")
     print(f"Pré-exclusions géographiques : {len(geo_preexclus)}")
-    print(f"Blocage run 3.1 : {'OUI' if quota_bloque else 'NON'}")
+    print(f"Blocage run 3.5 Flash-Lite : {'OUI' if quota_bloque else 'NON'}")
     print(f"Quota journalier bloqué : {'OUI' if quota_local.get('quota_bloque') else 'NON'}")
-    print(f"Quota local 3.1 : {quota_local.get('appels_31', 0)}/{GEMINI_31_BUDGET_JOUR} | source blocage : {quota_local.get('source_blocage', '') or '-'}")
+    print(f"Quota local 3.5 Flash-Lite : {quota_local.get('appels_31', 0)}/{GEMINI_31_BUDGET_JOUR} | source blocage : {quota_local.get('source_blocage', '') or '-'}")
     print(f"Erreurs Gemini : 429={erreurs_429} | 503={erreurs_503} | autres={erreurs_ia_autres}")
     if erreurs_ia_autres or erreurs_503:
         diagnostics = []
