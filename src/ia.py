@@ -33,7 +33,7 @@ MODEL_38 = os.getenv("GEMINI_MODEL_38", "gemini-3.8-flash")
 # Alias de compatibilité : le code historique appelait encore ce modèle MODEL_31.
 MODEL_31 = MODEL_35
 MODEL = MODEL_35
-IA_PATCH_VERSION = "2026-12-04-v65-verrou-2027-geo-avant-gemini"
+IA_PATCH_VERSION = "2026-12-04-v66-diagnostic-3.8-top4-propre"
 
 # Sécurité réseau :
 # - aucune requête Gemini ne doit pouvoir bloquer indéfiniment le workflow ;
@@ -992,7 +992,7 @@ def arbitrer_top_31(candidats):
         data=_appel_modele(client, MODEL_31, _prompt_31_arbitre(candidats))
         return {**data,"modele_arbitre_31":MODEL_31}
     except Exception as e:
-        return {"modele_arbitre_31":MODEL_31,"classement":[],"synthese":f"Arbitrage 3.1 indisponible : {type(e).__name__}: {str(e)[:700]}"}
+        return {"modele_arbitre_31":MODEL_31,"classement":[],"synthese":f"Arbitrage 3.5 Flash-Lite indisponible : {type(e).__name__}: {str(e)[:700]}"}
 
 def analyser_resultat_38(resultat, dossier):
     api_key=os.getenv("GEMINI_API_KEY")
