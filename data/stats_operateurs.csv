@@ -1,3 +1,28 @@
 ﻿operateur,famille,resultats_bruts,uniques,pertinents,a_verifier,non_pertinents,utiles,taux_utilite,taux_pertinent
-source:site_officiel,legacy,23,22,0,0,2,0,0.0,0.0
+source:site_officiel,legacy,24,23,0,0,2,0,0.0,0.0
+"""job dating""",legacy,115,109,0,0,0,0,0.0,0.0
+"""forum recrutement""",legacy,51,47,0,0,1,0,0.0,0.0
+"""forum emploi cadres""",legacy,21,21,0,0,1,0,0.0,0.0
+"""salon emploi""",legacy,39,36,0,0,5,0,0.0,0.0
+"""salon recrutement""",legacy,16,13,0,0,4,0,0.0,0.0
+"""recrutement cadres""",legacy,8,8,0,0,1,0,0.0,0.0
+"""forum emploi""",legacy,78,76,0,0,1,0,0.0,0.0
+"""job dating cadres""",legacy,36,32,0,0,0,0,0.0,0.0
+"""forum entreprises"" étudiants",legacy,16,8,0,0,0,0,0.0,0.0
+"""rencontre entreprises"" étudiants",legacy,6,3,0,0,2,0,0.0,0.0
+"""emploi formation""",legacy,9,9,0,0,1,0,0.0,0.0
+"""forum emploi formation""",legacy,58,54,0,0,1,0,0.0,0.0
+"""rencontre entreprises""",legacy,13,13,0,0,2,0,0.0,0.0
+"""forum entreprises""",legacy,51,51,0,0,1,0,0.0,0.0
+"""salon étudiant"" supérieur",legacy,8,7,0,0,1,0,0.0,0.0
+"""forum alternance""",legacy,16,15,0,0,1,0,0.0,0.0
+"""salon emploi formation""",legacy,17,17,0,0,2,0,0.0,0.0
+"""enseignement supérieur"" ""portes ouvertes""",legacy,29,22,0,0,0,0,0.0,0.0
+"""portes ouvertes"" université",legacy,39,36,0,0,0,0,0.0,0.0
+"""forum étudiant"" supérieur",legacy,4,4,0,0,0,0,0.0,0.0
+"""portes ouvertes"" ""école de commerce""",legacy,15,12,0,0,0,0,0.0,0.0
+"""portes ouvertes"" ""école d’ingénieurs""",legacy,17,12,0,0,0,0,0.0,0.0
+"""journée carrières"" étudiants",legacy,6,6,0,0,0,0,0.0,0.0
+"""emploi cadres""",legacy,8,8,0,0,0,0,0.0,0.0
+"""salon emploi cadres""",legacy,5,5,0,0,0,0,0.0,0.0
 source:openagenda,legacy,114,114,0,0,0,0,0.0,0.0
