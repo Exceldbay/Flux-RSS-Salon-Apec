@@ -28,15 +28,16 @@ def log_temps(message):
     maintenant = datetime.now().strftime("%H:%M:%S")
     print(f"⏱️ [{maintenant} | +{temps_ecoule()}] {message}", flush=True)
 
-MODEL_31 = os.getenv("GEMINI_MODEL_31", "gemini-3.5-flash-lite")
+MODEL_35 = os.getenv("GEMINI_MODEL_35", os.getenv("GEMINI_MODEL_31", "gemini-3.5-flash-lite"))
 MODEL_38 = os.getenv("GEMINI_MODEL_38", "gemini-3.8-flash")
-MODEL = MODEL_31
-IA_PATCH_VERSION = "2026-12-04-v63-38-analyste-35-arbitre"
+# Alias de compatibilité : le code historique appelait encore ce modèle MODEL_31.
+MODEL_31 = MODEL_35
+MODEL = MODEL_35
+IA_PATCH_VERSION = "2026-12-04-v64-fiabilite-38-analyste-35-arbitre"
 
 # Sécurité réseau :
 # - aucune requête Gemini ne doit pouvoir bloquer indéfiniment le workflow ;
-# - le 3.8 est volontairement plus court et utilise un niveau de réflexion LOW,
-#   car il fait un arbitrage senior sur 10 dossiers ;
+# - le 3.8 est l’analyste principal ; le 3.5 Flash-Lite est réservé à l’arbitrage final ;
 # - si le 3.8 dépasse son délai, l’analyse précédente est conservée.
 GEMINI_TIMEOUT_31_MS = int(os.getenv("GEMINI_TIMEOUT_31_MS", "90000"))
 GEMINI_TIMEOUT_38_MS = int(os.getenv("GEMINI_TIMEOUT_38_MS", "90000"))
@@ -726,7 +727,7 @@ def _prompt_t3(resultat, t1, t2):
     return f"""
 {_filtre_apec_api(resultat)}
 
-Tu es l'arbitre final Gemini 3.1 d'une veille Apec. Tu dois TRANCHER, pas faire une moyenne.
+Tu es l'arbitre final Gemini 3.5 Flash-Lite d'une veille Apec. Tu dois TRANCHER, pas faire une moyenne.
 Tu disposes de deux analyses contradictoires. Choisis la décision la mieux démontrée par les preuves. Si l'intérêt Apec est plausible mais insuffisamment prouvé, choisis A_VERIFIER. Pour PERTINENT, exige une preuve réelle du public ou de la relation entreprises/recrutement correspondant à la cible.
 {_contexte(resultat)}
 
@@ -837,7 +838,7 @@ REGLE SENIOR 3.8 : tu es le dernier filtre Apec. Une décision PERTINENT est int
     return f"""
 {regles_v54}
 
-Tu es le responsable senior de veille Apec. Tu reçois un dossier déjà analysé trois fois par Gemini 3.1. Tu dois comparer le dossier aux 3 missions principales de l’Apec avant toute décision. Les fiches métiers ne sont qu’un élément secondaire. Ton rôle est d'approfondir uniquement les dix meilleurs dossiers, de vérifier la solidité de la preuve et d'arbitrer.
+Tu es le responsable senior de veille Apec. Tu reçois un dossier déjà analysé trois fois par Gemini 3.5 Flash-Lite. Tu dois comparer le dossier aux 3 missions principales de l’Apec avant toute décision. Les fiches métiers ne sont qu’un élément secondaire. Ton rôle est d'approfondir uniquement les dix meilleurs dossiers, de vérifier la solidité de la preuve et d'arbitrer.
 Ne fabrique aucune information. Ne remplace pas mécaniquement le T3.
 
 Ta sortie doit aussi fournir une fiche de synthèse exploitable : les informations importantes de l'événement 2027, puis une comparaison explicite avec le périmètre et les missions de l'Apec. Toute mention de 2026 doit être ignorée et ne doit pas apparaître dans les champs de sortie. Distingue clairement : 1) ce que l'événement est réellement, 2) ce que l'Apec fait, 3) ce qui correspond, 4) ce qui ne correspond pas, 5) la décision finale et sa preuve.
@@ -879,6 +880,8 @@ Tu es l'ANALYSTE PRINCIPAL de la veille Apec.
 Tu analyses UN événement réel et concret prévu en 2027.
 
 OBJECTIF : déterminer si cet événement présente un intérêt réel pour l'Apec, sans exiger une correspondance exacte avec une fiche métier Apec.
+
+CONTRÔLES DÉTERMINISTES : tu ne dois jamais inventer ou corriger la géographie ou la date. Si le dossier indique GEO_HORS_CIBLE, une date 2027 non confirmée ou un événement non démontré, signale-le dans les preuves et ne transforme pas une hypothèse en fait.
 
 ÉVALUE INDÉPENDAMMENT les 3 missions :
 1. évolution professionnelle des cadres et jeunes diplômés ;
@@ -951,8 +954,16 @@ def _prompt_31_arbitre(candidats):
         })
     return f"""
 Tu es l'ARBITRE FINAL de la veille Apec.
-Tu utilises Gemini 3.1 uniquement pour COMPARER les meilleurs événements déjà analysés par Gemini 3.8.
+MODÈLE D'ARBITRAGE : Gemini 3.5 Flash-Lite.
+Tu utilises Gemini 3.5 Flash-Lite uniquement pour COMPARER les meilleurs événements déjà analysés par Gemini 3.8.
 Tu ne dois pas refaire une analyse complète ni inventer d'information.
+
+RÈGLES INVIOLABLES :
+- un événement explicitement hors 16/17/19/23/79/86/87 ne peut jamais être PERTINENT ;
+- un événement 2027 non confirmé ne peut jamais être PERTINENT ;
+- une localisation ambiguë doit au minimum être A_VERIFIER ;
+- une absence de preuve sur le caractère réel de l'événement doit au minimum être A_VERIFIER ;
+- tu arbitres les dossiers fournis, tu ne complètes pas les faits par connaissance externe.
 
 Classe les événements par priorité réelle pour l'Apec.
 Privilégie les preuves solides, le public cadre / Bac+5 / jeunes diplômés, la présence d'entreprises ou recruteurs, et l'intérêt concret pour les trois missions Apec.
@@ -1009,7 +1020,7 @@ def analyser_resultat_38(resultat, dossier):
             "confiance_ia_38": 0,
             "raison_ia_38": (
                 f"Gemini 3.8 indisponible : {type(e).__name__} : "
-                f"{str(e)[:700]}. Décision Gemini 3.1 T3 conservée."
+                f"{str(e)[:700]}. Décision Gemini 3.5 Flash-Lite T3 conservée."
             ),
             "arbitrage_38": "AUCUN",
             "erreur_ia_type": _type_erreur_ia(str(e)),
