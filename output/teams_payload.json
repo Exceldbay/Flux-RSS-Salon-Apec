@@ -18,7 +18,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "04/12/2026 09:30",
+            "text": "04/12/2026 10:35",
             "isSubtle": true,
             "spacing": "None"
           },
@@ -35,7 +35,7 @@
               },
               {
                 "title": "Nouveaux 2027 à vérifier",
-                "value": "0"
+                "value": "5"
               },
               {
                 "title": "Évolutions utiles",
@@ -47,7 +47,7 @@
               },
               {
                 "title": "À vérifier actuels",
-                "value": "0"
+                "value": "9"
               },
               {
                 "title": "Tâches terminées",
@@ -61,9 +61,129 @@
           },
           {
             "type": "TextBlock",
-            "text": "Aucun nouveau signal suffisamment utile depuis la dernière veille.",
-            "wrap": true,
+            "text": "À regarder en priorité",
+            "weight": "Bolder",
             "spacing": "Medium"
+          },
+          {
+            "type": "TextBlock",
+            "text": "Salons et forums Archives - ENSIL-ENSCI",
+            "weight": "Bolder",
+            "wrap": true,
+            "spacing": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "**2027 À VÉRIFIER** · dép. 87 · score 68 · 2027 MOYENNE · date non précisée · ENSIL-ENSCI",
+            "wrap": true,
+            "spacing": "None"
+          },
+          {
+            "type": "ActionSet",
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Ouvrir la source",
+                "url": "https://www.ensil-ensci.unilim.fr/events/category/salons-et-forums/"
+              }
+            ],
+            "spacing": "None"
+          },
+          {
+            "type": "TextBlock",
+            "text": "Journée Portes Ouvertes - Campus Rodez | 3iL Ingénieurs",
+            "weight": "Bolder",
+            "wrap": true,
+            "spacing": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "**2027 À VÉRIFIER** · dép. 19 · score 56 · 2027 FORTE · date non précisée · 3iL Ingénieurs",
+            "wrap": true,
+            "spacing": "None"
+          },
+          {
+            "type": "ActionSet",
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Ouvrir la source",
+                "url": "https://www.3il-ingenieurs.fr/agenda/journee-portes-ouvertes-campus-rodez/"
+              }
+            ],
+            "spacing": "None"
+          },
+          {
+            "type": "TextBlock",
+            "text": "Journée Portes Ouvertes - campus Limoges | 3iL Ingénieurs",
+            "weight": "Bolder",
+            "wrap": true,
+            "spacing": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "**2027 À VÉRIFIER** · dép. 87 · score 56 · 2027 FORTE · date non précisée · 3iL Ingénieurs",
+            "wrap": true,
+            "spacing": "None"
+          },
+          {
+            "type": "ActionSet",
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Ouvrir la source",
+                "url": "https://www.3il-ingenieurs.fr/agenda/journee-portes-ouvertes-2/"
+              }
+            ],
+            "spacing": "None"
+          },
+          {
+            "type": "TextBlock",
+            "text": "Portes ouvertes de l’université de Poitiers – le samedi 6 février 2027 - Université de Poitiers",
+            "weight": "Bolder",
+            "wrap": true,
+            "spacing": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "**2027 À VÉRIFIER** · dép. 86 · score 52 · 2027 MOYENNE · date non précisée · Université de Poitiers",
+            "wrap": true,
+            "spacing": "None"
+          },
+          {
+            "type": "ActionSet",
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Ouvrir la source",
+                "url": "https://www.univ-poitiers.fr/portes-ouvertes-de-luniversite-de-poitiers/"
+              }
+            ],
+            "spacing": "None"
+          },
+          {
+            "type": "TextBlock",
+            "text": "Une date commune pour les portes ouvertes de toutes les formations à Niort",
+            "weight": "Bolder",
+            "wrap": true,
+            "spacing": "Small"
+          },
+          {
+            "type": "TextBlock",
+            "text": "**2027 À VÉRIFIER** · dép. 79 · score 47 · 2027 MOYENNE · date non précisée · Niort Agglo",
+            "wrap": true,
+            "spacing": "None"
+          },
+          {
+            "type": "ActionSet",
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Ouvrir la source",
+                "url": "https://www.niortagglo.fr/details-de-lactualite/une-date-commune-pour-les-portes-ouvertes-de-toutes-les-formations-a-niort/index.html"
+              }
+            ],
+            "spacing": "None"
           },
           {
             "type": "TextBlock",
@@ -73,28 +193,28 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Collecte RSS · 5.0s — 4362 résultats, 0 erreurs",
+            "text": "✅ T01 — Collecte RSS · 6.0s — 4687 résultats, 0 erreurs",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Collecte sources externes · 70.0s — 283 résultats externes",
+            "text": "✅ T01 — Collecte sources externes · 123.0s — 284 résultats externes",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Dédoublonnage · 3.0s — 105 résultats conservés après traitement",
+            "text": "✅ T01 — Dédoublonnage · 3.0s — 100 résultats conservés après traitement",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Scoring / qualification — 10 pertinents / 84 à vérifier / 11 non pertinents",
+            "text": "✅ T01 — Scoring / qualification — 8 pertinents / 79 à vérifier / 13 non pertinents",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -108,7 +228,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Analyse IA · 2171.0s — 94 candidats traités",
+            "text": "✅ T01 — Analyse IA · 2748.0s — 87 candidats traités",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -163,31 +283,31 @@
           },
           {
             "type": "TextBlock",
-            "text": "source:site_officiel — 17 uniques · 0 pertinents · 0 à vérifier",
+            "text": "source:openagenda — 114 uniques · 0 pertinents · 4 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "\"salon recrutement\" — 13 uniques · 0 pertinents · 0 à vérifier",
+            "text": "source:site_officiel — 16 uniques · 0 pertinents · 3 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "\"forum recrutement\" — 45 uniques · 0 pertinents · 0 à vérifier",
+            "text": "\"enseignement supérieur\" \"portes ouvertes\" — 25 uniques · 0 pertinents · 1 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "\"forum emploi cadres\" — 19 uniques · 0 pertinents · 0 à vérifier",
+            "text": "\"portes ouvertes\" université — 31 uniques · 0 pertinents · 1 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "\"forum entreprises\" étudiants — 9 uniques · 0 pertinents · 0 à vérifier",
+            "text": "\"rencontre entreprises\" étudiants — 1 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
@@ -200,7 +320,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "IA : 2 appels · 0 mémoire · 0 non analysés · quota bloqué : OUI · modèle : gemini-3.5-flash-lite → gemini-3.8-flash · seuil : 0 · max : 3.1 illimité / 3.8 max 5",
+            "text": "IA : 1 appels · 0 mémoire · 0 non analysés · quota bloqué : NON · modèle : gemini-3.5-flash-lite → gemini-3.8-flash · seuil : 0 · max : 3.1 illimité / 3.8 max 5",
             "isSubtle": true,
             "wrap": true,
             "spacing": "Medium"
