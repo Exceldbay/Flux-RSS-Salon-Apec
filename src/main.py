@@ -113,13 +113,15 @@ CONFIG = ROOT / "config"
 DATA = ROOT / "data"
 OUTPUT = ROOT / "output"
 IA_MEMORY_FILE = DATA / "ia_memoire.json"
-IA_MEMORY_VERSION = "v2-global"
+IA_MEMORY_VERSION = "v3-v64-fiabilite"
 GLOBAL_MEMORY_FILE = DATA / "memoire_veille_globale.json"
 MEMORY_REFRESH_DAYS = int(os.getenv("MEMORY_REFRESH_DAYS", "7"))
 # BDD persistante des candidats déjà analysés
 CANDIDATS_BDD_DIR = DATA / "bdd"
 CANDIDATS_BDD_FILE = CANDIDATS_BDD_DIR / "candidats_analyses.json"
-CANDIDATS_BDD_VERSION = "v1"
+CANDIDATS_BDD_VERSION = "v2-v64-fiabilite"
+PIPELINE_FIABILITE_VERSION = "2026-12-04-v64"
+EVENT_FINGERPRINT_VERSION = "v1"
 # Historique des runs précédentes : utilisé pour enrichir/amorcer la BDD
 # sans relancer automatiquement les recherches ou Gemini.
 HISTORIQUE_RUNS_DIR = OUTPUT
@@ -139,7 +141,7 @@ MAX_IA_38 = int(os.getenv("MAX_GEMINI_38_ANALYSES", "4"))
 IA_TEST_MODE = os.getenv("IA_TEST_MODE", "false").lower() == "true"
 IA_TEST_MAX_CANDIDATS = int(os.getenv("IA_TEST_MAX_CANDIDATS", "5"))
 IA_TEST_NO_PERSIST = os.getenv("IA_TEST_NO_PERSIST", "false").lower() == "true"
-IA_RULES_VERSION = "2026-12-02-v55-missions-apec-analyse-evenement-2027"
+IA_RULES_VERSION = "2026-12-04-v64-fiabilite-geographie-date-preuves-memoire"
 GEMINI_SCORE_MIN = int(os.getenv("SEUIL_GEMINI", "0"))  # V36 : pas de seuil bloquant par défaut
 # V49 : budget local de sécurité inférieur au quota gratuit Gemini 3.1.
 # 450 appels/jour laisse une marge de 50 appels sur une limite annoncée de 500.
@@ -278,6 +280,9 @@ AUDIT_PIPELINE = {
     "preuves_faibles": 0,
     "preuves_absentes": 0,
     "sources_secondaires_trouvees": 0,
+    "controles_geo_bloques": 0,
+    "controles_date_bloques": 0,
+    "controles_evenement_bloques": 0,
 }
 
 # Journal détaillé de la phase de recherche RSS.
@@ -1951,6 +1956,32 @@ def canoniser_url(url):
     return valeur.lower()
 
 
+def _empreinte_evenement(resultat):
+    """Empreinte logique d'un événement, indépendante de la source."""
+    date_evt = parser_date_evenement(resultat.get("date_evenement_page", ""))
+    date_txt = date_evt.strftime("%Y-%m-%d") if date_evt else str(resultat.get("date", "") or resultat.get("date_evenement", ""))[:30]
+    lieu = normaliser(resultat.get("lieu_page") or resultat.get("lieu") or resultat.get("adresse_page"))
+    # Nettoyage léger : on évite que l'organisateur ou la source transforme
+    # artificiellement deux sources du même événement en deux événements.
+    ville = lieu[:160]
+    titre = cle_titre_evenement(resultat.get("titre_page") or resultat.get("titre"))
+    payload = {"v": EVENT_FINGERPRINT_VERSION, "annee": str(ANNEE_CIBLE), "date": date_txt, "lieu": ville, "titre": titre}
+    return hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def enrichir_preuves_fiabilite(resultat):
+    """Calcule des indicateurs de preuve déterministes pour l'audit."""
+    lieu = str(resultat.get("lieu_page") or resultat.get("lieu") or resultat.get("adresse_page") or "").strip()
+    date_page = str(resultat.get("date_evenement_page") or "").strip()
+    url = str(resultat.get("url_finale") or resultat.get("url_reelle") or resultat.get("url") or "").lower()
+    source = normalise = normaliser(" ".join(str(resultat.get(k, "")) for k in ("source", "organisateur_page")))
+    resultat["preuve_geographique"] = "FORTE" if re.search(r"\b\d{5}\b", lieu) or lieu else "ABSENTE"
+    resultat["preuve_date"] = "FORTE" if parser_date_evenement(date_page) and parser_date_evenement(date_page).year == ANNEE_CIBLE else ("MOYENNE" if str(ANNEE_CIBLE) in date_page else "ABSENTE")
+    resultat["preuve_source"] = "FORTE" if any(d in url or d in source for d in ("apec.fr", "francetravail.fr", "univ-poitiers.fr", "univ-lr.fr", "unilim.fr", "univ-limoges.fr")) else ("MOYENNE" if url else "FAIBLE")
+    resultat["empreinte_evenement"] = _empreinte_evenement(resultat)
+    return resultat
+
+
 def cle_titre_evenement(titre):
     """Titre simplifié pour comparer des événements issus de plusieurs sources."""
     t = normaliser(titre)
@@ -1997,6 +2028,15 @@ def dedoublonner(resultats):
         doublon_index = None
         code = str(resultat.get("departement", ""))
         annee = str(resultat.get("annee_recherchee", ""))
+        empreinte = _empreinte_evenement(resultat)
+        resultat["empreinte_evenement"] = empreinte
+
+        # Empreinte logique : même date + lieu + titre = même événement,
+        # même si les URL/sources sont différentes.
+        for idx, ancien in enumerate(uniques):
+            if ancien.get("empreinte_evenement") == empreinte:
+                doublon_index = idx
+                break
 
         # Comparaison prudente : même département + même année + titre très proche.
         if titre:
@@ -3766,6 +3806,39 @@ def _marquer_cascade_indisponible(candidats, raison, erreur_type):
     return candidats
 
 
+def controles_finaux_inviolables(resultat):
+    """Dernier filet : géographie, date 2027, événement réel et preuves."""
+    enrichir_preuves_fiabilite(resultat)
+    geo = preanalyser_geographie(resultat)
+    resultat.update({k:v for k,v in geo.items() if k.startswith("geo_")})
+    geo_ok, geo_motif, geo_code = verifier_geographie_inviolable(resultat)
+    resultat["geo_controle_code"] = geo_code
+    resultat["geo_controle_motif"] = geo_motif
+
+    texte = " ".join(str(resultat.get(k, "")) for k in ("titre", "description", "titre_page", "description_page", "contenu_page"))
+    date_evt = parser_date_evenement(resultat.get("date_evenement_page", ""))
+    annee_detectee = set(re.findall(r"\b20\d{2}\b", texte))
+    date_ok = bool(date_evt and date_evt.year == ANNEE_CIBLE) or (str(ANNEE_CIBLE) in annee_detectee and not date_evt)
+    evenement_ok = str(resultat.get("evenement_detecte", "")).upper() in {"OUI", "TRUE", "1"} or bool(resultat.get("date_evenement_page") or resultat.get("lieu_page") or resultat.get("preuve_evenement"))
+
+    resultat["controle_date_final"] = "OK" if date_ok else "A_VERIFIER"
+    resultat["controle_evenement_final"] = "OK" if evenement_ok else "A_VERIFIER"
+    resultat["controle_geographie_final"] = "OK" if geo_ok else "BLOQUE"
+
+    if not geo_ok:
+        resultat.update({"decision_ia":"NON_PERTINENT","confiance_ia":100,"raison_ia":"Contrôle final : " + geo_motif,"motif_exclusion":"HORS_GEOGRAPHIE","statut_final":"Non pertinent"})
+        return False
+    if geo.get("geo_preanalyse") in {"GEO_AMBIGUE", "GEO_INCONNUE"} and not geo.get("geo_departements_detectes"):
+        resultat.update({"decision_ia":"A_VERIFIER","confiance_ia":0,"raison_ia":"Contrôle final : localisation cible non suffisamment prouvée.","motif_exclusion":"GEOGRAPHIE_A_VERIFIER","statut_final":"À vérifier"})
+    if not date_ok:
+        resultat.update({"decision_ia":"NON_PERTINENT","confiance_ia":100,"raison_ia":"Contrôle final : événement 2027 non confirmé.","motif_exclusion":"DATE_2027_NON_CONFIRME","statut_final":"Non pertinent"})
+        return False
+    if not evenement_ok:
+        resultat.update({"decision_ia":"NON_PERTINENT","confiance_ia":100,"raison_ia":"Contrôle final : événement concret insuffisamment démontré.","motif_exclusion":"EVENEMENT_NON_DEMONTRE","statut_final":"Non pertinent"})
+        return False
+    return True
+
+
 def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     """Cascade conservatrice : 3 tours Gemini 3.1, puis TOP 10 en 3.8.
 
@@ -3999,7 +4072,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     print(f"Règles : {IA_RULES_VERSION}")
     print(f"Candidats dans le flux IA : {len(candidats) + len(geo_preexclus)}")
     print(f"À analyser par Gemini 3.8 : {len(a_traiter)}")
-    print(f"3.8 : 1 analyse/candidat, cooldown {COOLDOWN_38_SECONDS}s | TOP {MAX_IA_38} pour arbitrage 3.1")
+    print(f"3.8 : 1 analyse/candidat, cooldown {COOLDOWN_38_SECONDS}s | TOP {MAX_IA_38} pour arbitrage 3.5 Flash-Lite")
     print(f"3.5 Flash-Lite : arbitre unique du TOP {MAX_IA_38} | budget journalier suivi : {GEMINI_31_BUDGET_JOUR}")
 
     for i, r in enumerate(a_traiter, 1):
@@ -4074,28 +4147,13 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
             r["arbitrage_31"] = "NON_APPLIQUE"
 
     # ------------------------------------------------------------
-    # CONTRÔLE GÉOGRAPHIQUE FINAL — INVIOLABLE
+    # CONTRÔLES FINAUX INVIOLABLES
     # ------------------------------------------------------------
-    # Même si Gemini a retenu un candidat, une localisation d'événement
-    # explicitement hors périmètre reprend la main. Les mentions d'autres
-    # territoires dans le public/organisateur ne sont pas utilisées ici.
     for r in t3_ok:
-        geo_final = preanalyser_geographie(r)
-        geo_fort_ok, geo_fort_motif, geo_fort_code = verifier_geographie_inviolable(r)
-        r.update({k: v for k, v in geo_final.items() if k.startswith("geo_")})
-        if (not geo_fort_ok) or geo_final.get("geo_preanalyse") == "GEO_HORS_CIBLE":
-            r.update({
-                "decision_ia": "NON_PERTINENT",
-                "confiance_ia": int(geo_final.get("geo_confiance", 0) or 0),
-                "raison_ia": "Contrôle géographique final : " + (
-                    geo_fort_motif if not geo_fort_ok else geo_final.get("geo_motif", "hors périmètre")
-                ),
-                "motif_exclusion": "HORS_GEOGRAPHIE",
-                "statut_final": "Non pertinent",
-                "geo_controle_final": "BLOQUE",
-            })
-        else:
-            r["geo_controle_final"] = "OK"
+        controles_finaux_inviolables(r)
+    AUDIT_PIPELINE["controles_geo_bloques"] = sum(1 for r in t3_ok if r.get("motif_exclusion") == "HORS_GEOGRAPHIE")
+    AUDIT_PIPELINE["controles_date_bloques"] = sum(1 for r in t3_ok if r.get("motif_exclusion") == "DATE_2027_NON_CONFIRME")
+    AUDIT_PIPELINE["controles_evenement_bloques"] = sum(1 for r in t3_ok if r.get("motif_exclusion") == "EVENEMENT_NON_DEMONTRE")
 
     # V47 : les rejets V44 sont conservés pour l'audit/BDD,
     # mais ils ne doivent jamais être consommés par Gemini.
@@ -4111,8 +4169,8 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     nouveaux_pertinents = sorted([r for r in ia_resultats if r.get("decision_ia") == "PERTINENT"], key=lambda x:x.get("confiance_ia",0), reverse=True)
     nouveaux_a_verifier = sorted([r for r in ia_resultats if r.get("decision_ia") == "A_VERIFIER"], key=lambda x:x.get("score",0), reverse=True)
 
-    print(f"\nAnalyses Gemini 3.1 : {appels_31} ({len(t3_ok)} candidats × 3 si complet)")
-    print(f"Gemini 3.8 analyste : {appels_38} | Gemini 3.1 arbitre : {appels_31}")
+    print(f"\nAnalyses Gemini 3.5 Flash-Lite : {appels_31} ({len(t3_ok)} candidats × 3 si complet)")
+    print(f"Gemini 3.8 analyste : {appels_38} | Gemini 3.5 Flash-Lite arbitre : {appels_31}")
     print(f"Top 10 sélectionné : {len(top_38)}")
     print(f"Réutilisations BDD : {len(reutilises_bdd)} | mémoire IA : {len(memorises)}")
     print(f"Pré-exclusions géographiques : {len(geo_preexclus)}")
@@ -4715,6 +4773,8 @@ def _signature_source_candidat(resultat):
         "complement", "lieu", "operateur_web", "famille_operateur",
     )
     payload = {k: _normaliser_cle_candidat(resultat.get(k)) for k in champs}
+    payload["pipeline_fiabilite_version"] = PIPELINE_FIABILITE_VERSION
+    payload["empreinte_evenement"] = resultat.get("empreinte_evenement") or _empreinte_evenement(resultat)
     brut = json.dumps(payload, ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(brut.encode("utf-8")).hexdigest()
 
@@ -4739,7 +4799,9 @@ def _charger_bdd_candidats():
         data = json.loads(CANDIDATS_BDD_FILE.read_text(encoding="utf-8"))
         if not isinstance(data, dict):
             raise ValueError("BDD invalide")
-        data.setdefault("version", CANDIDATS_BDD_VERSION)
+        if data.get("version") != CANDIDATS_BDD_VERSION:
+            print(f"♻️ BDD candidats : ancienne version {data.get('version')} → {CANDIDATS_BDD_VERSION}; réanalyse contrôlée activée.")
+            return {"version": CANDIDATS_BDD_VERSION, "updated_at": "", "items": {}}
         data.setdefault("updated_at", "")
         data.setdefault("items", {})
         corrections = _sanitiser_scores_non_negatifs(data)
@@ -5407,7 +5469,7 @@ def main():
     print(f"Version du programme : {VERSION_PROGRAMME} | règles IA : {REGLES_VERSION}")
     print(
         f"Année : {ANNEE_CIBLE} uniquement | "
-        f"Gemini : tous les candidats V36 | 3.1: illimité/10s | 3.8: max {MAX_IA_38}/60s | mémoire globale"
+        f"Gemini : tous les candidats V36 | 3.5 Flash-Lite: arbitre final | 3.8: max {MAX_IA_38}/30s | mémoire globale"
     )
 
     initialiser_suivi_taches()
