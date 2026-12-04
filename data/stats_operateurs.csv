@@ -1,28 +1,28 @@
 ﻿operateur,famille,resultats_bruts,uniques,pertinents,a_verifier,non_pertinents,utiles,taux_utilite,taux_pertinent
-source:site_officiel,legacy,22,21,0,0,2,0,0.0,0.0
-"""forum emploi""",legacy,71,69,0,0,1,0,0.0,0.0
-"""salon recrutement""",legacy,21,18,0,0,3,0,0.0,0.0
-"""recrutement cadres""",legacy,8,8,0,0,1,0,0.0,0.0
-"""forum emploi cadres""",legacy,21,21,0,0,1,0,0.0,0.0
-"""job dating""",legacy,112,105,0,0,1,0,0.0,0.0
-"""salon emploi""",legacy,40,37,0,0,6,0,0.0,0.0
-"""forum recrutement""",legacy,48,47,0,0,1,0,0.0,0.0
-"""job dating cadres""",legacy,35,33,0,0,0,0,0.0,0.0
-"""forum entreprises"" étudiants",legacy,14,7,0,0,0,0,0.0,0.0
-"""rencontre entreprises""",legacy,18,17,0,0,2,0,0.0,0.0
-"""forum entreprises""",legacy,42,42,0,0,1,0,0.0,0.0
-"""forum emploi formation""",legacy,35,34,0,0,1,0,0.0,0.0
-"""rencontre entreprises"" étudiants",legacy,6,3,0,0,0,0,0.0,0.0
+source:site_officiel,legacy,20,19,0,0,2,0,0.0,0.0
+"""forum emploi cadres""",legacy,24,23,0,0,1,0,0.0,0.0
+"""salon recrutement""",legacy,13,11,0,0,2,0,0.0,0.0
+"""job dating""",legacy,106,99,0,0,1,0,0.0,0.0
+"""forum recrutement""",legacy,46,42,0,0,2,0,0.0,0.0
+"""salon emploi""",legacy,47,43,0,0,8,0,0.0,0.0
+"""forum emploi""",legacy,84,82,0,0,1,0,0.0,0.0
+"""job dating cadres""",legacy,33,30,0,0,0,0,0.0,0.0
+"""rencontre entreprises"" étudiants",legacy,4,3,0,0,0,0,0.0,0.0
+"""forum entreprises""",legacy,46,46,0,0,2,0,0.0,0.0
+"""forum entreprises"" étudiants",legacy,18,10,0,0,0,0,0.0,0.0
+"""emploi formation""",legacy,14,13,0,0,1,0,0.0,0.0
+"""rencontre entreprises""",legacy,14,13,0,0,1,0,0.0,0.0
+"""forum emploi formation""",legacy,65,58,0,0,1,0,0.0,0.0
+"""salon emploi formation""",legacy,20,20,0,0,3,0,0.0,0.0
 """forum alternance""",legacy,14,12,0,0,1,0,0.0,0.0
-"""emploi formation""",legacy,15,14,0,0,1,0,0.0,0.0
-"""salon emploi formation""",legacy,21,21,0,0,2,0,0.0,0.0
-"""salon étudiant"" supérieur",legacy,9,8,0,0,0,0,0.0,0.0
 """forum étudiant"" supérieur",legacy,4,4,0,0,0,0,0.0,0.0
-"""enseignement supérieur"" ""portes ouvertes""",legacy,32,24,0,0,0,0,0.0,0.0
-"""portes ouvertes"" ""école d’ingénieurs""",legacy,19,14,0,0,0,0,0.0,0.0
-"""portes ouvertes"" université",legacy,48,42,0,0,0,0,0.0,0.0
-"""portes ouvertes"" ""école de commerce""",legacy,15,11,0,0,0,0,0.0,0.0
-"""journée carrières"" étudiants",legacy,6,6,0,0,0,0,0.0,0.0
-"""emploi cadres""",legacy,9,9,0,0,0,0,0.0,0.0
-"""salon emploi cadres""",legacy,5,5,0,0,0,0,0.0,0.0
+"""salon étudiant"" supérieur",legacy,9,8,0,0,0,0,0.0,0.0
+"""portes ouvertes"" université",legacy,46,40,0,0,0,0,0.0,0.0
+"""portes ouvertes"" ""école d’ingénieurs""",legacy,17,13,0,0,0,0,0.0,0.0
+"""portes ouvertes"" ""école de commerce""",legacy,19,16,0,0,0,0,0.0,0.0
+"""journée carrières"" étudiants",legacy,4,4,0,0,0,0,0.0,0.0
+"""enseignement supérieur"" ""portes ouvertes""",legacy,33,23,0,0,0,0,0.0,0.0
+"""recrutement cadres""",legacy,2,2,0,0,1,0,0.0,0.0
+"""salon emploi cadres""",legacy,4,4,0,0,0,0,0.0,0.0
+"""emploi cadres""",legacy,3,3,0,0,1,0,0.0,0.0
 source:openagenda,legacy,114,114,0,0,0,0,0.0,0.0
