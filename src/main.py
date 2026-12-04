@@ -141,7 +141,7 @@ MAX_IA_38 = int(os.getenv("MAX_GEMINI_38_ANALYSES", "4"))
 IA_TEST_MODE = os.getenv("IA_TEST_MODE", "false").lower() == "true"
 IA_TEST_MAX_CANDIDATS = int(os.getenv("IA_TEST_MAX_CANDIDATS", "5"))
 IA_TEST_NO_PERSIST = os.getenv("IA_TEST_NO_PERSIST", "false").lower() == "true"
-IA_RULES_VERSION = "2026-12-04-v65-verrou-2027-geo-avant-gemini"
+IA_RULES_VERSION = "2026-12-04-v66-diagnostic-3.8-top4-propre"
 GEMINI_SCORE_MIN = int(os.getenv("SEUIL_GEMINI", "0"))  # V36 : pas de seuil bloquant par défaut
 # V49 : budget local de sécurité inférieur au quota gratuit Gemini 3.1.
 # 450 appels/jour laisse une marge de 50 appels sur une limite annoncée de 500.
@@ -3938,7 +3938,8 @@ def verifier_eligibilite_avant_gemini(resultat):
 
 
 def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
-    """Cascade conservatrice : 3 tours Gemini 3.1, puis TOP 10 en 3.8.
+    """Cascade conservatrice : verrou Python, Gemini 3.8 analyste, puis TOP 4
+    arbitré par Gemini 3.5 Flash-Lite.
 
     La BDD/mémoire reste prioritaire : les candidats inchangés déjà analysés
     ne repassent pas par Gemini. En mode test, le volume peut être limité et
@@ -4165,7 +4166,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         )
 
     print("\n========================================")
-    print("IA V63 — 3.8 ANALYSTE + TOP 4 ARBITRAGE 3.5 FLASH-LITE")
+    print("IA V66 — 3.8 ANALYSTE + TOP 4 ARBITRAGE 3.5 FLASH-LITE")
     print("========================================")
     print(f"Règles : {IA_RULES_VERSION}")
     print(f"Candidats dans le flux IA : {len(candidats) + len(geo_preexclus)}")
@@ -4188,7 +4189,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     t3_ok = []
     dernier = 0.0
     print("\n========================================")
-    print("IA V63 — 3.8 ANALYSTE + 3.5 FLASH-LITE ARBITRE FINAL")
+    print("IA V66 — 3.8 ANALYSTE + 3.5 FLASH-LITE ARBITRE FINAL")
     print("========================================")
     print(f"Règles : {IA_RULES_VERSION}")
     print(f"Candidats dans le flux IA : {len(candidats) + len(geo_preexclus)}")
@@ -4201,7 +4202,24 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         analyse38, dernier = appel_avec_cooldown(analyser_resultat_38_analyste, (r,), COOLDOWN_38_SECONDS, dernier)
         appels_38 += 1
         r.update(analyse38)
-        r["ia_analyse"] = "OUI" if analyse38.get("decision_ia_38") != "IA_INDISPONIBLE" else "NON"
+        decision38 = str(analyse38.get("decision_ia_38", "") or "").upper().strip()
+        if decision38 == "IA_INDISPONIBLE":
+            # Une panne IA n'est jamais un rejet métier. On la conserve comme
+            # indisponible afin de ne pas fabriquer un faux NON_PERTINENT.
+            r["ia_analyse"] = "IA_INDISPONIBLE"
+        else:
+            r["ia_analyse"] = "OUI"
+        err_type = str(analyse38.get("erreur_ia_type", "") or "").upper()
+        raison38 = str(analyse38.get("raison_ia_38", "") or "")
+        err_blob = f"{err_type} {raison38}".upper()
+        if "429" in err_blob or "RESOURCE_EXHAUSTED" in err_blob:
+            erreurs_429 += 1
+        elif "503" in err_blob or "UNAVAILABLE" in err_blob:
+            erreurs_503 += 1
+        elif decision38 == "IA_INDISPONIBLE":
+            erreurs_ia_autres += 1
+        if decision38 == "IA_INDISPONIBLE":
+            print(f"   ⚠️ Gemini 3.8 indisponible : {raison38[:500]}", flush=True)
         r["memoire_ia"] = "NON"
         r["modele_ia"] = MODEL_38 if 'MODEL_38' in globals() else "gemini-3.8-flash"
         r["decision_ia"] = analyse38.get("decision_ia_38", "A_VERIFIER")
@@ -4231,7 +4249,18 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         missions = sum(20 if str(r.get(k, "")).upper() == "FORTE" else 10 if str(r.get(k, "")).upper() == "MOYENNE" else 0 for k in ("mission_apec_1_evolution", "mission_apec_2_recrutement", "mission_apec_3_eclairage"))
         return (bonus + c + fit + missions, c, fit)
 
-    top_38 = sorted([r for r in t3_ok if r.get("ia_analyse") == "OUI" and r.get("decision_ia_38") != "IA_INDISPONIBLE"], key=priorite_arbitre, reverse=True)[:MAX_IA_38]
+    # TOP 4 : uniquement les analyses 3.8 réellement exploitables.
+    # Une indisponibilité 3.8 ne devient jamais un rejet métier et ne peut
+    # pas entrer dans l'arbitrage 3.5 Flash-Lite.
+    top_38 = sorted(
+        [
+            r for r in t3_ok
+            if r.get("ia_analyse") == "OUI"
+            and str(r.get("decision_ia_38", "")).upper() in {"PERTINENT", "A_VERIFIER", "NON_PERTINENT"}
+        ],
+        key=priorite_arbitre,
+        reverse=True,
+    )[:MAX_IA_38]
 
     # PHASE 2 — GEMINI 3.5 FLASH-LITE : ARBITRE FINAL DU TOP
     print(f"[PHASE 2/2 — 3.5 FLASH-LITE ARBITRE] TOP {len(top_38)}", flush=True)
@@ -4292,7 +4321,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
 
     print(f"\nAnalyses Gemini 3.5 Flash-Lite : {appels_31} ({len(t3_ok)} candidats × 3 si complet)")
     print(f"Gemini 3.8 analyste : {appels_38} | Gemini 3.5 Flash-Lite arbitre : {appels_31}")
-    print(f"Top 10 sélectionné : {len(top_38)}")
+    print(f"Top {MAX_IA_38} sélectionné : {len(top_38)}")
     print(f"Réutilisations BDD : {len(reutilises_bdd)} | mémoire IA : {len(memorises)}")
     print(f"Pré-exclusions géographiques : {len(geo_preexclus)}")
     print(f"Blocage run 3.5 Flash-Lite : {'OUI' if quota_bloque else 'NON'}")
@@ -5772,7 +5801,7 @@ def main():
     resultats_du_jour = [
         r for r in ia_resultats
         if r.get("bdd_reutilise") is not True
-        and r.get("ia_analyse") not in {"MEMOIRE", "V44_REJET"}
+        and r.get("ia_analyse") in {"OUI", "IA_INDISPONIBLE"}
     ]
     urls_du_jour = {str(r.get("url") or "").strip() for r in resultats_du_jour}
     urls_du_jour.discard("")
@@ -5820,13 +5849,25 @@ def main():
         print(f"⚠️ Impossible de sauvegarder la mémoire globale : {type(e).__name__} : {e}")
     terminer_tache(5, details=f"{len(ia_resultats)} candidats traités")
 
-    # Les candidats que l'IA déclare NON_PERTINENT restent dans
-    # non_pertinents. En cas d'indisponibilité de l'IA, on conserve
-    # la décision Python précédente pour ne jamais perdre de résultat.
+    # Seuls les rejets métier réellement décidés par l'IA alimentent
+    # la catégorie NON_PERTINENT_IA. Les pré-exclusions déterministes
+    # restent dans la BDD/audit mais ne doivent pas être présentées comme
+    # des rejets IA et une panne IA ne doit jamais devenir un rejet.
     non_pertinents_ia = []
+    motifs_preexclusion = {
+        "PREEXCLUSION_DETERMINISTE",
+        "GEO_PREEXCLUSION",
+        "IA_NON_REQUISE",
+        "HORS_GEOGRAPHIE",
+        "DATE_2027_NON_CONFIRME",
+        "EVENEMENT_NON_DEMONTRE",
+        "GEOGRAPHIE_NON_DEMONTEE",
+    }
     for resultat in ia_resultats:
-        decision = resultat.get("decision_ia", "")
-        if decision == "NON_PERTINENT":
+        decision = str(resultat.get("decision_ia", "") or "").upper()
+        motif = str(resultat.get("motif_exclusion", "") or "").upper()
+        ia_etat = str(resultat.get("ia_analyse", "") or "").upper()
+        if decision == "NON_PERTINENT" and motif not in motifs_preexclusion and ia_etat not in {"PREEXCLUSION_DETERMINISTE", "GEO_PREEXCLUSION", "IA_NON_REQUISE"}:
             non_pertinents_ia.append(resultat)
 
     # Éviter les doublons : les candidats IA remplacent leurs
