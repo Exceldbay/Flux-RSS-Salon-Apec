@@ -143,7 +143,7 @@ MAX_IA_38 = int(os.getenv("MAX_GEMINI_38_ANALYSES", "4"))
 IA_TEST_MODE = os.getenv("IA_TEST_MODE", "false").lower() == "true"
 IA_TEST_MAX_CANDIDATS = int(os.getenv("IA_TEST_MAX_CANDIDATS", "5"))
 IA_TEST_NO_PERSIST = os.getenv("IA_TEST_NO_PERSIST", "false").lower() == "true"
-IA_RULES_VERSION = "2026-12-04-v67-openagenda-2027-rss-diagnostic"
+IA_RULES_VERSION = "2026-12-04-v68-fallback-35-si-38-indisponible"
 GEMINI_SCORE_MIN = int(os.getenv("SEUIL_GEMINI", "0"))  # V36 : pas de seuil bloquant par défaut
 # V49 : budget local de sécurité inférieur au quota gratuit Gemini 3.1.
 # 450 appels/jour laisse une marge de 50 appels sur une limite annoncée de 500.
@@ -4199,7 +4199,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         )
 
     print("\n========================================")
-    print("IA V66 — 3.8 ANALYSTE + TOP 4 ARBITRAGE 3.5 FLASH-LITE")
+    print("IA V68 — 3.8 ANALYSTE + TOP 4 ARBITRAGE 3.5 FLASH-LITE + FALLBACK")
     print("========================================")
     print(f"Règles : {IA_RULES_VERSION}")
     print(f"Candidats dans le flux IA : {len(candidats) + len(geo_preexclus)}")
@@ -4222,7 +4222,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     t3_ok = []
     dernier = 0.0
     print("\n========================================")
-    print("IA V66 — 3.8 ANALYSTE + 3.5 FLASH-LITE ARBITRE FINAL")
+    print("IA V68 — 3.8 ANALYSTE + 3.5 FLASH-LITE ARBITRE FINAL + FALLBACK")
     print("========================================")
     print(f"Règles : {IA_RULES_VERSION}")
     print(f"Candidats dans le flux IA : {len(candidats) + len(geo_preexclus)}")
@@ -4282,10 +4282,11 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         missions = sum(20 if str(r.get(k, "")).upper() == "FORTE" else 10 if str(r.get(k, "")).upper() == "MOYENNE" else 0 for k in ("mission_apec_1_evolution", "mission_apec_2_recrutement", "mission_apec_3_eclairage"))
         return (bonus + c + fit + missions, c, fit)
 
-    # TOP 4 : uniquement les analyses 3.8 réellement exploitables.
-    # Une indisponibilité 3.8 ne devient jamais un rejet métier et ne peut
-    # pas entrer dans l'arbitrage 3.5 Flash-Lite.
-    top_38 = sorted(
+    # TOP 4 : analyses 3.8 exploitables en priorité.
+    # V68 : si le 3.8 est indisponible (429/503/etc.), le candidat reste
+    # éligible et peut entrer dans un TOP DE SECOURS envoyé directement au
+    # 3.5 Flash-Lite. Une panne technique ne devient jamais NON_PERTINENT.
+    top_38_ok = sorted(
         [
             r for r in t3_ok
             if r.get("ia_analyse") == "OUI"
@@ -4293,10 +4294,42 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         ],
         key=priorite_arbitre,
         reverse=True,
-    )[:MAX_IA_38]
+    )
+    top_secours_38 = sorted(
+        [
+            r for r in t3_ok
+            if r.get("ia_analyse") == "IA_INDISPONIBLE"
+            and str(r.get("decision_ia_38", "")).upper() == "IA_INDISPONIBLE"
+        ],
+        key=lambda r: (
+            int(r.get("score_apec_fit", r.get("score_metier_apec_v54", r.get("score", 0))) or 0),
+            int(r.get("score", 0) or 0),
+        ),
+        reverse=True,
+    )
+
+    # Les candidats 3.8 indisponibles sont préparés comme A_VERIFIER pour
+    # l'arbitre 3.5 : cela signifie « décision technique à prendre », jamais
+    # « rejet ». Le 3.5 dispose alors des preuves déterministes déjà validées.
+    for r in top_secours_38:
+        r["decision_ia_38"] = "A_VERIFIER"
+        r["confiance_ia_38"] = int(r.get("score_apec_fit", r.get("score", 0)) or 0)
+        r["raison_ia_38"] = (
+            "Gemini 3.8 indisponible techniquement ; candidat conservé pour "
+            "arbitrage de secours Gemini 3.5 Flash-Lite. "
+            + str(r.get("raison_ia_38", ""))
+        ).strip()
+        r["fallback_35_direct"] = "OUI"
+        r["ia_analyse"] = "INDISPONIBLE_38"
+        r["decision_ia"] = "A_VERIFIER"
+        r["confiance_ia"] = 0
+        classer_statut_final(r, "A_VERIFIER")
+
+    top_38 = (top_38_ok + top_secours_38)[:MAX_IA_38]
+    nb_secours = sum(1 for r in top_38 if r.get("fallback_35_direct") == "OUI")
 
     # PHASE 2 — GEMINI 3.5 FLASH-LITE : ARBITRE FINAL DU TOP
-    print(f"[PHASE 2/2 — 3.5 FLASH-LITE ARBITRE] TOP {len(top_38)}", flush=True)
+    print(f"[PHASE 2/2 — 3.5 FLASH-LITE ARBITRE] TOP {len(top_38)} | secours 3.8 indisponible : {nb_secours}", flush=True)
     if top_38:
         quota_local = _charger_quota_gemini()
         if _quota_31_autorise(quota_local):
@@ -4320,7 +4353,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
                 classer_statut_final(r, r["decision_ia"])
             print(f"3.5 Flash-Lite arbitre : {appels_31} appel | {len(classement)} décisions reçues")
         else:
-            print("⚠️ Budget Gemini 3.5 Flash-Lite indisponible : TOP conservé avec les décisions 3.8.")
+            print("⚠️ Gemini 3.5 Flash-Lite indisponible : TOP conservé en A_VERIFIER/selon décisions déjà disponibles.")
             for r in top_38:
                 r["arbitrage_31"] = "NON_QUOTA"
     
@@ -4354,7 +4387,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
 
     print(f"\nAnalyses Gemini 3.5 Flash-Lite : {appels_31} ({len(t3_ok)} candidats × 3 si complet)")
     print(f"Gemini 3.8 analyste : {appels_38} | Gemini 3.5 Flash-Lite arbitre : {appels_31}")
-    print(f"Top {MAX_IA_38} sélectionné : {len(top_38)}")
+    print(f"Top {MAX_IA_38} sélectionné : {len(top_38)} | dont fallback 3.8→3.5 : {sum(1 for r in top_38 if r.get('fallback_35_direct') == 'OUI')}")
     print(f"Réutilisations BDD : {len(reutilises_bdd)} | mémoire IA : {len(memorises)}")
     print(f"Pré-exclusions géographiques : {len(geo_preexclus)}")
     print(f"Blocage run 3.5 Flash-Lite : {'OUI' if quota_bloque else 'NON'}")
