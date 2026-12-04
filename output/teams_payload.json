@@ -18,7 +18,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "03/12/2026 15:53",
+            "text": "04/12/2026 09:30",
             "isSubtle": true,
             "spacing": "None"
           },
@@ -73,28 +73,28 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Collecte RSS · 7.0s — 5113 résultats, 1 erreurs",
+            "text": "✅ T01 — Collecte RSS · 5.0s — 4362 résultats, 0 erreurs",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Collecte sources externes · 124.0s — 306 résultats externes",
+            "text": "✅ T01 — Collecte sources externes · 70.0s — 283 résultats externes",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Dédoublonnage · 3.0s — 111 résultats conservés après traitement",
+            "text": "✅ T01 — Dédoublonnage · 3.0s — 105 résultats conservés après traitement",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Scoring / qualification — 9 pertinents / 92 à vérifier / 10 non pertinents",
+            "text": "✅ T01 — Scoring / qualification — 10 pertinents / 84 à vérifier / 11 non pertinents",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -108,7 +108,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Analyse IA · 2560.0s — 101 candidats traités",
+            "text": "✅ T01 — Analyse IA · 2171.0s — 94 candidats traités",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -136,7 +136,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Synchronisation Excel · 2.0s — Classeur Excel mis à jour",
+            "text": "✅ T01 — Synchronisation Excel · 1.0s — Classeur Excel mis à jour",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -169,25 +169,25 @@
           },
           {
             "type": "TextBlock",
-            "text": "\"forum entreprises\" — 40 uniques · 0 pertinents · 0 à vérifier",
+            "text": "\"salon recrutement\" — 13 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "\"forum emploi cadres\" — 23 uniques · 0 pertinents · 0 à vérifier",
+            "text": "\"forum recrutement\" — 45 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "\"job dating\" — 99 uniques · 0 pertinents · 0 à vérifier",
+            "text": "\"forum emploi cadres\" — 19 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "\"salon emploi\" — 42 uniques · 0 pertinents · 0 à vérifier",
+            "text": "\"forum entreprises\" étudiants — 9 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
@@ -200,7 +200,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "IA : 0 appels · 0 mémoire · 0 non analysés · quota bloqué : OUI · modèle : gemini-3.5-flash-lite → gemini-3.8-flash · seuil : 0 · max : 3.1 illimité / 3.8 max 5",
+            "text": "IA : 2 appels · 0 mémoire · 0 non analysés · quota bloqué : OUI · modèle : gemini-3.5-flash-lite → gemini-3.8-flash · seuil : 0 · max : 3.1 illimité / 3.8 max 5",
             "isSubtle": true,
             "wrap": true,
             "spacing": "Medium"

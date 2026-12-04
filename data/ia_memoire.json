@@ -1,6 +1,6 @@
 {
   "version": "v2-global",
-  "updated_at": "2026-12-03T15:53:42.658421",
+  "updated_at": "2026-12-04T09:30:48.788985",
   "items": {
     "url:https://www.unilim.fr/formation/jpo": {
       "signature": "ded29228bf794dbd6df4b0919a4cdf96dc7e52412e6919f0fe1356d93b9cfb1a",
@@ -40,7 +40,7 @@
     },
     "url:https://www.3il-ingenieurs.fr/agenda/journee-portes-ouvertes-campus-rodez": {
       "signature": "245f63a80fb968f92e7cb173a4a972fe2e6fc450e235e357a039fd00a2fd8fa9",
-      "date_memorisation": "2026-12-03T15:53:42.654265",
+      "date_memorisation": "2026-12-04T09:30:48.785159",
       "titre": "Journée Portes Ouvertes - Campus Rodez | 3iL Ingénieurs",
       "url": "https://www.3il-ingenieurs.fr/agenda/journee-portes-ouvertes-campus-rodez/",
       "departement": "19",
@@ -71,7 +71,7 @@
     },
     "url:https://www.3il-ingenieurs.fr/agenda/journee-portes-ouvertes-2": {
       "signature": "2cfa074fa08d742e323e3ce3fd0f539e322fe4bb9300c86416e933645475c88b",
-      "date_memorisation": "2026-12-03T15:53:42.654356",
+      "date_memorisation": "2026-12-04T09:30:48.785254",
       "titre": "Journée Portes Ouvertes - campus Limoges | 3iL Ingénieurs",
       "url": "https://www.3il-ingenieurs.fr/agenda/journee-portes-ouvertes-2/",
       "departement": "87",
@@ -417,7 +417,7 @@
     },
     "url:https://www.excelia-group.fr/journees-portes-ouvertes-2026": {
       "signature": "86a23cf518cf49438fed431c567c4cc99a3408329132578fbf32cde549402628",
-      "date_memorisation": "2026-12-03T15:53:42.655323",
+      "date_memorisation": "2026-12-04T09:30:48.786074",
       "titre": "portes ouvertes",
       "url": "https://www.excelia-group.fr/journees-portes-ouvertes-2026",
       "departement": "17",
@@ -486,8 +486,8 @@
       }
     },
     "url:https://news.google.com/rss/articles/cbmitefvx3lxte1wtfo2s3jnvtrbofnzytvmaddkwhy5cxg4betkwhqxde5kqlfqtmzraex3zzhzczewdnrxd3qxv2z1mfr1vhhbtus1zla": {
-      "signature": "5142c4fca14d6c31cf9c4eb6dae0ab0a19aac7e04eccd69533a8a5f9b48ca4d9",
-      "date_memorisation": "2026-12-03T11:16:49.446794",
+      "signature": "6b9573f0dd9e11132decb8d6c663c0d944ef69bac765128fa16ae5cce8d45c3c",
+      "date_memorisation": "2026-12-04T09:30:48.788925",
       "titre": "Portes Ouvertes & salons - Université de Limoges",
       "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE1wTFo2S3JNVTRBOFNzYTVmaDdkWHY5cXg4bEtkWHQxdE5KQlFQTmZRaEx3ZzhzczEwdnRXd3QxV2Z1MFR1VHhBTUs1ZlA?oc=5",
       "departement": "87",
@@ -504,17 +504,17 @@
         "erreur_enrichissement": ""
       },
       "ia": {
-        "decision_ia_1": "NON_PERTINENT",
-        "confiance_ia_1": 60,
-        "raison_ia_1": "L'événement concerne l'Université de Limoges, institution de formation supérieure. Bien que le lien soit générique, il s'inscrit dans la continuité des parcours vers le master, cible directe des jeunes diplômés Apec.",
+        "modele_ia_38": "gemini-3.8-flash",
+        "decision_ia_38": "NON_PERTINENT",
+        "confiance_ia_38": 85,
+        "raison_ia_38": "Il s'agit d'une page générale d'orientation universitaire (Journées Portes Ouvertes / salons étudiants) de l'Université de Limoges, destinée aux futurs étudiants (lycéens/licences), sans volet recrutement cadres ou insertion professionnelle pour jeunes diplômés.",
         "decision_ia": "NON_PERTINENT",
-        "confiance_ia": 0,
-        "raison_ia": "Gemini 3.1 TIMEOUT | RuntimeError | ServerError après 0.9s (timeout configuré=90000 ms) : 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
-        "erreur_ia_type": "HTTP_503_UNAVAILABLE",
+        "confiance_ia": 85,
+        "raison_ia": "Il s'agit d'une page générale d'orientation universitaire (Journées Portes Ouvertes / salons étudiants) de l'Université de Limoges, destinée aux futurs étudiants (lycéens/licences), sans volet recrutement cadres ou insertion professionnelle pour jeunes diplômés.",
         "geographie_corrigee": "OUI",
         "statut_final": "Non pertinent",
         "ia_analyse": "OUI",
-        "modele_ia": "gemini-3.1-flash-lite"
+        "modele_ia": "gemini-3.8-flash"
       }
     },
     "url:https://openagenda.com/francetravail/events/presentation-dune-structure-dinsertion-par-lactivite-economique-job-dating-saint-fiacre-1899726": {
@@ -583,7 +583,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmiwgfbvv95cuxpqkduvel2se9mmujqzlnitgrlr3c3qvhoelrrujbrvlg1tuyzzzgxm0fxbgcyqxdoeho1nkrqstllwjnhrnlvmlcxows0sghlt3phoen4y1c2rmjsnkx5unf1qlozt0j5tdlimudmbedkq2trnhfjredtevjyvm9vzeswdhbwqlluszrwy0qxdvfzv2fonkq5r1e1dvhaetloetnxltzpruvhctdvctdsmgt2wkvaz1e4cgzhzk5fy2lnqq": {
       "signature": "a44b4484682bf784e3351c88bacf3ca7f858b6e482f176d25888016b9eea6ae7",
-      "date_memorisation": "2026-12-03T15:53:42.655609",
+      "date_memorisation": "2026-12-04T09:30:48.786522",
       "titre": "Le job dating a remporté un beau succès à Prahecq - lanouvellerepublique.fr",
       "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPQkduVEl2SE9mMUJQZlNITGRLR3c3QVhOelRRUjBrVlg1TUYzZzgxM0FxbGcyQXdOeHo1NkRQSTlLWjNHRnlVMlcxOWs0SGhlT3phOEN4Y1c2RmJSNkx5UnF1QlozT0J5TDliMUdMbEdKQ2trNHFJREdTeVJYVm9VZEswdHBWQlluSzRwY0QxdVFzV2FONkQ5R1E1dVhaeTloeTNXLTZpRUVhcTdvcTdSMGt2WkVaZ1E4cGZHZk5fY2lNQQ?oc=5",
       "departement": "79",
@@ -1162,7 +1162,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmixwfbvv95cuxqlthyukddserxq1q5x2jtthfabhowced2dlnkskruc1zjnmfqmtiteg9acxznx2yxtflzwndamly3m2fytkrezvztatlolwgyzc1tyktwbtgzymw4yuzpmnbveeforkixv1fcyw0zt1nyunpkzgpktlv5ltrhwvbma3zrbdfrq091qklxdnvumxvpthvfy19gx1z5bnvtderxag45mnlnudbmdurocgttqnjplxkzq1zsd1dxzl82nuj3slpmsg1v": {
       "signature": "4c9d53e934fc73b153028bc29845717c47e458ce53878869fd3f18c905a14757",
-      "date_memorisation": "2026-12-03T15:53:42.655915",
+      "date_memorisation": "2026-12-04T09:30:48.786812",
       "titre": "Pays royannais : un job dating mardi 26 mai au Club Med de la Palmyre - Sud Ouest",
       "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQLThYUkdDSERXQ1Q5X2JTTHFabHowcEd2dlNkSkRUc1ZjNmFqMTIteG9acXZNX2YxTFlZWndaMlY3M2FYTkREZVZTaTlOLWgyZC1TYktwbTgzYmw4YUZPMnBVeEFoRkIxV1FCYW0zT1NyUnpKZGpkTlV5LTRhWVBMa3ZrbDFRQ091QklXdnVuMXVPTHVfY19GX1Z5bnVTdERxaG45MnlNUDBmdUROcGttQnJpLXkzQ1Zsd1dxZl82NUJ3SlpMSG1V?oc=5",
       "departement": "17",
@@ -1192,8 +1192,8 @@
       }
     },
     "url:https://news.google.com/rss/articles/cbmi9wfbvv95cuxpzzludhf0cu1umghsdffxa2zfzerydzk4dg1qchl6qk5waupprgttegntqldjwmprmep3q2fty0s0zhf0ylyxvndczjhqm1vodfy4nvritzhtywdpvdfksg42zgvpzevnrzdjefnoquytdehfq1r4cuzjoexlttaxm2hvqm5gamnsz3f1c3fkzxzuqxe3uja1rnu3vhj4uhbwyu9qztf3r1zjtu0tt2t3rev1n045bvfxqujymxnqeghox2rqxzdxy2zytvhwdvzhekjoyvd5bux2shdfzndyb3ntuji1shhmrjl2mehpbzawvw01ef9j": {
-      "signature": "6cf7ab0112e029d44ff9dd1395498a2be3e0529ede2d125c5a543b2c7f4eef52",
-      "date_memorisation": "2026-12-03T11:16:49.447617",
+      "signature": "2bbad3d46921499c58aae7e0bc2b4872b65a690e1b0375acc4c3426178a3915d",
+      "date_memorisation": "2026-12-04T09:30:48.786736",
       "titre": "Emploi en Charente-Maritime : le job dating revient pour une 4e édition à Châtelaillon-Plage - Sud Ouest",
       "url": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxPZzludHF0cU1uMGhSdFFxa2ZFZERYdzk4dG1qcHl6Qk5WaUppRGtTeGNTQldjWmprMEp3Q2FtY0s0ZHF0YlYxVndCZjhQM1VodFY4NVRiTzhtYWdpVDFkSG42ZGVpZEVnRzdjeFNOQUYtdEhfQ1R4cUZJOExlTTAxM2hVQm5GamNSZ3F1c3FKZXZuQXE3UjA1RnU3VHJ4UHBWYU9QZTF3R1ZJTU0tT2t3REV1N045bVFXQUJYMXNQeGhOX2RQXzdxY2ZyTVhwdVZHekJOYVd5bUx2SHdFZndYb3NtUjI1SHhMRjl2MEhpbzAwVW01eF9J?oc=5",
       "departement": "16",
@@ -1225,7 +1225,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmizgfbvv95cuxnodrbc3frqjrssxhbahhlrvlyzhr1qwqzexzulurioflhd0tlvnhfytbrtmvnskftvkzycxhovvh6a2d1u0i1sfczel9cwjnfdu43d19nzthrm3f1re1wyufnevzcz3nlqm44ovkwsepstwllmwtuaehnn3vabhhvwufkdujwtvnlmjdma252mutvwjlytdvym1r4s2vczmnxa1fwu0fsbdnxrzjoak9fcgy0tnl5mk1vbgvuzghqwjlssg5xs1kxuvrju003zw": {
       "signature": "45a00b08af1089f999a07cd15a2df9b8d269c0e18da0365b0b479866fc35d010",
-      "date_memorisation": "2026-12-03T15:53:42.655820",
+      "date_memorisation": "2026-12-04T09:30:48.786885",
       "titre": "Pons : un job dating pour accompagner les salariés de la pâtisserie Colibri - Sud Ouest",
       "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNODRBc3FRQjRSSXhBaHhLRVlYZHR1QWQzeXZuLURIOFlHd0tlVnhFYTBrTmVNSkFtVkZYcXhoVVh6a2d1U0I1SFczel9CWjNFdU43d19NZThRM3F1RE1wYUFNeVZCZ3NlQm44OVkwSEpsTWlLMWtUaEhNN3VabHhvWUFkdUJwTVNlMjdMa252MUtvWjlYTDVyM1R4S2VCZmNXa1FwU0FSbDNxRzJOak9FcGY0Tnl5Mk1vbGVUZGhqWjlSSG5XS1kxUVRJU003Zw?oc=5",
       "departement": "17",
@@ -1330,7 +1330,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmizwfbvv95cuxoltn2mmfgzxvzuflltmczxzv4ymlkzthrwgw4qi1jexpccwg5mnrsr2vktu53exjxvfnybflkcwlor3rft3jdbkgwnjzvb3dlz0d0r1u4denork5suthly1jrsvzuz3bazmzdb001du5pmlexeerhue9hbk9ouxljctlzotfsntvmx0njuxvunge0zwxzymjddkw4dxhvs2zscwdarzq5mffaywjocxnszv94q3nvqlywsmjyemvkc1itqvrky3pxnjdgmwfzodg": {
       "signature": "80b16e0dcf4a7a0a8459b41a64dd8f1df3947080fca394d73bfed56deb026f12",
-      "date_memorisation": "2026-12-03T11:16:49.447376",
+      "date_memorisation": "2026-12-04T09:30:48.786298",
       "titre": "Un job dating au féminin organisé dans le quartier de Beaubreuil à Limoges - Le Populaire du Centre",
       "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxOLTN2MmFGZXVZUFllTmczXzV4YmlKZThrWGw4Qi1jeXpCcWg5MnRsR2VKTU53eXJXVFNYbFlKcWloR3RfT3JDbkgwNjZvb3dlZ0d0R1U4dENoRk5sUThlY1JrSVZUZ3BaZmZDb001dU5PMlExeERHUE9hbk9oUXljcTlzOTFSNTVmX0NjUXVuNGE0ZWxZYmJDdkw4dXhVS2ZScWdaRzQ5MFFaYWJOcXNSZV94Q3NVQlYwSmJyemVKc1ItQVRKY3pxNjdGMWFZODg?oc=5",
       "departement": "87",
@@ -1360,8 +1360,8 @@
       }
     },
     "url:https://news.google.com/rss/articles/cbmi9gfbvv95cuxqc0xclvrytfzuoc14c0deddg0ajqzwue0nmjfetk2cu1rcmizrdi5ce5raupwckhhqkjgtllqany0m2dmrxfmduhlc2tvny1sven0rklfauvrddjvbwkwadnwx253nhpyy0ixywnovdvpuxrhqwhgow5us0prvwzmvelnswxovkgyt3nqvnlszzfjbuh1ei1ncgdxz0zkb2phsfvrrkxnogvat1dxylptbnlboefzzm5qvvvhtkq2nuntzflwdeoymlpec2fmd29pnwc0uvv1wfrzywfzdi1hx0haumtjx3b1tkg3n0jhzhzkwuq3y2c": {
-      "signature": "e74796b980ca52620a3096b528521ca1dc3a3ca1c45935dc5a01504b09c517bc",
-      "date_memorisation": "2026-12-03T15:53:42.656001",
+      "signature": "bef3a91c27767c50dadbb170579f51ce776908e6c9e4def0a7e84189b3f90bb1",
+      "date_memorisation": "2026-12-04T09:30:48.788871",
       "titre": "Job dating, immersions, DuoDay : sept événements en Charente pour la semaine de l’emploi des travailleurs handicapés - Charente Libre",
       "url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxQc0xCLVRYTFZuOC14c0dEdDg0ajQzWUE0NmJFeTk2cU1rcmIzRDI5cE5raUpwckhHQkJGTllQanY0M2dMRXFMdUhlc2tvNy1sVEN0RklfaUVRdDJVbWkwaDNWX253NHpyY0IxYWNoVDVPUXRhQWhGOW5uS0pRVWZmVElNSWxOVkgyT3NqVnlSZzFJbUh1ei1NcGdXZ0Zkb2pHSFVrRkxNOGVaT1dxYlpTbnlBOEFZZm5QVVVHTkQ2NUNtZFlwdEoyMlpEc2FMd29PNWc0UVV1WFRzYWFZdi1hX0haUmtjX3B1Tkg3N0JHZHZKWUQ3Y2c?oc=5",
       "departement": "16",
@@ -1378,21 +1378,22 @@
         "erreur_enrichissement": ""
       },
       "ia": {
-        "decision_ia_1": "A_VERIFIER",
-        "confiance_ia_1": 60,
-        "raison_ia_1": "L'article mentionne la 30e édition de la SEEPH, mais les données extraites sont insuffisantes pour confirmer la tenue précise des sept événements en 2027.",
+        "modele_ia_38": "gemini-3.8-flash",
+        "decision_ia_38": "NON_PERTINENT",
+        "confiance_ia_38": 90,
+        "raison_ia_38": "L'article traite de la Semaine européenne pour l'emploi des personnes handicapées (SEEPH), DuoDay et job datings tout public sans ciblage cadre ni jeunes diplômés de l'enseignement supérieur. De plus, aucune date ni programmation pour l'édition 2027 n'est établie.",
         "decision_ia": "NON_PERTINENT",
-        "confiance_ia": 95,
-        "raison_ia": "L'événement concerne la Semaine européenne pour l'emploi des personnes handicapées (SEEPH), qui est une initiative généraliste de sensibilisation et d'inclusion à destination de tout public, sans ciblage spécifique des cadres ou des compétences de haut niveau.",
+        "confiance_ia": 90,
+        "raison_ia": "L'article traite de la Semaine européenne pour l'emploi des personnes handicapées (SEEPH), DuoDay et job datings tout public sans ciblage cadre ni jeunes diplômés de l'enseignement supérieur. De plus, aucune date ni programmation pour l'édition 2027 n'est établie.",
         "geographie_corrigee": "OUI",
         "statut_final": "Non pertinent",
         "ia_analyse": "OUI",
-        "modele_ia": "gemini-3.1-flash-lite"
+        "modele_ia": "gemini-3.8-flash"
       }
     },
     "url:https://news.google.com/rss/articles/cbmiuwfbvv95cuxpcxvjcv9svfrgmdjatg1hyjb5sjrsuujpa0rxrgdsvflfzlgznf93cgzxswu4uejzuzg3uthyrkhhal9zaxp5d2nez3nvselnrmnowxvpwtbxtwpvujl4uvhlmzf0dxdlwc1syzjsstbazmlev0d4vkprs182uzetodhvz3lmvmpsq3hmr1pdwfnachy5all0wmy3bnrctfbgmlnuvjvtcg5hcuxqofdqadflwtn1tg9nx0dj": {
       "signature": "2e9cc3b638e562adc730c96d46a064c682007574e9e030fcd4b8158936235a7e",
-      "date_memorisation": "2026-12-03T15:53:42.656071",
+      "date_memorisation": "2026-12-04T09:30:48.786956",
       "titre": "Aide à la personne: trois job-dating en Charente le 17 septembre - Charente Libre",
       "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPcXVJcV9sVFRGMDJaTG1HYjB5SjRSUUJpa0RXRGdSVFlfZlgzNF93cGZxSWU4UEJzUzg3UThyRkhhal9ZaXp5d2NEZ3NvSElnRmNOWXVpWTBXTWpvUjl4UVhlMzF0dXdLWC1SYzJSSTBaZmlEV0d4VkprS182UzEtODhVZ3lMVmpsQ3hMR1pDWFNacHY5all0WmY3bnRCTFBGMlNuVjVTcG5hcUxQOFdqaDFlWTN1TG9nX0dJ?oc=5",
       "departement": "16",
@@ -1494,7 +1495,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmimwfbvv95cuxpevptem9kwwq3bldmugx0eeffa0juakpfb09qddexqllywul1tnpzre9in2nowm9qylu2bw5cdnm0repkoezhvu90ov93sjznmmjsz29fdxyyvkdvmgvhttfecvhiejjztw9vs3rqv0k0s2rcum42a3pkvm1drju1txzyzjfkugzunmxqszu1wmvhzuvkwlbqv041zw": {
       "signature": "0e47e9b029ae7f6d0261c1808a822bdc4931fd4ad15bd9ba90323ff34aaed309",
-      "date_memorisation": "2026-12-03T15:53:42.654591",
+      "date_memorisation": "2026-12-04T09:30:48.785504",
       "titre": "Salon Formation Emploi Alsace Colmar 2027 : dates, horaires, tarifs, exposants - jds.fr",
       "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPeVptem9KWWQ3bldmUGx0eEFfa0Juakpfb09QdDExQllYWUl1TnpzRE9iN2NoWm9qYlU2bW5CdnM0REpkOEZHVU90OV93SjZNMmJSZ29FdXYyVkdVMGVhTTFEcVhiejJZTW9vS3RQV0k0S2RCUm42a3pkVm1DRjU1TXZyZjFKUGZUNmxqSzU1WmVhZUVKWlBQV041Zw?oc=5",
       "departement": "17",
@@ -1964,7 +1965,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmixwfbvv95cuxqb3hjmvb2dfdcsxf0mkdnehvmnzvzbukwaerqb1k3bfv2y2tttnnenergswffuf9mekswwxdoyletstkzq1pszfvfdmptuki0rfhinhrgrmloswzfmhdjetjwaeflaffiv19tsxbpbknxcuu4a1huzzzootfram1uz0nezmjgznzxale0ckrzujznyvp2n1rcmxdcy0dmbnm1ywhdzhdpx1pxxzfrwlrkoevjeg5olxltek1ttjf5eedwazj1exhn": {
       "signature": "1f698f628bd1922629dda8f716310cb5732548557e0a972d61d4d35c91bffe99",
-      "date_memorisation": "2026-12-03T15:53:42.656237",
+      "date_memorisation": "2026-12-04T09:30:48.787029",
       "titre": "Creuse. \"Découvrir l'industrie\" : forum, job dating et témoignages à Guéret le 1er décembre - echoduberry.fr",
       "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQb3hjMVB2dFdCSXF0MkdNeHVmNzVzbUkwaERQb1k3bFV2Y2tTTnNENERGSWFfUF9mekswWXdOYlEtSTkzQ1psZFVfdmptUkI0RFhiNHRGRmlOSWZfMHdjeTJWaEFlaFFiV19TSXBpbkNxcUU4a1huZzZoOTFRam1UZ0NEZmJGZnZXalE0ckRZUjZNYVp2N1RCMXdCY0dmbnM1YWhDZHdpX1pxXzFRWlRkOEVJeG5OLXlTek1TTjF5eEdWazJ1eXhN?oc=5",
       "departement": "23",
@@ -2223,7 +2224,7 @@
     },
     "url:https://www.3il-ingenieurs.fr/journees-portes-ouvertes": {
       "signature": "54560d54ae879b8c25e16ecde9968f5ed8f1cb2ccfbc459260ee807c61783bb6",
-      "date_memorisation": "2026-12-03T15:53:42.654841",
+      "date_memorisation": "2026-12-04T09:30:48.785683",
       "titre": "journées portes ouvertes",
       "url": "https://www.3il-ingenieurs.fr/journees-portes-ouvertes/",
       "departement": "19",
@@ -2299,7 +2300,7 @@
     },
     "url:https://www.univ-larochelle.fr/actualites/forum-des-metiers-de-leducation": {
       "signature": "45cc3216d5c5002fb79a1941e7ebdf61443328dd30e6d6dc71f91d3326c1e220",
-      "date_memorisation": "2026-12-03T15:53:42.655108",
+      "date_memorisation": "2026-12-04T09:30:48.785833",
       "titre": "forum des métiers de l’éducation",
       "url": "https://www.univ-larochelle.fr/actualites/forum-des-metiers-de-leducation/",
       "departement": "17",
@@ -2367,7 +2368,7 @@
     },
     "url:https://openagenda.com/bicentenaire-photographie-fr/events/exposition-projet-114": {
       "signature": "a5f20410172e749c909d989080057b98ed08b495f0d77bfc30cb72fa5eecf9e2",
-      "date_memorisation": "2026-12-03T15:53:42.654426",
+      "date_memorisation": "2026-12-04T09:30:48.785337",
       "titre": "Exposition Projet 114",
       "url": "https://openagenda.com/bicentenaire-photographie-fr/events/exposition-projet-114",
       "departement": "79",
@@ -2399,7 +2400,7 @@
     },
     "url:https://openagenda.com/francetravail/events/optineris": {
       "signature": "b3cd08be9d22136c400be65dc469044ef5885c12cc1509584a898e204e3a7a34",
-      "date_memorisation": "2026-12-03T15:53:42.654470",
+      "date_memorisation": "2026-12-04T09:30:48.785379",
       "titre": "OPTINERIS",
       "url": "https://openagenda.com/francetravail/events/optineris",
       "departement": "16",
@@ -2435,7 +2436,7 @@
     },
     "url:https://openagenda.com/francetravail/events/optineris-8865515": {
       "signature": "2ee5eebe05aae8415153527314dd20c755d779b08591c162829cfd0962f7284a",
-      "date_memorisation": "2026-12-03T15:53:42.654508",
+      "date_memorisation": "2026-12-04T09:30:48.785417",
       "titre": "OPTINERIS",
       "url": "https://openagenda.com/francetravail/events/optineris-8865515",
       "departement": "16",
@@ -2471,7 +2472,7 @@
     },
     "url:https://openagenda.com/francetravail/events/atelier-emploi-retraite-carsat-en-visio-2543503": {
       "signature": "b658d3bb87060dcd5ccf5714ca7327bcc76e99e4b39b2715508ca7b0df0fccd3",
-      "date_memorisation": "2026-12-03T15:53:42.654647",
+      "date_memorisation": "2026-12-04T09:30:48.785559",
       "titre": "Atelier Emploi Retraite / CARSAT en VISIO",
       "url": "https://openagenda.com/francetravail/events/atelier-emploi-retraite-carsat-en-visio-2543503",
       "departement": "86",
@@ -2946,8 +2947,8 @@
       }
     },
     "url:https://news.google.com/rss/articles/cbmiugfbvv95cuxot2fncdk1afbilw5jluzyvel5vwp2zgvxmfjaswnjvwvrbwdnwnkxq0zvsgpycvpuze1objzjem4xtg9qvg4xrxrscdzyetrorujlqjhtsdrnx0dbbefyzvlkbm1csmprmur3du05sfdjlxvuu2m3efhxb3juvudmm1uzqk1lmetxovbwowvzaenfbwhzwlhkveywzmz5wdc5n2s3z1o4r25pnu9hds1lvhvlutfsxzc3nee": {
-      "signature": "97367fa8553eb5ef076202c8abe7b112738f96c9ef6247f8989de7328032cea2",
-      "date_memorisation": "2026-12-03T11:16:49.448455",
+      "signature": "feea83e4a5b9b80a05b9bc5508951c85471c384a1eb0d8302688861d6c07eb73",
+      "date_memorisation": "2026-12-04T09:30:48.787480",
       "titre": "Le Forum Emploi Eau, Milieux, Sols & Biodéchet se tiendra le 4 juin à Ivry-sur-Seine (94) - Emploi-Environnement",
       "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOT2FncDk1aFBILW5JLUZYVEl5VWp2ZGVxMFJaSWNjVWVRbWdnWnkxQ0ZvSGpYcVpUZE1objZjem4xTG9QVG4xRXRScDZyeTRORUJlQjhTSDRnX0dBbEFyZVlKbm1CSmpRMUR3dU05SFdjLXVUU2M3eFhxb3JUVUdMM1UzQk1LMEtxOVBwOWVzaENFbWhZWlhKVEYwZmZ5WDc5N2s3Z1o4R25PNU9hdS1LVHVLUTFsXzc3NEE?oc=5",
       "departement": "19",
@@ -5062,7 +5063,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmi4afbvv95cuxnafgxwhh2bjbhtgh2y21pr3vwuhdqshbrwunfutzyowzgbu5srmtevlhwenuwejd2vndrumronezhuxj6vjy2b2dyetf4de1usfbxvuq0uudhvkptuudpq1rrx0hfn19jmzddb1u3mnd6utr3dujvv3bfzurwaei2nve4x2vkzurutfvbd2dsczbicurwn3fym2cyekhwagr5swvzbeytrvhkug5fywhunuzsdtffaunod0zmbenuxznzsur1yudqugt2dhhyoevyy0dta0q3qjhmbejsls00aa": {
       "signature": "b1d43d3a9bfb7475c52d0847eb26fd1163269b3c42d1fad159da1e4ddaf5a2ca",
-      "date_memorisation": "2026-12-03T15:53:42.655266",
+      "date_memorisation": "2026-12-04T09:30:48.785991",
       "titre": "Job dating à Felletin : 20 entreprises et 30 offres d'emploi pour plus de 100 candidats - La Montagne",
       "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxNaFgxWHh2bjBhTGh2Y21PR3VWUHdQSHBrWUNFUTZyOWZGbU5sRmtEVlhwenUwejd2VndRUmRoNEZhUXJ6VjY2b2dyeTF4dE1USFBxVUQ0UUdhVkpTUUdpQ1RrX0hfN19JMzdDb1U3Mnd6UTR3dUJvV3BfZURWaEI2NVE4X2VkZURUTFVBd2dsczBIcURwN3FYM2cyekhwaGR5SWVZbEYtRVhkUG5fYWhUNUZsdTFfaUNod0ZmbENUXzNzSUR1YUdqUGt2dHhYOEVYY0dta0Q3QjhMbEJsLS00aA?oc=5",
       "departement": "23",
@@ -5125,7 +5126,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmi8wfbvv95cuxpnzjdeu44ztvywlkyam9ychvwskp2swnfttdacxcwz1rmmu0zdep2mw12blzks2hwsvq4ck03smxllwxcwnzqbghvvg1on3uzuwg3n3vrr21cavfhdgoxvmrzne5tvehqq0g2wk9dshhkq3renhflelzddupycvzqahlvvgnuuejmdwx1qjdmm3fnr0y1cm1ztezqmdnhughlehbkmtftbdy0sghkqvfjemtvowhjoguzz2vptuxtowfkrzfwyty0z1m0tfjkvgxtltrldhzsm2retezothg3z0i3efm5rw8tzklbvli2dfpsx0u": {
       "signature": "32cce1dc5e8835284ad22a823b5cf461a06763f826909f8830139aec00946f59",
-      "date_memorisation": "2026-12-03T15:53:42.654965",
+      "date_memorisation": "2026-12-04T09:30:48.785777",
       "titre": "Faire que \"recruteurs et candidats se voient sous un autre jour\" : un job-dating autour du tennis à Limoges - Le Populaire du Centre",
       "url": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxPNzJDeU44ZTVYWlkyam9YcHVWSkp2SWNFTTdacXcwZ1RMMU0zdEp2MW12blZkS2hWSVQ4ck03SmxLLWxCWnZqbGhVVG1oN3UzUWg3N3VRR21CaVFhdGoxVmRZNE5TVEhqQ0g2Wk9DSHhkQ3RENHFlelZDdUpycVZqaHlVVGNuUEJMdWx1QjdMM3FnR0Y1cm1ZTEZQMDNHUGhleHBKMTFtbDY0SGhKQVFJemtVOWhjOGUzZ2VpTUxTOWFKRzFwYTY0Z1M0TFJKVGxTLTRldHZSM2RETEZoTHg3Z0I3eFM5RW8tZklBVlI2dFpSX0U?oc=5",
       "departement": "87",
@@ -5157,7 +5158,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmiwwfbvv95cuxowwhscgqzmlhwu1fgqmmxnhpbbddydg5kwmxlv25wu01zmw9hs2w5twjpdhr0ehrxtvdttlvrnu51cfrsrtnnvwrqvnpzzlu1ef82awxpvxzqcvvjdk9dumhkshferlvts0zlb0vxofvsmjfyr1fpx2mwc04wsfvxa1g1n2jmdthsogfryvvbqkpkzzbfoutbc0dobwxcs1ffdljgaffoegpvzu55n080mdcyofq5vnfzz2xprvzwqmzjbuk": {
       "signature": "b4ad9d6455b71c4c1d7aac7aa1b978890736a30c5b2d2cb7e63b9ee5507e0cfb",
-      "date_memorisation": "2026-12-03T15:53:42.655195",
+      "date_memorisation": "2026-12-04T09:30:48.785919",
       "titre": "\"Ce rendez-vous illustre bien la vitalité du tissu économique du Haut Val de Sèvre\" : un job dating record avec 260 offres d’emploi à La Crèche - lanouvellerepublique.fr",
       "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOWWhScGQzMlhwU1FGQmMxNHpBbDdydG5KWmxLV25wU01ZMW9HS2w5TWJPdHR0eHRXTVdtTlVRNU51cFRSRTNnVWRqVnpZZlU1eF82aWxpVXZqcVVJdk9DUmhkSHFERlVTS0Zlb0VxOFVSMjFYR1FpX2Mwc04wSFVXa1g1N2JmdThSOGFRYVVBQkpKZzBFOUtBc0dObWxCS1FfdlJGaFFOeGpvZU55N080MDcyOFQ5VnFzZ2xPRVZWQmZjbUk?oc=5",
       "departement": "79",
@@ -5195,7 +5196,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmimwjbvv95cuxoaknfnla1cxlqb0zrq2rylxdev000ahbusnnzyvzzy1pvqwhyog4xvzjiynvvzjbimu45rlhvejl4zklvmvlvanbqmhl2u1fyehham1bpznbuu1bsxzdwzc1fuwtvdvptm09hbw1db0ezy08ydmlgy1jut1jqnkjotwluuevjxzdnbhlwb1d6yjfhvc1hednkvexizzf3cvpltzvlvzuzowtmt2hcze93lw9oz1nln1rjntrbmwdib0nxyuviofa0uvuzohdwumncq2nuudhsdklgrg9oszvedew5qmllsdbqykhzr0z4owh1otrqbvffwuhmufjdnuvqau1kawnmvm1jdtj0yml0chr5mdfuwlzomnlv": {
       "signature": "a913e160abe2d5895e740350ee2e44d89982ba799d5a0a92ee4f6c651d7c85a0",
-      "date_memorisation": "2026-12-03T15:53:42.655543",
+      "date_memorisation": "2026-12-04T09:30:48.786455",
       "titre": "« Capter des locaux » : les entreprises valorisent la proximité lors de ce job dating sur l’alternance en Deux-Sèvres - Ouest-France",
       "url": "https://news.google.com/rss/articles/CBMimwJBVV95cUxOakNFNlA1cXlQb0ZrQ2RyLXdEV000aHBuSnNzYVZZY1pvQWhYOG4xVzJIYnVvZjBIMU45Rlhvejl4ZklVMVlvanBQMHl2U1FyeHhaM1BPZnBUU1BsXzdWZC1fUWtvdVptM09HbW1Db0EzY08ydmlGY1JUT1JQNkJOTWlUUEVjXzdNbHlwb1d6YjFHVC1HeDNKVExIZzF3cVplTzVlVzUzOWtMT2hCZE93LW9OZ1NLN1RjNTRBMWdib0NxYUVIOFA0UVUzOHdwUmNCQ2NUUDhsdklGRG9OSzVEdEw5QmllSDBQYkhzR0Z4OWh1OTRQbVFFWUhMUFJDNUVQaU1KaWNMVm1jdTJ0Yml0cHR5MDFUWlZOMnlv?oc=5",
       "departement": "79",
@@ -5226,7 +5227,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmikafbvv95cuxnowjosklynlbrv0xtytztmdlkr09cztk3ctnhty1jrvvswlv6u05xb2hrv1phmkdqzljzdglvr2zxvljwtjlhzdfpr21lylg2nmktn1jmoehilugzy2julwuttxvgcufleuxzvjrjsu4yrkkwoxvwwnvkclpxszhtuthpzu9fbmlmewvxd1rnujq": {
       "signature": "d3a1d6412d2c9c58d591b9cf4ceda10f6db9ef83c71c52c6f8c3dcc3cfccfd71",
-      "date_memorisation": "2026-12-03T15:53:42.655677",
+      "date_memorisation": "2026-12-04T09:30:48.786591",
       "titre": "[Changement de lieu] Chantiers jeunes : un job dating pour les 16-17 ans - Isle d’Abeau - Isle d’Abeau",
       "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNOWJoSklYNlBrV0xtYTZtMDlKR09CZTk3cTNhTy1jRVVsWlV6U05Xb2hRV1pHMkdQZlJZdGlvR2ZXVlJWTjlhZDFPR21LYlg2NmktN1JmOEhiLUgzY2JuLWUtTXVGcUFLeUxZVjRJSU4yRkkwOXVWWnVKclpxSzhTUThpZU9fbmlmeWVXd1RNUjQ?oc=5",
       "departement": "87",
@@ -5258,7 +5259,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmiuafbvv95cuxqa2vlaehntnkynxjktnpquvjxn1u2wlfgsjzls08zzxlvemvrdupcd1bnwkvonwftswxjbe1dsna5dlzuaexgyxpfmmpsdfbsqk9jwmjyaw5mvulsmhr3b3r4u0sttkxwblnkohdfemjkcgfwewitef9zvl9nbmjjx1zbdlpqsg5pohzsd0m4sny5zelpndh5z2m0wflhrklalvlqbe5jr29ccs1qt1hnvhgtn3utvgpp": {
       "signature": "327cbe683bc370906131bca2d98f4fcf2fd341acc754b3034e855c5eeb5738ba",
-      "date_memorisation": "2026-12-03T15:53:42.655744",
+      "date_memorisation": "2026-12-04T09:30:48.786658",
       "titre": "Job dating pour le futur Ikea de Limoges mercredi 18 mars - Le Populaire du Centre",
       "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQa2VLaEhnTnkyNXJkTnpqUVJXN1U2WlFGSjZLS08zZXlVemVrdUpCd1BnWkVoNWFTSWxJbE1DSnA5dlZUaExGYXpfMmpsdFBSQk9jWmJyaW5MVUlSMHR3b3R4U0stTkxWblNKOHdFemJkcGFWeWIteF9ZVl9nbmJJX1ZBdlpqSG5POHZsd0M4SnY5ZElPNDh5Z2M0WFlHRklaLVlqbE5jR29CcS1qT1hNVHgtN3UtVGpp?oc=5",
       "departement": "87",
@@ -5290,7 +5291,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmi3afbvv95cuxqmzfmewy4nlzjr0r5mvlpsk44eu5mymnnzfpza2numzfymndiymvntknsvkxhv3bgehlbm191yjlgshjruzvcaw11ym5zdxhnukzjmkjebudwuwhvb2qzrwznbwlrtdd6bc1jrkfyqmvscv9wcg5emg82ywnnzjzhy1k2dk5lnzi1a25relzvalywuuvkmkhxctrvuelfb2s1uzzjt09ln1zuz2o4vdr2cgn6wg5ly2npzepecjbzzhmynjduzdfwwmw3annrmhdoq2lmcnf3m0vfvwnv": {
       "signature": "984288dd19853a8805f21f8118d5e387dd9544dd78fa27b2d680c98661f073bd",
-      "date_memorisation": "2026-12-03T15:53:42.656313",
+      "date_memorisation": "2026-12-04T09:30:48.787226",
       "titre": "Une trentaine d'emplois à pourvoir dans le sud creusois via un job dating à Aubusson - La Montagne",
       "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxQMzFmeWY4NlZJR0R5MVlPSk44eU5mYmNNZFpza2NUMzFyMndiYmVnTkNsVkxhV3BGeHlBM191YjlGSHJRUzVCaW11Ym5ZdXhNUkZJMkJEbUdwUWhvb2QzRWZnbWlrTDd6bC1jRkFYQmVScV9wcG5EMG82YWNNZjZHY1k2dk5LNzI1a25relZvalYwUUVKMkhXcTRVUElfb2s1UzZjT09LN1ZUZ2o4VDR2cGN6WG5lY2NpZEpEcjBzZHMyNjdUZDFWWmw3anNRMHdOQ2lMcnF3M0VFVWNV?oc=5",
       "departement": "23",
@@ -5352,7 +5353,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmizgfbvv95cuxnve9rtjlbdwnnx0dmvxdzams3uxfjcdfwmevzmfaxbg1dm2vtvgztlxjkyznhrlg1wgt5vhnfwxjlx2fymjjnqjrqvexiqxljzxpkr1hvtkhwttljtfj3q0p4alc5cffpbmjczlpymud1tddqlutyy19aajj5qvdquk9rcxezrk1nems0smpftlrvcevqa21oaxb4owtzd0duckg3b3uyakdzdznmb3l6be9fdlrkmvznymn0zlvpsgq2djj4wm5gbfdovvvuzw": {
       "signature": "49fd7711540417e596dff4bf909236d853091824ce14af1018ba27cb7445ff37",
-      "date_memorisation": "2026-12-03T11:16:49.448540",
+      "date_memorisation": "2026-12-04T09:30:48.787761",
       "titre": "Salon de l'enseignement supérieur de l'Étudiant - Ville de Niort",
       "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNVE9RTjlBdWNNX0dmVXdzams3UXFJcDFWMEVZMFAxbG1DM2VTVGZtLXJkYzNHRlg1WGt5VHNFWXJLX2FyMjJnQjRQVExiQXlJZXpKR1hVTkhWTTljTFJ3Q0p4alc5cFFPbmJCZlpYMUd1TDdqLUtYY19aajJ5QVdqUk9RcXEzRk1nems0SmpfTlRVcEVQa21oaXB4OWtzd0duckg3b3UyakdzdzNmb3l6bE9fdlRKMVZNYmN0ZlVPSGQ2djJ4Wm5GbFdoVVVuZw?oc=5",
       "departement": "79",
@@ -5447,7 +5448,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmimafbvv95cuxpdec2yzzvverlunnxzvjgdvrja0r3suljduhdlw05c2lqyzftzkdknvnjdfdxdfzldxdjylvwewdwrnnyb1lxsmplohjbrlzxmevza0lpqwvzq2xlczvcr1ltr09xu2rrstflyxzva0fzrhflwgx2oxjrnljen25balrkowfczwtpz195btfksxpttm5nwgjdyw": {
       "signature": "27e3c5997356cc2febdbb96f0c2f18edcf82fc33f08f8b67fc9e4ee65e28a8e7",
-      "date_memorisation": "2026-12-03T15:53:42.657542",
+      "date_memorisation": "2026-12-04T09:30:48.788346",
       "titre": "Portes ouvertes & job dating – 23 & 24 avril - lanouvellerepublique.fr",
       "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPdEc2YzZvVERLUnNXZVJGdVRja0R3SUljdUhDLW05c2lQYzFtZkdKNVNJdFdXdFZLdXdJYlVWeWdwRnNyb1lXSmpLOHJBRlZxMEVZa0lPQWVZQ2xLczVCR1ltR09xU2RrSTFlYXZVa0FZRHFLWGx2OXJrNlJEN25BalRkOWFCZWtpZ195bTFKSXpTTm5NWGJDYw?oc=5",
       "departement": "79",
@@ -5479,7 +5480,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmiugfbvv95cuxommdelw5qujzqnut1tmt1wekymmdldfy4tgplq2jqwfrruxhfmhpaykizexu2ofncdkntblnuovpywkfsslfmm0fea19wse1gnwvus0lltgpau0vxcus2z1nmvgtodthlwxe1dznpq0hyz0hgrthwzetuzlvwdgnhoudtsml5akz0qmxpwfdqmllzujh6qtzyv2v2wgntoxzsqmozvmmwlxq3tktoq081bg5qnfnmveiywfe": {
       "signature": "94ec34c4e1f5ffc0f9e15601f54bb6660f0376ac3e7bc96b009f404d75c5dabf",
-      "date_memorisation": "2026-12-03T11:16:49.449103",
+      "date_memorisation": "2026-12-04T09:30:48.788416",
       "titre": "Thiviers : une soirée de job dating pour favoriser l’emploi local - Sud Ouest",
       "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOMmdELW5QUjZqNUt1Tmt1WEkyMmdldFY4TGpLQ2JqWFRrUXhfMHpaYkIzeXU2OFNCdkNTblNUOVpYWkFSSlFmM0FEa19WSE1GNWVuS0lLTGpaU0VxcUs2Z1NMVGtodThlWXE1dzNPQ0hyZ0hGRThWZEtuZlVWdGNHOUdTSml5akZ0QmxPWFdqMllzUjh6QTZyV2V2WGNtOXZSQmozVmMwLXQ3TktOQ081bG5QNFNMVEIyWFE?oc=5",
       "departement": "17",
@@ -5510,7 +5511,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmiywfbvv95cuxqu1zcsmppn2viderqegcxq1p3rfc1vk83luvuzuhbvelhvefzru5nndbotw5quzdybwhmbwmxqy1wnnvwbdlcsxnqbvmytwfrngditmzscvy5zgl6rglvsdhpbwtpqnbhmxv0nknzmnbpys13d2zbbwjsaepft0xfwm84aurhdnzxy1bluvg4ck94wghjana5bdjtchrnvu1tsv9yzum4bgpjr3pznwfmcmjaltq4mgvly3v6zwpbdwzvzmvpztvnzldftq": {
       "signature": "98fb0439d7fb0339be83d9b219ae2c3262ad024f4568c3c6f9d2e3010ccc5403",
-      "date_memorisation": "2026-12-03T11:16:49.449327",
+      "date_memorisation": "2026-12-04T09:30:48.788573",
       "titre": "Mérignac : la base aérienne 106 organise un job dating pour le service national - Sud Ouest",
       "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQU1ZCSmpPN2VidERQeGcxQ1p3RFc1Vk83LUVUZUhBVElHVEFzRU5nNDBoTW5qUzdYbWhMbWMxQy1wNnVwbDlCSXNQbVMyTWFRNGdITmZscVY5ZGl6RGlVSDhpbWtpQnBhMXV0NkNzMnBpYS13d2ZBbWJSaEpfT0xFWm84aURhdnZXY1BLUVg4ck94WGhJanA5bDJtcHRNVU1tSV9yZUM4bGpJR3pzNWFMcmJaLTQ4MGVlY3V6ZWpBdWZVZmVPZTVNZldFTQ?oc=5",
       "departement": "17",
@@ -5642,7 +5643,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmi4gjbvv95cuxnuniywfc0cghczdzsqu5kdnz2unhbalrwuej3qnnpas1uvnnlvmr3qmcywhrcuetmq2xbekzmujvdzmdiwg9wohflt1vuwgnnzgrhnlv1d09mmlppywi4x0twu0zjr0itxzrta3j4ue1idefju05grjzwrzhzzfpfz2p4rvhpshe2ng5jrk50wnbjwdfdalbbx3lgtxbnzfvrvnv1szhyswxbwwnpqvhpowftrzg5tehrmtzonjnncwlvwwpfefjhdtfyvgpzd0s5vndhtkzusvduv2haweqxsna2mnjjv0lva2n0d3mwmxpgqu5hdgd3rnh2wjz0ttljqmzxn3v4r1hratrfatnvszjxtlztak05ogfguwtvneq1d1jmotlqsnk0mlfroevvvedwy2ltvtq1vniwmdbrzxbny3hiujdsme5ouu8tu0pwmxdirjrlm0zymgfzqtfyvke": {
       "signature": "cb5c880cfe751247f27c310bc248ca4a03d8a1461972a8f779799126ad0be63f",
-      "date_memorisation": "2026-12-03T15:53:42.656408",
+      "date_memorisation": "2026-12-04T09:30:48.787324",
       "titre": "Argenton-sur-Creuse : \"Le sport permet de révéler des qualités humaines et professionnelles essentielles\", un job dating réuni trente demandeuses d’emploi sur le tatami - lanouvellerepublique.fr",
       "url": "https://news.google.com/rss/articles/CBMi4gJBVV95cUxNUnIyWFc0cGhCZDZsQU5kdnZ2UnhBalRwUEJ3QnNpaS1UVnNlVmR3QmcyWHRCUEtMQ2xBekZMUjVDZmdiWG9WOHFlT1VuWGNNZGRhNlV1d09mMlpPYWI4X0tWU0ZJR0ItXzRta3J4UE1IdEFjU05GRjZwRzhZZFpfZ2p4RVhpSHE2NG5JRk50WnBjWDFDalBBX3lGTXBnZFVrVnV1SzhYSWxBWWNPQVhpOWFTRzg5TEhRMTZONjNNcWlvWWpfeFJhdTFyVGpzd0s5VndhTkZuSVdUV2haWEQxSnA2MnJJV0lva2N0d3MwMXpGQU5hdGd3Rnh2WjZ0TTlJQmZxN3V4R1hRaTRFaTNvSzJXTlZTak05OGFGUWtVNEQ1d1JMOTlqSnk0MlFrOEVVVEdWY2lTVTQ1VnIwMDBrZXBNY3hIUjdsME5OUU8tU0pWMXdiRjRLM0ZYMGFZQTFyVkE?oc=5",
       "departement": "23",
@@ -5672,8 +5673,8 @@
       }
     },
     "url:https://news.google.com/rss/articles/cbmi8wfbvv95cuxnr2nqseluumrgngpxaehinws3lw96oe9oq21vzhhvawxqx0hcblnfbk9xa3jeddvpcutxm3jnmgd6cghanndnm01vvtjwruxou19wnkzysllrcgzmbvdrugjvnhu5neoynk1zs3bhq3rirs1dm3nymxlrulc3vm5tovbbqm13akd6rnvnqkrtu0zymmpyceljsnltu2kyahjetlj5cffzltq5eky2vxpwy0wyqw1zd2ljn21ud1f0ltvra0dvthdnvu5usm1yslrvbwh0ow5fzf9oekpeb0lqltnzngfwnnvfberdsuqtmgrsvu0": {
-      "signature": "e29c1d1b8e105d96b9b5d95a78ca466c71fb918fbd2f4cae79f7ba29a09f4677",
-      "date_memorisation": "2026-12-03T11:16:49.448058",
+      "signature": "0defa4c7eff0604bb2f3effc59c2b1b2b7f4703937cdf3294f190aca45685bdb",
+      "date_memorisation": "2026-12-04T09:30:48.787143",
       "titre": "Job dating à Gouzon : une opportunité pour décrocher un emploi permanent, saisonnier ou en apprentissage - La Montagne",
       "url": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxNR2NQSElUUmRGNGpxaEhiNWs3LW96OE9oQ21VZHhvaWxqX0hCblNFbk9xa3JEdDVPcUtXM3JNMGd6cGhaNndNM01VVTJwRUxoU19WNkZySllrcGZmbVdRUGJVNHU5NEoyNk1zS3BhQ3RiRS1DM3NYMXlrUlc3Vm5TOVBBQm13akd6RnVnQkRTU0ZyMmpycElJSnlTU2kyaHJETlJ5cFFZLTQ5ekY2VXpWY0wyQW1zd2lJN21Ud1F0LTVra0dVTHdNVU5USm1ySlRvbWh0OW5FZF9OekpEb0lqLTNzNGFWNnVfbERDSUQtMGRsVU0?oc=5",
       "departement": "23",
@@ -5704,7 +5705,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmi5afbvv95cuxqvgz4cdvzampjsfjoni1mahgtrvgwvznxnjm5eetqvjz5zedqu2w3x190dhvpwtlhuep4v01kdhutslhwcxdpvunmc3qzcznxt3p3cdfhoexxlxuwsdjqm05wx1r1zg5bmentekr2y0r4rnptz1dzm2myvnzfmvbxy2x0ef9lm24zudfqytv2mgxqweztaey1v2tinvhyswfnq1dnsuvrtgnzowv6agrtwm1vuentrs02dmfxmuc1ctz2qxzmbm1wc2pzcddtmggwwnhhr1jvchvgugrtm0tcmtlhb0i": {
       "signature": "4409483eb4ceca78bf76f20fa6bf1b7d9f74ba7319662a6dbcf2db265f47e88f",
-      "date_memorisation": "2026-12-03T15:53:42.656486",
+      "date_memorisation": "2026-12-04T09:30:48.787403",
       "titre": "En Creuse, établir un premier lien avec les candidats, c'était tout l'intérêt de ce job dating - La Montagne",
       "url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxQVGZ4cDVZampjSFJONi1MaHgtRVgwVzNxNjM5eEtQVjZ5ZEdQU2w3X190dHVPWTlHUEp4V01kdHUtSlhwcXdpVUNMc3QzczNXT3p3cDFHOExXLXUwSDJqM05WX1R1ZG5BMENtekR2Y0R4RnpTZ1dzM2MyVnZfMVBxY2x0eF9LM24zUDFQYTV2MGxQWEZtaEY1V2tiNVhYSWFNQ1dnSUVrTGNZOWV6aGRtWm1VUENtRS02dmFXMUc1cTZ2QXZMbm1Wc2pZcDdTMGgwWnhhR1JVcHVGUGRTM0tCMTlhb0I?oc=5",
       "departement": "23",
@@ -5736,7 +5737,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmiiwjbvv95cuxqvm9lrk1mvhpyatmtmjjwwtzmnjjsv08xovozeg1wbdztejnndfptvze5u3pxy3f0bexwnnhhwl9hdgvlqugyrw5utxhey2zqa1r6y1exr2fllwdgwxhrdkruamlsmgkzlw5inwdgugixm2fjalzregnaahowd3byslbha1diafbxewdmb2i0mwxzx2v0wjlfsmpaqtloluzevwrkemgtevg5vv9fmy1xyznnzjc5mxh5c2hxuvj2qvjtvhfobfzju3mxa1fkqjzpxzfwcdk4t2zflw1yoehzzwpptfvrqk5tdkxzcwvpu2zfvu0ydla2q05suet5aurvzxflqjewm1v3rxm": {
       "signature": "2b3c59a940e0b3b0225fcef59e6812f325a0eeddec33450a3103d80893aa0735",
-      "date_memorisation": "2026-12-03T15:53:42.657052",
+      "date_memorisation": "2026-12-04T09:30:48.787909",
       "titre": "Quels sont les secteurs professionnels, représentés au Forum de l'emploi, qui recrutent dans le bassin de Brive - La Montagne",
       "url": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxQVm9LRk1mVHpyaTMtMjJwWTZmNjJSV08xOVozeG1WbDZtejNndFpTVzE5U3pXY3F0bExWNnhhWl9hdGVlQUgyRW5UTXhEY2ZQa1R6Y1ExR2FlLWdGWXhrdkRuamlsMGkzLW5iNWdGUGIxM2FjalZReGNaaHowd3BYSlBha1dIaFBxeWdMb2I0MWxZX2V0WjlFSmpaQTlOLUZEVWRkemgteVg5VV9FMy1XYzNnZjc5MXh5c2hXUVJ2QVJtVHFobFZjU3Mxa1FKQjZpXzFWcDk4T2ZfLW1yOEhZZWppTFVrQk5TdkxzcWVpU2ZfVU0ydlA2Q05sUEt5aURVZXFlQjEwM1V3RXM?oc=5",
       "departement": "19",
@@ -5768,7 +5769,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmimajbvv95cuxot19xr29regx3y1dndjfjnwlcrhn4cfrjswrkrlfvtfb5cuy2z1uzymv1eldvsfrpm3hubdh5s3lvm1fin1jmwlvhn1nxuudwafe0rud5rdnuck9hqknld2niou9wzs04t292d3h2exl0mwhkmezzaexwuhlldhzgnwrfoxr1dvp0ohlnbwrfbf9hz3dfvjvxelgxudbuttrvr0r1dflmcfnic0lzove1odf3sedqau9qs0pabwlgrdjxd0z1utr0bhdbvu9xy1hjoxpvwffvd0toz3vfm1r1dkzsuey1tfbvxzvsavrxskdtx2r0ml9wb2fxv0zumkloujm2aw82dg9ouwg5cuh6z29fnxhjwhzz": {
       "signature": "54c303ad4c0eb820a1a897d4e822dcd717a142e7955acff853a6b9b9a7ba18f6",
-      "date_memorisation": "2026-12-03T15:53:42.657217",
+      "date_memorisation": "2026-12-04T09:30:48.788112",
       "titre": "\"Deux fois plus motivées\" : au Forum Emploi Handicap de Vouneuil-sous-Biard, de nombreux candidats sont présents - lanouvellerepublique.fr",
       "url": "https://news.google.com/rss/articles/CBMimAJBVV95cUxOT19xR29ReGx3Y1dNdjFjNWlCRHN4cFRjSWRKRlFVTFB5cUY2Z1UzYmV1eldVSFRPM3hubDh5S3lvM1FIN1JMWlVhN1NxUUdWaFE0RUd5RDNUck9hQkNLd2NIOU9wZS04T292d3h2eXl0MWhKMEZzaExwUHlLdHZGNWRfOXR1dVp0OHlNbWRfbF9hZ3dFVjVXelgxUDBuTTRvR0R1dFlmcFNic0lzOVE1ODF3SEdQaU9qS0pabWlGRDJXd0Z1UTR0bHdBVU9xY1hjOXpVWFFvd0tOZ3VfM1R1dkZsUEY1TFBvXzVsaVRxSkdTX2R0Ml9wb2FXV0ZuMklOUjM2aW82dG9OUWg5cUh6Z29FNXhjWHZZ?oc=5",
       "departement": "86",
@@ -5799,7 +5800,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmiqgjbvv95cuxqb3ozadzuofdhzf9hy2xrv2p1bdbonthun19lltr3tnpmwdhhmxh2duzcyml0vzf3cxddcgfbwdvks2xwq3nmtu4yvwm1ouniwnd6rudqtk9wlwvfau1nt1hwzgp5v05gck1ftf92wdrmykhkq2rssjblmtjubtdxy3zgodffmhbgrg93rkqxmetzywtnzllpc1hrqlzhwxrtzezgeg1qx01bu3kzafbsnet2a2jezgfxskx6vkjpz3dtsfetcghlv0k2uli3vmtmy3decnfuoenxd3lqvxfas2myd0pkrnjjrtritdblqu1js1vkqvuxb2dvug9tvzjoaevssuy2lu1usmz2b05kmljawdbftddlclnfy1rotxhjbk1cwg44ewzn": {
       "signature": "5407f30628ceba3cfbcab49b8e582920af4cc75d632015be96a2c0bb4277b4a7",
-      "date_memorisation": "2026-12-03T15:53:42.657477",
+      "date_memorisation": "2026-12-04T09:30:48.788282",
       "titre": "\"Certaines entreprises ont du mal à trouver\" : même avec la crise, le job dating du Bocage bressuirais offre des opportunités - lanouvellerepublique.fr",
       "url": "https://news.google.com/rss/articles/CBMiqgJBVV95cUxQb3ozaDZuOFdHZF9hY2xRV2p1bDBONThUN19lLTR3TnpMWDhHMXh2dUZCYml0VzF3cXdDcGFBWDVKS2xWQ3NMTU4yVWM1OUNiWnd6RUdQTk9WLWVfaU1NT1hWZGp5V05Gck1FTF92WDRMYkhKQ2RsSjBlMTJubTdxY3ZGODFfMHBGRG93RkQxMEtZYWtnZllpc1hRQlZHWXRTZEZGeG1qX01BU3kzaFBsNEt2a2JEZGFXSkx6VkJPZ3dTSFEtcGhLV0k2UlI3VmtmY3dEcnFUOENxd3lQVXFaS2Myd0pKRnJjRTRiTDBlQU1JS1VKQVUxb2dVUG9TVzJOaEVsSUY2LU1uSmZ2b05kMlJaWDBFTDdLclNfY1RoTXhJbk1CWG44eWZn?oc=5",
       "departement": "79",
@@ -5860,8 +5861,8 @@
       }
     },
     "url:https://news.google.com/rss/articles/cbmirwjbvv95cuxpalu1r2dinllzlurjqwjuv0xiz0jmcxfmtmttagq4oed3mxzic2lvdtr5mlvkvuetn0tydwvrdeytudzmalkteja3t3pinfzhdln1muxzmuprqlpjznz2txjin3nzaf81aunscejyq0s0nzzpz0hya244ujdqeljkmujjcgk3nvjiqvk1x21vb3vrddrpznndbth6qkfhn1a2n2vvowi0vy1uwjdiugj0skpxd2vlylfyt3c5ula5t0t5wujon2e5adzwawjyr1r2nufzvgl5ded0lxdzuwxeadhrmfpfcnhindnztwmttnhlt3rtakphzgsyawp3dlzxrvpqaxk0wwtnng0yq1e5z0j3uwxydg1ztnu1a1o2vgh4qje2nmpry05nyjbndfu": {
-      "signature": "6e1c68f75d32807ee8aa4718d5de4586b4ca1f9903480e0aee93c2c1fa394b56",
-      "date_memorisation": "2026-12-03T11:16:49.449258",
+      "signature": "d1c013a9bb0f38363865c0770d081197804b16900528a23799552be1788ea5bd",
+      "date_memorisation": "2026-12-04T09:30:48.788503",
       "titre": "Papeteries de Condat : un job dating « pour accompagner individuellement les anciens salariés dans leur parcours de retour à l’emploi » - Sud Ouest",
       "url": "https://news.google.com/rss/articles/CBMirwJBVV95cUxPalU1R2dINllzLURjQWJuV0xIZ0JMcXFMTmttaGQ4OEd3MXZic2lVdTR5MlVKVUEtN0tYdWVRdEYtUDZMalktejA3T3pINFZhdlN1MUxZMUpRQlpjZnZ2TXJIN3NzaF81aUNscEJYQ0s0NzZPZ0hya244UjdqelJkMUJjcGk3NVJiQVk1X21vb3VRdDRPZnNDbTh6QkFHN1A2N2VVOWI0Vy1uWjdiUGJ0SkpXd2VLYlFyT3c5UlA5T0t5WUJON2E5aDZWaWJYR1R2NUFZVGl5dEd0LXdzUWxEaDhrMFpfcnhiNDNZTWMtTnhLT3RtakpHZGsyaWp3dlZxRVpqaXk0WWtNNG0yQ1E5Z0J3UWxydG1zTnU1a1o2VGh4QjE2NmprY05NYjBNdFU?oc=5",
       "departement": "17",
@@ -6309,7 +6310,7 @@
     },
     "url:https://www.ensil-ensci.unilim.fr/events/category/salons-et-forums": {
       "signature": "4a441ed056e47b3c79a97536c090af3a84aeee8dabfc209207da68fe958bd894",
-      "date_memorisation": "2026-12-03T15:53:42.654156",
+      "date_memorisation": "2026-12-04T09:30:48.785013",
       "titre": "Salons et forums Archives - ENSIL-ENSCI",
       "url": "https://www.ensil-ensci.unilim.fr/events/category/salons-et-forums/",
       "departement": "87",
@@ -6492,7 +6493,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmi8gfbvv95cuxpcmiyb2ntulc1zwvndxn1rxjvbffuduzqaxfhs2mznjbueedlredoejnxvl8wqw5ouufwellmtlq5zl9sdmmzlvv1u1v0qtz6ttnbtvncejl6zgttv0vyt0etalp4euvjvvporjvnrknknxn4clpvbjnvzzz0affpmuj5b2lsvtjou3ixawjqtxe0ru42utbztgn4eu1kzkjtnddkswz6qxldvmxwexryvw5jww16yjhzue84z1bicu9xmvz4nkmtstgzalrvbnzgtfbaeu4ydtrcuy14owztmmg3ahdvml94s1exd05rbmlvqq": {
       "signature": "0a650f75f64b3dc4b8b178eb22e105a3b604f737ed90ac16c7cbf51a9000359a",
-      "date_memorisation": "2026-12-03T11:16:49.444344",
+      "date_memorisation": "2026-12-04T09:30:48.786156",
       "titre": "Forum de l'emploi à Uzerche : échanges entre recruteurs et candidats pour dynamiser l'économie locale - La Montagne",
       "url": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxPcmIyb2NTUlc1ZWVndXN1RXJVbFFudUZQaXFhS2MzNjBueEdlREdoejNxVl8wQW5OUUFWellmTlQ5Zl9sdmMzLVV1U1V0QTZ6TTNBTVNCejl6ZGtTV0VyT0Etalp4eUVjVVpoRjVNRkNkNXN4clpvbjNvZzZ0aFFPMUJ5b2lsVTJOU3IxaWJqTXE0RU42UTBZTGN4eU1kZkJTNDdKSWZ6QXlDVmxweXRyVW5JWW16YjhZUE84Z1BicU9xMVZ4NkMtSTgzalRvbnZGTFBaeU4ydTRCUy14OWZTMmg3aHdvMl94S1Exd05rbmlVQQ?oc=5",
       "departement": "23",
@@ -6524,7 +6525,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmi2afbvv95cuxorjjtzgy3wwdiqmd6ctdhefc1x1f0z2loquu0wnhhotrbef8xaud5tnnzx2zhmuowq3v6bkftsnj4z2fkwxdmehppz0nirg1qum5mbfv6sktrv2prodn4vva1zvbcn045vdnkbjjlvnhkqnnvwfdnthjpwehum01mznz5rwxyqwzuwgrzwxpiqxnhswhuvgzushjyvfvlx1hpv1vpyzexzgw3q1zaedm5ogxicdfkqwk4mhpsy2fvyxlwdnz1q3bovmrarw1fbehmquvlltuxt2s": {
       "signature": "bf7c931573299069ffa674c99d6779956aa1a3a6b54f8620579ee6d89eb362c3",
-      "date_memorisation": "2026-12-03T15:53:42.655386",
+      "date_memorisation": "2026-12-04T09:30:48.786218",
       "titre": "Vienne - Sainte-Colombe. La 5e édition du Forum orientation et alternance aura lieu le 3 mars - Le Dauphiné Libéré",
       "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxORjJTZGY3WWdiQmd6cTdHeFc1X1F0Z2lOQUU0WnhhOTRBeF8xaUd5TnNzX2ZhMUowQ3V6bkFTSnJ4Z2FKWXdMeHppZ0NIRG1QUm5MbFV6SktRV2prODN4VVA1ZVBCN045VDNkbjJLVnhkQnNVWFdnTHJPWEhuM01MZnZ5RWxyQWZuWGRzWXpiQXNHSWhUVGZuSHJyVFVlX1hPV1VpYzExZGw3Q1ZaeDM5OGxIcDFkQWk4MHpSY2FVYXlWdnZ1Q3BOVmRaRW1fbEhmQUVLLTUxT2s?oc=5",
       "departement": "86",
@@ -6556,7 +6557,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmi7wfbvv95cuxnnfntqxdvu1hhql9uz3d6tmuyn0ryclnfvm9oa2v4v3pnt01xuk9lowxfdi1tchhzsfrjznllwwlsyy00svnczflmynnwee5xauthz2rsckp6qxrqd2ktuwrtthjqrjy3ujmxrvjlz3j0wkn6qlb6r1vhnl9umgjyq3htbxntwjhmeepsewxlsjrnqwzwv2cyx2tbeufisjhxrwvyu2trtkrsnxc0t2tuz2uwtddsdvbmquvxa2owrc14mnj1yu5zwxdfykm4btrkt3f4otfvu0jctux6qu9hs2vrtk4ynknkaflurgo1qq": {
       "signature": "2f7de83f19152392757121949ae0cb164b73879ea73ee4d38a88f6f04e54f2fd",
-      "date_memorisation": "2026-12-03T15:53:42.655468",
+      "date_memorisation": "2026-12-04T09:30:48.786384",
       "titre": "\"C'est ce qui m'a fait venir\" : une boîte de nuit accueille un job dating pour des jeunes de Poitiers - ici.fr",
       "url": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxNNFNTQXdVU1hhQl9uZ3d6TmUyN0RYclNFVm9oa2V4V3pNT01XUk9lOWxfdi1tcHhzSFRjZnlLWWlsYy00SVNCZFlmYnNweE5XaUtHZ2RSckp6QXRQd2ktUWRtTHJQRjY3UjMxRVJlZ3J0WkN6QlB6R1VHNl9uMGJyQ3htbXNTWjhMeEpSeWxLSjRNQWZwV2cyX2tBeUFiSjhXRWVYU2tRTkRSNXc0T2tuZ2UwTDdSdVBmQUVXa2owRC14MnJ1YU5ZWXdfYkM4bTRKT3F4OTFvU0JCTUx6QU9hS2VrTk4yNkNkaFlURGo1QQ?oc=5",
       "departement": "86",
@@ -6626,7 +6627,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmiuafbvv95cuxnd2lxb19uulhksjbtvxpnzkn0tudizndcawjnmktqyzr0zeixedlxcjvceejeugdkzngtq1d2oxnitkrdnxq3ov8tatdmrfnsrgtlwg5sbzzkqzk3uf9nsvf4vui2ehhpwum4cnfhzjhmymzwrlzavk1znetaemrvctdzufk3akxhc3zxrdg3lu9kv3o1ndkwntbfu0dyvjfvd3n4znlkqs1xukrtsm9on3u2rws5wxbj": {
       "signature": "e95344b91aa1e0534504854d1211ecd5a6c46ba1ee381893afd1871dc84f8230",
-      "date_memorisation": "2026-12-03T15:53:42.656704",
+      "date_memorisation": "2026-12-04T09:30:48.787612",
       "titre": "Journée portes ouvertes de la Vie la Santé : éducation thérapeutique et santé respiratoire - Site du CHU de Poitiers",
       "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNd2lXb19uUlhkSjBtVXpNZkN0TUdiZndCaWJNMktQYzR0ZEIxeDlxcjVCeEJEUGdKZngtQ1d2OXNiTkRDNXQ3OV8taTdMRFNSRGtlWG5sbzZkQzk3UF9nSVF4VUI2eHhPWUM4cnFhZjhmYmZwRlZaVk1zNEtaemRvcTdzUFk3akxHc3ZXRDg3LU9kV3o1NDkwNTBfU0dyVjFvd3N4ZnlkQS1XUkRtSm9ON3U2RWs5WXBJ?oc=5",
       "departement": "86",
@@ -6689,7 +6690,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmi8afbvv95cuxpzzvaauzkcujozus4cfhivmniofzudnhcx0zetgizevh1d3buwmlvctnrcgfqug1fs0jkofozx2nvterfn1voqkoyamxbsmkysei0tuvjzjm2yjm1ewpsrmnrwwrfdxfmes1yqzfjzhhume4xtkw4vgprnhjvmtd1dms5c0vmd1viyzduvmvecxrinmrkrgz4ywtvu2fztzvumktlx1bycdvfnfnmuli4oxpnzha1owx3nxvtme42vw1pvjezsxatew5icwnoexl4rkfqlvh3smxwew5cvenyx0lxbmtdvg9nzukxt1pxtl8": {
       "signature": "41897069943836ae74c9667af8bd2bd9d57737429db8221c7477612ec9edc3cf",
-      "date_memorisation": "2026-12-03T15:53:42.656783",
+      "date_memorisation": "2026-12-04T09:30:48.787690",
       "titre": "Les professionnels de santé de Gâtine \"misent sur l’avenir\" avec un forum des métiers décalé à Parthenay - lanouvellerepublique.fr",
       "url": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxPZzVaaUZkcUJoZUs4cFhiVmNiOFZudnhCX0ZETGIzeVh1d3BuWmlVcTNRcGFqUG1fS0JkOFozX2NvTERfN1VOQkoyamxBSmkySEI0TUVJZjM2YjM1eWpsRmNRWWRfdXFmeS1YQzFJZHhuME4xTkw4VGpRNHJvMTd1dms5c0Vmd1ViYzdUVmVEcXRiNmRkRGZ4YWtVU2FZTzVuMktlX1BycDVFNFNmUlI4OXpnZHA1OWx3NXVtME42VW1PVjEzSXAteW5icWNoeXl4RkFqLVh3SmxWeW5CVENyX0lXbmtDVG9nZUkxT1pXTl8?oc=5",
       "departement": "79",
@@ -6727,7 +6728,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmilafbvv95cuxprkg3q2dudnvpejm0refwnud4sjhdbuxjb18tvw9jai1pzxk1vk10sup4tlr4u1z6zvjesdbfb282a2dma2fervlsuflwrdj5ewvuevhywgcwthlrz0njrnddwju0ywnbs3m2v0rfcl9yr25md3riczlqedytwxjpowj1t05auwzqotlfb2vwlulor2l0": {
       "signature": "d2e0414cdca56af027ccb41418e8df0136b81c2b598bdbfa5fe0422cafd15a3d",
-      "date_memorisation": "2026-12-03T15:53:42.656890",
+      "date_memorisation": "2026-12-04T09:30:48.787832",
       "titre": "Portes ouvertes à l’UCO - Ville de Niort",
       "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPRkg3Q2dudnVpejM0REFWNUd4SjhDbUxjb18tVW9jai1PZXk1Vk10SUp4TlR4U1Z6ZVJESDBFb282a2dMa2FERVlSUFlWRDJ5eWVUeVhYWGcwTHlrZ0NjRndDWjU0YWNBS3M2V0RFcl9yR25Md3RiczlQeDYtWXJpOWJ1T05aUWZqOTlFb2VWLUloR2l0?oc=5",
       "departement": "79",
@@ -6822,7 +6823,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmioafbvv95cuxovfvtyvlct3zbnud4y1zwngfqufutt0dkog14og9ecwv6zkswdjdudtc1ztzsz054t3lzdjmzzutsr0rktenyaml2tv9qcdz1tmjycnvwmdryuv9esjlzb1ljn1h0tlnssfpxsudzufo2yzlyvjk2r3u5yxdvnjl3lvjysxngs2xysgzrrf9hchr5cm1powqwtwu0au9jtfne": {
       "signature": "ba788dc8d8c5f8cec6e44df85a733cdcd6ef4b6de47e2cdd22be6e6118088944",
-      "date_memorisation": "2026-12-03T15:53:42.656970",
+      "date_memorisation": "2026-12-04T09:30:48.787544",
       "titre": "Portes ouvertes à l’ESC Limoges by CCI - Le Populaire du Centre",
       "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOVFVtYVlCT3ZBNUd4Y1ZwNGFqUFUtT0dKOG14OG9EcWV6ZkswdjdUdTc1ZTZSZ054T3lZdjMzZUtsR0RKTENyaml2TV9qcDZ1TmJYcnVwMDRYUV9ESjlZb1lJN1h0TlNsSFpxSUdZUFo2YzlyVjk2R3U5YXdVNjl3LVJySXNGS2xySGZRRF9hcHR5cm1pOWQwTWU0aU9JTFNE?oc=5",
       "departement": "87",
@@ -6922,7 +6923,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmi7afbvv95cuxoq2voofvhq3nrvxh5otkzugp6cxkxb01vc1g2df9twgztcnrxdmzsrjdttznrnvbmeuf4ddzobnf1ejjustzfzjlfslv4ywdyslbmlxc4ee1hue54cfpltfqxb3zpswzime9ud2zbbwljdflobulicwpcx3g2tdd5lv9zrxdvuulvzzf4zmpkmi1xdfntmtd6am1bb2x0mxo1tjdqtfdbrlfsandtak5wtu9wmjr1ngfzedjbs1pnmnpcvmzmtm0zcm5lblo4rze4dvjktffhq0nzev96z2vkaxuysehsae1fwvb1dq": {
       "signature": "416f8f7dccc1f6e3347496358eabdb1a79d8b2e153bc7bf01a78c4288afc9ec0",
-      "date_memorisation": "2026-12-03T15:53:42.657134",
+      "date_memorisation": "2026-12-04T09:30:48.787990",
       "titre": "« On privilégie les travaux pratiques aux cours magistraux » : journée portes ouvertes à l'IUT de Tulle - La Montagne",
       "url": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxOQ2VOOFVhQ3NrVXh5OTkzUGp6cXkxb01Vc1g2dF9TWGZTcnRXdmZSRjdTTzNrNVBMeUF4dDZObnF1ejJuSTZfZjlfSlV4YWdySlBmLXc4eE1HUE54cFpLTFQxb3ZpSWZiME9Ud2ZBbWljdFlObUlIcWpCX3g2TDd5LV9ZRXdVUUlvZzF4ZmpkMi1xdFNtMTd6am1Bb2x0MXo1TjdqTFdBRlFSandtak5WTU9wMjR1NGFZeDJBS1pnMnpCVmZmTm0zcm5lblo4RzE4dVJKTFFhQ0NzeV96Z2VkaXUySEhsaE1fWVB1dQ?oc=5",
       "departement": "19",
@@ -6954,7 +6955,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmi6afbvv95cuxqzglntmp0vzntdkzlamktr3l1yutfr0ridw5uc2v6udb5x2fmz2jdcthgtnradms1cnbtdflhtnztov9wcwfmdfg5derobu9zcnm0rumxdhlet2lpa3vpvmxwde9ju3ptyxp1agprmfu0lupmmuhrumhywgt4m2nwynzackn6b0kwtmrgqs1xqxdwv096vghoyxlrndbhbjc2xzjnrglwuvdpbu1kq1m5wui3bjnnnlrlbzm1nu95qzrqsjzoefvatmzqmu80wllhuxroavj0cfvkbg1utktpugf4wtf6um05": {
       "signature": "36f77e25256ec761b8c436cf64973b893797678012d5540e01c7fe64d338452e",
-      "date_memorisation": "2026-12-03T15:53:42.657307",
+      "date_memorisation": "2026-12-04T09:30:48.788195",
       "titre": "De l’armée à McDonald’s : diverses offres d’emploi proposées lors d’un job dating organisé au Blanc - lanouvellerepublique.fr",
       "url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxQZGlnTmp0VzNtdkZlamktR3l1YUtfR0RidW5Uc2V6UDB5X2FMZ2JDcThGTnRadms1cnBTdFlhTnZtOV9wcWFmdFg5dERObU9ZcnM0RUMxdHlET2lPa3VPVmxWdE9JU3ptYXp1aGpRMFU0LUpMMUhRUmhyWGt4M2NWYnZackN6b0kwTmRGQS1XQXdWV096VGhoYXlrNDBHbjc2XzJnRGlwUVdPbU1kQ1M5WUI3bjNnNlRlbzM1NU95QzRQSjZOeFVaTmZqMU80WllHUXRoaVJ0cFVKbG1UTktpUGF4WTF6Um05?oc=5",
       "departement": "86",
@@ -7093,7 +7094,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmi6wfbvv95cuxolxbhnm9nzw1hm2vuzmkyangwwkfbagpfzhppddricuc5yvzoelfwunhkohfvnurnr21gulflawpisgv3mhhpbfnszjj5smftwvnltmv3r1rrttvgmmzhujvysenhn1fzmdc1m3zizjrenlpjzdfvytzfnmfkynzld3puyla1rklirfmyvlewnes0yujjvxr1z0eta2rom2z6ug5ruhp0sknfwjh4oujnuy1vlxblr2ryvnpmn0xuy3hlsgxss1nkbelau0vgn18xrdr6ulqylwhfdjdwewy0cnhjnwx6se9gv3bj": {
       "signature": "73f59987e27823c7d05529d18c9ea62de87b1b01cfdd60610104d9b18512354e",
-      "date_memorisation": "2026-12-03T15:53:42.658122",
+      "date_memorisation": "2026-12-04T09:30:48.788646",
       "titre": "Fleuré : la mairie lance des rencontres avec les entreprises et acteurs de la vie locale - lanouvellerepublique.fr",
       "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxOLXBHNm9NZW1hM2VUZmkyangwWkFBaGpFZHpPdDRicUc5YVZoelFWUnhKOHFvNURNR21GUlFlaWpiSGV3MHhpbFNsZjJ5SmFTWVNLTmV3R1RrTTVGMmZhUjVYSENhN1FZMDc1M3ZIZjRENlpjZDFVYTZfNmFkYnZld3puYlA1RkliRFMyVlEwNEs0YUJJVXR1Z0Eta2ROM2Z6UG5RUHp0SkNfWjh4OUJnUy1vLXBlR2RyVnpmN0xuY3hlSGxSS1NKbElaU0VGN18xRDR6UlQyLWhfdjdweWY0cnhjNWx6SE9GV3BJ?oc=5",
       "departement": "86",
@@ -7125,7 +7126,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmisafbvv95cuxnm2o2bkdcvjj0m245bxlvemjpd0jvn1b2v1nmb1iynzzcs0vuxzu4zezfzujcchzwcc1pmtlgmtnsy3dbvwe5njzsb3fdtzhmtmjsoerzcwrebflienfnyxflsnnuzvdnz01orfhytnfoa3zxzxfzvtftwvpxsdrjrxzcdhroanlwx1l4dlnqmznhclpeenrfwe5ssupuv2rntzhcuktiajl0vfjut1fkcg": {
       "signature": "4a4335fd18ba9a5b04793e7162fc8a36f2afbac46bf4fe64ac026484111dc251",
-      "date_memorisation": "2026-12-03T15:53:42.658049",
+      "date_memorisation": "2026-12-04T09:30:48.788710",
       "titre": "Premier forum de l’emploi à Buxerolles - lanouvellerepublique.fr",
       "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNM2o2bkdCVjJ0M245bXlvemJPd0JvN1B2V1Nmb1IyNzZCS0VUXzU4ZEZFZUJCcHZWcC1pMTlGMTNSY3dBVWE5NjZSb3FDTzhMTmJSOERzcWREbFlIenFNYXFlSnNuZVdNZ01ORFhYTnFOa3ZXZXFZVTFtWVpxSDRJRXZCdHROanlWX1l4dlNqMzNHclpEenRFWE5sSUpuV2RnTzhCUktiajl0VFJuT1Fkcg?oc=5",
       "departement": "86",
@@ -7290,7 +7291,7 @@
     },
     "url:https://news.google.com/rss/articles/cbmi5wfbvv95cuxnstvha1zfwgvmbenkxzvhyw9redzzy1rivdrlawlemkxmlwixwwx4yzlwwhrssg5xwljlzfdkty1knl8tbkxuvnewvvzwb2vyx0znr1vtss1otdh1aeq3ckjrt0ticflfb3dvzexmv2nurgk1belpadnwr2rwczdcvdnmd0teovlctuflagq4wmv2czbhcdjkrmfltexpzwlylxb6ylh0mur2m21kuu02wu1ptdlcwulin2hey3vynud6rnjvn21xahkxnk9hrudyzvhtwet6wufncm51bdvztmi0yjfmlwm": {
       "signature": "d0d8ffdbc1eb49a108d9b58c6509773053921582952d16ac67a8cf93333aed3b",
-      "date_memorisation": "2026-12-03T11:16:49.446240",
+      "date_memorisation": "2026-12-04T09:30:48.788787",
       "titre": "Plusieurs centaines d'emplois à pourvoir pour le Forum de l'orientation, le samedi 28 mars, à Riom - La Montagne",
       "url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxNSTVha1ZfWGVmbENKXzVhYW9ReDZZY1RiVDRlaWlEMkxMLWIxWWx4YzlwWHRSSG5xWlJLZFdKTy1KNl8tbkxuVnEwVVZWb2VyX0ZNR1VTSS1oTDh1aEQ3ckJRT0ticFlfb3dVZExMV2NuRGk1bElPaDNWR2RwczdCVDNmd0tEOVlCTUFLaGQ4WmV2czBhcDJkRmFLTExPZWlyLXB6Ylh0MUR2M21KUU02WU1pTDlCWUlIN2hEY3VYNUd6RnJVN21XaHkxNk9hRUdYZVhtWEt6WUFncm51bDVzTmI0YjFmLWM?oc=5",
       "departement": "19",
