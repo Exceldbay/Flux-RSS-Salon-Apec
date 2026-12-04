@@ -31,13 +31,13 @@ def log_temps(message):
 MODEL_31 = os.getenv("GEMINI_MODEL_31", "gemini-3.5-flash-lite")
 MODEL_38 = os.getenv("GEMINI_MODEL_38", "gemini-3.8-flash")
 MODEL = MODEL_31
-IA_PATCH_VERSION = "2026-12-03-v62-38-analyste-31-arbitre"
+IA_PATCH_VERSION = "2026-12-04-v63-38-analyste-35-arbitre"
 
 # Sécurité réseau :
 # - aucune requête Gemini ne doit pouvoir bloquer indéfiniment le workflow ;
 # - le 3.8 est volontairement plus court et utilise un niveau de réflexion LOW,
 #   car il fait un arbitrage senior sur 10 dossiers ;
-# - si le 3.8 dépasse son délai, l'analyse 3.1 T3 est conservée.
+# - si le 3.8 dépasse son délai, l’analyse précédente est conservée.
 GEMINI_TIMEOUT_31_MS = int(os.getenv("GEMINI_TIMEOUT_31_MS", "90000"))
 GEMINI_TIMEOUT_38_MS = int(os.getenv("GEMINI_TIMEOUT_38_MS", "90000"))
 
@@ -783,7 +783,7 @@ def _appel31(prompt):
         else:
             err_type = "API_ERROR"
         return _base_indisponible(
-            f"Gemini 3.1 {err_type} | HTTP {code} | {type(e).__name__} | {detail}"
+            f"Gemini 3.5 Flash-Lite {err_type} | HTTP {code} | {type(e).__name__} | {detail}"
         )
     except Exception as e:
         detail = str(e)[:900]
@@ -797,7 +797,7 @@ def _appel31(prompt):
         else:
             err_type = "AUTRE"
         return _base_indisponible(
-            f"Gemini 3.1 {err_type} | {type(e).__name__} | {detail}"
+            f"Gemini 3.5 Flash-Lite {err_type} | {type(e).__name__} | {detail}"
         )
 
 
