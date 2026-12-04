@@ -134,8 +134,8 @@ MAX_WORKERS = 16
 TIMEOUT = 10
 MAX_RETRIES = 2
 COOLDOWN_31_SECONDS = int(os.getenv("GEMINI_31_COOLDOWN_SECONDS", "10"))
-COOLDOWN_38_SECONDS = int(os.getenv("GEMINI_38_COOLDOWN_SECONDS", "60"))
-MAX_IA_38 = int(os.getenv("MAX_GEMINI_38_ANALYSES", "8"))
+COOLDOWN_38_SECONDS = int(os.getenv("GEMINI_38_COOLDOWN_SECONDS", "30"))
+MAX_IA_38 = int(os.getenv("MAX_GEMINI_38_ANALYSES", "4"))
 IA_TEST_MODE = os.getenv("IA_TEST_MODE", "false").lower() == "true"
 IA_TEST_MAX_CANDIDATS = int(os.getenv("IA_TEST_MAX_CANDIDATS", "5"))
 IA_TEST_NO_PERSIST = os.getenv("IA_TEST_NO_PERSIST", "false").lower() == "true"
@@ -3971,7 +3971,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         )
 
     print("\n========================================")
-    print("IA V62 — 3.8 ANALYSTE + TOP 8 ARBITRAGE 3.1")
+    print("IA V63 — 3.8 ANALYSTE + TOP 4 ARBITRAGE 3.5 FLASH-LITE")
     print("========================================")
     print(f"Règles : {IA_RULES_VERSION}")
     print(f"Candidats dans le flux IA : {len(candidats) + len(geo_preexclus)}")
@@ -3980,7 +3980,7 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     print(f"BDD : {len(reutilises_bdd)} réutilisés / {len(nouveaux_bdd)} nouveaux / {len(modifies_bdd)} modifiés")
     print(f"Mémoire IA : {len(memorises)} réutilisés")
     print(f"À analyser : {len(a_traiter)}" + (f" | MODE TEST, max {IA_TEST_MAX_CANDIDATS}" if IA_TEST_MODE else ""))
-    print(f"3.8 : analyste unique | 3.1 : arbitre TOP {MAX_IA_38}")
+    print(f"3.8 : analyste unique | 3.5 Flash-Lite : arbitre TOP {MAX_IA_38}")
 
     def appel_avec_cooldown(fn, args, cooldown, dernier):
         if dernier:
@@ -3994,13 +3994,13 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
     t3_ok = []
     dernier = 0.0
     print("\n========================================")
-    print("IA V62 — 3.8 ANALYSTE + 3.1 ARBITRE FINAL")
+    print("IA V63 — 3.8 ANALYSTE + 3.5 FLASH-LITE ARBITRE FINAL")
     print("========================================")
     print(f"Règles : {IA_RULES_VERSION}")
     print(f"Candidats dans le flux IA : {len(candidats) + len(geo_preexclus)}")
     print(f"À analyser par Gemini 3.8 : {len(a_traiter)}")
     print(f"3.8 : 1 analyse/candidat, cooldown {COOLDOWN_38_SECONDS}s | TOP {MAX_IA_38} pour arbitrage 3.1")
-    print(f"3.1 : arbitre unique du TOP {MAX_IA_38} | budget journalier suivi : {GEMINI_31_BUDGET_JOUR}")
+    print(f"3.5 Flash-Lite : arbitre unique du TOP {MAX_IA_38} | budget journalier suivi : {GEMINI_31_BUDGET_JOUR}")
 
     for i, r in enumerate(a_traiter, 1):
         print(f"[PHASE 1/2 — 3.8 ANALYSTE] {i}/{len(a_traiter)} — {court(r.get('titre',''))}", flush=True)
