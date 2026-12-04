@@ -120,7 +120,7 @@ MEMORY_REFRESH_DAYS = int(os.getenv("MEMORY_REFRESH_DAYS", "7"))
 CANDIDATS_BDD_DIR = DATA / "bdd"
 CANDIDATS_BDD_FILE = CANDIDATS_BDD_DIR / "candidats_analyses.json"
 CANDIDATS_BDD_VERSION = "v2-v64-fiabilite"
-PIPELINE_FIABILITE_VERSION = "2026-12-04-v64"
+PIPELINE_FIABILITE_VERSION = "2026-12-04-v67"
 EVENT_FINGERPRINT_VERSION = "v1"
 # Historique des runs précédentes : utilisé pour enrichir/amorcer la BDD
 # sans relancer automatiquement les recherches ou Gemini.
@@ -132,16 +132,18 @@ HISTORIQUE_MAX_LIGNES_PAR_FICHIER = int(os.getenv("HISTORIQUE_MAX_LIGNES_PAR_FIC
 SUIVI_TACHES_JSON = DATA / "suivi_taches.json"
 SUIVI_TACHES_CSV = DATA / "suivi_taches.csv"
 
-MAX_WORKERS = 16
+MAX_WORKERS = 8
 TIMEOUT = 10
 MAX_RETRIES = 2
+RSS_TIMEOUT = int(os.getenv("RSS_TIMEOUT_SECONDS", "15"))
+RSS_MAX_RETRIES = int(os.getenv("RSS_MAX_RETRIES", "3"))
 COOLDOWN_31_SECONDS = int(os.getenv("GEMINI_31_COOLDOWN_SECONDS", "10"))
 COOLDOWN_38_SECONDS = int(os.getenv("GEMINI_38_COOLDOWN_SECONDS", "30"))
 MAX_IA_38 = int(os.getenv("MAX_GEMINI_38_ANALYSES", "4"))
 IA_TEST_MODE = os.getenv("IA_TEST_MODE", "false").lower() == "true"
 IA_TEST_MAX_CANDIDATS = int(os.getenv("IA_TEST_MAX_CANDIDATS", "5"))
 IA_TEST_NO_PERSIST = os.getenv("IA_TEST_NO_PERSIST", "false").lower() == "true"
-IA_RULES_VERSION = "2026-12-04-v66-diagnostic-3.8-top4-propre"
+IA_RULES_VERSION = "2026-12-04-v67-openagenda-2027-rss-diagnostic"
 GEMINI_SCORE_MIN = int(os.getenv("SEUIL_GEMINI", "0"))  # V36 : pas de seuil bloquant par défaut
 # V49 : budget local de sécurité inférieur au quota gratuit Gemini 3.1.
 # 450 appels/jour laisse une marge de 50 appels sur une limite annoncée de 500.
@@ -418,11 +420,11 @@ def court(texte, n=70):
 # VERSION ET MÉMOIRE DES DÉCISIONS IA
 # ============================================================
 
-VERSION_PROGRAMME = "2026-12-02-v55-missions-apec-analyse-evenement-2027"
+VERSION_PROGRAMME = "2026-12-04-v67-openagenda-2027-rss-diagnostic"
 
 # À changer quand le prompt de ia.py ou les règles de décision évoluent :
 # toutes les décisions mémorisées avec une autre version sont ignorées.
-REGLES_VERSION = "2026-12-02-v55-missions-apec-analyse-evenement-2027"
+REGLES_VERSION = "2026-12-04-v67-openagenda-2027-rss-diagnostic"
 
 # Durée (jours) pendant laquelle une décision mémorisée est réutilisée.
 MEMOIRE_VALIDITE_JOURS = {
@@ -891,10 +893,23 @@ def verifier_geographie_inviolable(resultat):
 
     Retourne (ok, motif, code).
     """
+    # V67 : OpenAgenda place souvent la localisation structurée dans la
+    # description sous la forme « Lieu : ... ». Cette donnée est une preuve
+    # de lieu de l'événement, contrairement au simple nom de l'organisateur.
+    description_oa = " ".join(str(resultat.get(k, "") or "") for k in (
+        "description", "description_page", "extrait_page"
+    ))
+    lieu_oa = ""
+    if "openagenda" in _normaliser_geo_fort(str(resultat.get("source", "")) + " " + str(resultat.get("url", ""))):
+        m_oa = re.search(r"\b(?:lieu|adresse)\s*[:\-]\s*([^.!?\n]{2,180})", description_oa, flags=re.I)
+        if m_oa:
+            lieu_oa = m_oa.group(1).strip()
+
     champs_forts = {
         "lieu_page": str(resultat.get("lieu_page", "") or ""),
         "adresse_page": str(resultat.get("adresse_page", "") or ""),
         "lieu": str(resultat.get("lieu", "") or ""),
+        "lieu_oa": lieu_oa,
         "titre_page": str(resultat.get("titre_page", "") or ""),
         "titre": str(resultat.get("titre", "") or ""),
     }
@@ -1330,9 +1345,9 @@ def rechercher_google_news(requete):
     derniere_erreur = ""
     debut_recherche = time.time()
 
-    for tentative in range(MAX_RETRIES):
+    for tentative in range(RSS_MAX_RETRIES):
         try:
-            response = session.get(url, timeout=TIMEOUT)
+            response = session.get(url, timeout=RSS_TIMEOUT)
             response.raise_for_status()
 
             flux = feedparser.parse(response.content)
@@ -1385,13 +1400,15 @@ def rechercher_google_news(requete):
 
         except Exception as erreur:
             derniere_erreur = str(erreur)
-            if tentative < MAX_RETRIES - 1:
-                time.sleep(0.5)
+            if tentative < RSS_MAX_RETRIES - 1:
+                # V67 : Google News peut subir des erreurs transitoires côté runner.
+                # On espace les tentatives sans ralentir les réponses réussies.
+                time.sleep(min(4.0, 1.0 * (2 ** tentative)))
 
     enregistrer_log_recherche(
         requete, statut="ERREUR", nb_resultats=0,
         duree_ms=round((time.time() - debut_recherche) * 1000),
-        url_recherche=url, tentative=MAX_RETRIES, erreur=derniere_erreur
+        url_recherche=url, tentative=RSS_MAX_RETRIES, erreur=derniere_erreur
     )
     return {
         "ok": False,
@@ -3861,7 +3878,11 @@ def verifier_eligibilite_avant_gemini(resultat):
     # obligatoire. Une autre année seule est insuffisante.
     date_evt = parser_date_evenement(resultat.get("date_evenement_page", ""))
     annees = set(re.findall(r"\b20\d{2}\b", texte))
-    date_2027_ok = bool(date_evt and date_evt.year == ANNEE_CIBLE) or (str(ANNEE_CIBLE) in annees)
+    source_oa = "openagenda" in _normaliser_geo_fort(str(resultat.get("source", "")) + " " + str(resultat.get("url", "")))
+    # V67 : OpenAgenda injecte dans description « Date : 2027-... au ... ».
+    # On considère cette date structurée comme preuve de l'édition 2027.
+    oa_date_2027 = bool(source_oa and re.search(r"\bdate\s*:\s*2027-\d{2}-\d{2}", texte, flags=re.I))
+    date_2027_ok = bool(date_evt and date_evt.year == ANNEE_CIBLE) or (str(ANNEE_CIBLE) in annees) or oa_date_2027
     if not date_2027_ok:
         resultat.update({
             "decision_ia": "NON_PERTINENT",
@@ -3876,10 +3897,17 @@ def verifier_eligibilite_avant_gemini(resultat):
 
     # ÉVÉNEMENT : on exige un signal déjà établi par le traitement Python ou
     # une preuve événementielle concrète (date/lieu/qualification).
+    oa_event_structured = bool(
+        source_oa
+        and re.search(r"\bdate\s*:\s*2027-\d{2}-\d{2}", texte, flags=re.I)
+        and re.search(r"\blieu\s*:", texte, flags=re.I)
+    )
     evenement_ok = (
         str(resultat.get("evenement_detecte", "")).upper() in {"OUI", "TRUE", "1"}
         or str(resultat.get("preuve_evenement", "")).upper() in {"OUI", "TRUE", "1"}
         or bool(resultat.get("date_evenement_page") and resultat.get("lieu_page"))
+        or oa_event_structured
+        or str(resultat.get("preuve_evenement_pre", "")).upper() in {"OUI", "TRUE", "1"}
     )
     if not evenement_ok:
         resultat.update({
@@ -4058,6 +4086,11 @@ def appliquer_ia(pertinents, a_verifier, memoire_ia=None, bdd_candidats=None):
         else:
             preexclus_avant_gemini.append(c)
     a_traiter = candidats_avant_gemini
+    motifs_v65 = {}
+    for c in preexclus_avant_gemini:
+        motif = str(c.get("motif_exclusion", "INCONNU") or "INCONNU")
+        motifs_v65[motif] = motifs_v65.get(motif, 0) + 1
+    print("🧾 V67 — motifs pré-exclusion : " + (" | ".join(f"{k}={v}" for k,v in sorted(motifs_v65.items())) if motifs_v65 else "aucune"))
     print(
         f"🔒 V65 — verrou avant Gemini : {len(a_traiter)} candidats éligibles | "
         f"{len(preexclus_avant_gemini)} pré-exclus (date/géo/événement)"
