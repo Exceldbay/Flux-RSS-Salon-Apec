@@ -18,7 +18,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "04/12/2026 14:38",
+            "text": "05/12/2026 15:18",
             "isSubtle": true,
             "spacing": "None"
           },
@@ -73,28 +73,28 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Collecte RSS · 11.0s — 5107 résultats, 0 erreurs",
+            "text": "✅ T01 — Collecte RSS · 12.0s — 6820 résultats, 0 erreurs",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Collecte sources externes · 74.0s — 301 résultats externes",
+            "text": "✅ T01 — Collecte sources externes · 87.0s — 265 résultats externes",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Dédoublonnage · 3.0s — 102 résultats conservés après traitement",
+            "text": "✅ T01 — Dédoublonnage · 2.0s — 111 résultats conservés après traitement",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Scoring / qualification — 11 pertinents / 79 à vérifier / 12 non pertinents",
+            "text": "✅ T01 — Scoring / qualification — 9 pertinents / 88 à vérifier / 14 non pertinents",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -108,7 +108,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Analyse IA · 61.0s — 90 candidats traités",
+            "text": "✅ T01 — Analyse IA · 125.0s — 97 candidats traités",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -129,14 +129,14 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Sauvegarde CSV — CSV principaux + audits enregistrés",
+            "text": "✅ T01 — Sauvegarde CSV · 1.0s — CSV principaux + audits enregistrés",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Synchronisation Excel · 1.0s — Classeur Excel mis à jour",
+            "text": "✅ T01 — Synchronisation Excel — Classeur Excel mis à jour",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -163,31 +163,31 @@
           },
           {
             "type": "TextBlock",
-            "text": "source:site_officiel — 19 uniques · 0 pertinents · 0 à vérifier",
+            "text": "source:site_officiel — 18 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "\"forum emploi cadres\" — 23 uniques · 0 pertinents · 0 à vérifier",
+            "text": "\"salon recrutement\" — 20 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "\"salon recrutement\" — 11 uniques · 0 pertinents · 0 à vérifier",
+            "text": "\"forum emploi cadres\" — 18 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "\"job dating\" — 99 uniques · 0 pertinents · 0 à vérifier",
+            "text": "\"salon emploi\" — 47 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
-            "text": "\"forum recrutement\" — 42 uniques · 0 pertinents · 0 à vérifier",
+            "text": "\"job dating\" — 110 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
