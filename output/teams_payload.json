@@ -18,7 +18,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "07/12/2026 07:51",
+            "text": "07/12/2026 18:30",
             "isSubtle": true,
             "spacing": "None"
           },
@@ -73,14 +73,14 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Collecte RSS · 14.0s — 6826 résultats, 0 erreurs",
+            "text": "✅ T01 — Collecte RSS · 12.0s — 6928 résultats, 0 erreurs",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Collecte sources externes · 91.0s — 275 résultats externes",
+            "text": "✅ T01 — Collecte sources externes · 75.0s — 260 résultats externes",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -94,7 +94,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Scoring / qualification — 10 pertinents / 91 à vérifier / 13 non pertinents",
+            "text": "✅ T01 — Scoring / qualification — 9 pertinents / 92 à vérifier / 13 non pertinents",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -108,7 +108,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Analyse IA · 32.0s — 101 candidats traités",
+            "text": "✅ T01 — Analyse IA · 29.0s — 101 candidats traités",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -163,7 +163,13 @@
           },
           {
             "type": "TextBlock",
-            "text": "source:site_officiel — 20 uniques · 0 pertinents · 0 à vérifier",
+            "text": "source:site_officiel — 16 uniques · 0 pertinents · 0 à vérifier",
+            "wrap": true,
+            "spacing": "None"
+          },
+          {
+            "type": "TextBlock",
+            "text": "\"job dating\" — 105 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
@@ -175,19 +181,13 @@
           },
           {
             "type": "TextBlock",
-            "text": "\"forum recrutement\" — 50 uniques · 0 pertinents · 0 à vérifier",
+            "text": "\"forum recrutement\" — 51 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
             "text": "\"salon recrutement\" — 20 uniques · 0 pertinents · 0 à vérifier",
-            "wrap": true,
-            "spacing": "None"
-          },
-          {
-            "type": "TextBlock",
-            "text": "\"job dating\" — 110 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
