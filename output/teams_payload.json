@@ -18,7 +18,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "09/12/2026 20:00",
+            "text": "10/12/2026 22:01",
             "isSubtle": true,
             "spacing": "None"
           },
@@ -73,28 +73,28 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Collecte RSS · 11.0s — 6950 résultats, 0 erreurs",
+            "text": "✅ T01 — Collecte RSS · 12.0s — 7027 résultats, 0 erreurs",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Collecte sources externes · 91.0s — 233 résultats externes",
+            "text": "✅ T01 — Collecte sources externes · 89.0s — 225 résultats externes",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Dédoublonnage · 2.0s — 114 résultats conservés après traitement",
+            "text": "✅ T01 — Dédoublonnage · 3.0s — 113 résultats conservés après traitement",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Scoring / qualification — 9 pertinents / 93 à vérifier / 12 non pertinents",
+            "text": "✅ T01 — Scoring / qualification — 9 pertinents / 92 à vérifier / 12 non pertinents",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -108,7 +108,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "✅ T01 — Analyse IA · 29.0s — 102 candidats traités",
+            "text": "✅ T01 — Analyse IA · 94.0s — 101 candidats traités",
             "wrap": true,
             "spacing": "None",
             "size": "Small"
@@ -163,7 +163,7 @@
           },
           {
             "type": "TextBlock",
-            "text": "source:site_officiel — 20 uniques · 0 pertinents · 0 à vérifier",
+            "text": "source:site_officiel — 19 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
@@ -175,19 +175,19 @@
           },
           {
             "type": "TextBlock",
-            "text": "\"job dating\" — 105 uniques · 0 pertinents · 0 à vérifier",
+            "text": "\"job dating\" — 107 uniques · 0 pertinents · 0 à vérifier",
+            "wrap": true,
+            "spacing": "None"
+          },
+          {
+            "type": "TextBlock",
+            "text": "\"recrutement cadres\" — 10 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
           {
             "type": "TextBlock",
             "text": "\"salon recrutement\" — 17 uniques · 0 pertinents · 0 à vérifier",
-            "wrap": true,
-            "spacing": "None"
-          },
-          {
-            "type": "TextBlock",
-            "text": "\"forum recrutement\" — 55 uniques · 0 pertinents · 0 à vérifier",
             "wrap": true,
             "spacing": "None"
           },
