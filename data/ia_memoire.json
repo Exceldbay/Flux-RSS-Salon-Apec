@@ -1,6 +1,6 @@
 {
   "version": "v3-v64-fiabilite",
-  "updated_at": "2026-12-10T22:01:53.875517",
+  "updated_at": "2026-12-11T22:55:59.498901",
   "items": {
     "url:https://news.google.com/rss/articles/cbmiywfbvv95cuxqu1zcsmppn2viderqegcxq1p3rfc1vk83luvuzuhbvelhvefzru5nndbotw5quzdybwhmbwmxqy1wnnvwbdlcsxnqbvmytwfrngditmzscvy5zgl6rglvsdhpbwtpqnbhmxv0nknzmnbpys13d2zbbwjsaepft0xfwm84aurhdnzxy1bluvg4ck94wghjana5bdjtchrnvu1tsv9yzum4bgpjr3pznwfmcmjaltq4mgvly3v6zwpbdwzvzmvpztvnzldftq": {
       "signature": "98fb0439d7fb0339be83d9b219ae2c3262ad024f4568c3c6f9d2e3010ccc5403",
@@ -29,6 +29,38 @@
         "confiance_ia": 100,
         "raison_ia": "Contrôle final : événement 2027 non confirmé.",
         "geographie_corrigee": "NON",
+        "statut_final": "Non pertinent",
+        "ia_analyse": "OUI",
+        "modele_ia": "gemini-3.8-flash"
+      }
+    },
+    "url:https://news.google.com/rss/articles/cbmijafbvv95cuxpmzfqntlouvrrzfzimghizhp6nhfwbzdvum5tvnbia08twtdnchvbc3n5qw1lvwy2bzzssk5nv0lpa2zolwzaoedtyndfdkp3x0dgognimtu0a3v4thvzszzfu1rmukrszlhhc1fkukxktxzmvw5xs3nft1e0bkhwvdv0eguyvfj1ejlpsa": {
+      "signature": "74812b240da9dc18c56b8c4744d240b07c859eb9db08b581dd1154c6963bf522",
+      "date_memorisation": "2026-12-11T22:55:59.498818",
+      "titre": "Forum des métiers : 4e et 3e en quête d'orientation à Brive - Totem Radio",
+      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPMzFqNTloUVRrZFZiMGhiZHp6NHFWbzdVUm5tVnBIa08tWTdNcHVBc3N5QW1lVWY2bzZsSk5nV0lpa2ZOLWZaOEdtYndfdkp3X0dGOGNiMTU0a3V4THVZSzZFU1RmUkRsZlhHc1FKUkxkTXZmVW5XS3NFT1E0bkhwVDV0eGUyVFJ1ejlPSA?oc=5",
+      "departement": "19",
+      "page": {
+        "url_finale": "https://www.radiototem.net/forum-des-metiers-4e-et-3e-en-quete-d-orientation-a-brive",
+        "url_reelle": "https://www.radiototem.net/forum-des-metiers-4e-et-3e-en-quete-d-orientation-a-brive",
+        "titre_page": "TOTEM -  Forum des métiers : 4e et 3e en quête d'orientation à Brive",
+        "description_page": "à brive (corrèze), le forum \"ton avenir en main\" a accueilli ce mardi 27 janvier 2026 plus de 1100 élèves de 4e venus explorer les métiers et formations.",
+        "extrait_page": "Modifié : 27 janvier 2026 à 18h48 par La rédaction Forum des métiers : 4e et 3e en quête d'orientation à Brive À Brive (Corrèze), le forum \"Ton avenir en main\" a accueilli ce mardi 27 janvier 2026 plus de 1100 élèves de 4e venus explorer les métiers et formations. La voie professionnelle gagne-t-elle du terrain ? Le lycée professionnel résiste à la baisse démographique Corrèze : la 5G d'Orange arrive dans cinq communes Brive : les Entrepreneurs veulent peser sur la présidentielle Montauban-Brive : une rame d'essai Oxygène déraille, le trafic SNCF... Pro D2 : Brive à l'assaut de l'invincibilité d'Aix Égletons : un nouvel hélicoptère pour la SAG en 2027 Montauban-Brive : une rame d'essai Oxygène déraille, le trafic SNCF... Pro D2 : Brive à l'assaut de l'invincibilité d'Aix Brive : les Entrepreneurs veulent peser sur la présidentielle",
+        "date_evenement_page": "",
+        "lieu_page": "",
+        "organisateur_page": "",
+        "page_enrichie": "OUI",
+        "erreur_enrichissement": ""
+      },
+      "ia": {
+        "modele_ia_38": "gemini-3.8-flash",
+        "decision_ia_38": "NON_PERTINENT",
+        "confiance_ia_38": 95,
+        "raison_ia_38": "L'événement s'adresse exclusivement à des collégiens (élèves de 4e et 3e) pour une découverte initiale des métiers et de l'orientation scolaire, ce qui est totalement en dehors du périmètre de l'Apec (cadres et jeunes diplômés de l'enseignement supérieur).",
+        "decision_ia": "NON_PERTINENT",
+        "confiance_ia": 100,
+        "raison_ia": "Contrôle final : événement 2027 non confirmé.",
+        "geographie_corrigee": "OUI",
         "statut_final": "Non pertinent",
         "ia_analyse": "OUI",
         "modele_ia": "gemini-3.8-flash"
